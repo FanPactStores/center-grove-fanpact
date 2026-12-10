@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { parseHousehold, parseItems, type CGDriveHousehold, type CGDriveItem } from "./cg-drive-list";
+import { parseDriveCart, type CGDriveCartLine } from "./cg-drive-order";
 import type { CGDriveCatalogProduct } from "./cg-drive-products";
 
 const PAGE = 1000;
@@ -81,3 +82,26 @@ export const cgDriveBenchmarksQuery = queryOptions({
     return out;
   },
 });
+
+export const cgDriveCartKey = (userId: string) => ["cg", "drive-cart", userId] as const;
+
+/** The signed-in family's Pantry Drive cart (kept apart from the everyday cart). */
+export const cgDriveCartQuery = (userId: string) =>
+  queryOptions({
+    queryKey: cgDriveCartKey(userId),
+    queryFn: async (): Promise<CGDriveCartLine[]> => {
+      const { data, error } = await supabase.from("cg_drive_lists").select("cart").eq("user_id", userId).maybeSingle();
+      if (error) throw new Error("We couldn't load your Pantry Drive cart. Please try again.");
+      return parseDriveCart(data?.cart);
+    },
+  });
+
+/** Saves the drive cart on the family's own row; the database tidies it like the list. */
+export async function saveDriveCart(userId: string, lines: CGDriveCartLine[]) {
+  const { data, error } = await supabase
+    .from("cg_drive_lists")
+    .update({ cart: lines as unknown as NonNullable<Json> })
+    .eq("user_id", userId)
+    .select("user_id");
+  if (error || data.length === 0) throw new Error("We couldn't save your Pantry Drive cart.");
+}

@@ -78,6 +78,7 @@ export type Database = {
       }
       cg_drive_lists: {
         Row: {
+          cart: NonNullable<Json>
           household: NonNullable<Json>
           items: NonNullable<Json>
           updated_at: string
@@ -85,12 +86,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cart?: NonNullable<Json>
           household?: NonNullable<Json>
           items?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
+          cart?: NonNullable<Json>
           household?: NonNullable<Json>
           items?: NonNullable<Json>
           updated_at?: string

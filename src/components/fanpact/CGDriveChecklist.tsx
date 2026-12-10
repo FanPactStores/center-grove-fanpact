@@ -42,18 +42,20 @@ import { CGDriveSegmentBlock, CGDriveStepper } from "./CGDriveSegment";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
+/** Saves run one after another per family, across screens, so a later screen waits for an earlier screen's save. */
+const saveChains = new Map<string, Promise<void>>();
+
 /**
  * The family's list, kept in step with the database: every change shows at
  * once and is saved a moment later, in order, so it survives devices and visits.
  */
-function useDriveList(userId: string) {
+export function useDriveList(userId: string) {
   const queryClient = useQueryClient();
   const listQuery = useQuery(cgDriveListQuery(userId));
   const [list, setList] = useState<CGDriveList | null>(null);
   const current = useRef<CGDriveList | null>(null);
   const pending = useRef<CGDriveList | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const chain = useRef<Promise<void>>(Promise.resolve());
   const [saveState, setSaveState] = useState<SaveState>("idle");
 
   useEffect(() => {
@@ -68,7 +70,7 @@ function useDriveList(userId: string) {
       clearTimeout(timer.current);
       timer.current = null;
     }
-    chain.current = chain.current.then(async () => {
+    const queued = (saveChains.get(userId) ?? Promise.resolve()).then(async () => {
       const next = pending.current;
       if (!next?.household) return;
       pending.current = null;
@@ -82,7 +84,8 @@ function useDriveList(userId: string) {
         setSaveState("error");
       }
     });
-    return chain.current;
+    saveChains.set(userId, queued);
+    return queued;
   }, [queryClient, userId]);
 
   const commit = useCallback(
@@ -90,10 +93,12 @@ function useDriveList(userId: string) {
       current.current = next;
       pending.current = next;
       setList(next);
+      // The next screen (review) must open on the latest list, even before the save lands.
+      queryClient.setQueryData(cgDriveListKey(userId), next);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), 500);
     },
-    [flush],
+    [flush, queryClient, userId],
   );
 
   // Leaving the page (or the tab) saves whatever is still waiting.
@@ -107,6 +112,30 @@ function useDriveList(userId: string) {
   }, [flush]);
 
   return { list, commit, flush, saveState, loadError: listQuery.isError, reload: listQuery.refetch, current };
+}
+
+export type CGDriveContribution = { child: { firstName: string; team: string } | null; designee: string };
+
+/** Who the family's contributions go to: their child and the child's team, or their designee. */
+export function useDriveContribution(): { ready: boolean; contribution: CGDriveContribution } {
+  const meQuery = useQuery(cgMeQuery);
+  const catalogQuery = useQuery(cgCatalogQuery);
+  const contribution = useMemo((): CGDriveContribution => {
+    const me = meQuery.data;
+    const catalog = catalogQuery.data;
+    if (!me || !catalog) return { child: null, designee: ALLIANCE_FUND_NAME };
+    if (me.designation?.type === "child") {
+      const child = me.children.find((c) => c.id === me.designation?.targetId && c.status !== "rejected");
+      if (!child) return { child: null, designee: ALLIANCE_FUND_NAME };
+      const team = teamLabel(catalog, child.programSlug, child.teamSlug);
+      return {
+        child: { firstName: child.firstName, team: team === "Student only" ? ALLIANCE_FUND_NAME : team },
+        designee: "",
+      };
+    }
+    return { child: null, designee: describeDesignation(me.designation, catalog, me.children) };
+  }, [meQuery.data, catalogQuery.data]);
+  return { ready: meQuery.data !== undefined && catalogQuery.data !== undefined, contribution };
 }
 
 const SKIP_LABEL: Record<(typeof CG_DRIVE_SKIP_OPTIONS)[number], string> = {
@@ -346,8 +375,6 @@ export function CGDriveChecklist({
   const navigate = useNavigate();
   const productsQuery = useQuery(cgDriveProductsQuery);
   const benchmarksQuery = useQuery(cgDriveBenchmarksQuery);
-  const meQuery = useQuery(cgMeQuery);
-  const catalogQuery = useQuery(cgCatalogQuery);
   const { list, commit, flush, saveState, loadError, reload, current } = useDriveList(userId);
 
   const products = useMemo(() => (productsQuery.data ?? []).filter((p) => p.active), [productsQuery.data]);
@@ -362,21 +389,7 @@ export function CGDriveChecklist({
     window.scrollTo({ top: 0 });
   }, [sectionIndex]);
 
-  const contribution = useMemo(() => {
-    const me = meQuery.data;
-    const catalog = catalogQuery.data;
-    if (!me || !catalog) return { child: null, designee: ALLIANCE_FUND_NAME };
-    if (me.designation?.type === "child") {
-      const child = me.children.find((c) => c.id === me.designation?.targetId && c.status !== "rejected");
-      if (!child) return { child: null, designee: ALLIANCE_FUND_NAME };
-      const team = teamLabel(catalog, child.programSlug, child.teamSlug);
-      return {
-        child: { firstName: child.firstName, team: team === "Student only" ? ALLIANCE_FUND_NAME : team },
-        designee: "",
-      };
-    }
-    return { child: null, designee: describeDesignation(me.designation, catalog, me.children) };
-  }, [meQuery.data, catalogQuery.data]);
+  const { contribution, ready: contributionReady } = useDriveContribution();
 
   if (loadError || productsQuery.isError) {
     return (
@@ -512,7 +525,7 @@ export function CGDriveChecklist({
       <BottomBar
         items={list.items}
         products={products}
-        userReady={meQuery.data !== undefined && catalogQuery.data !== undefined}
+        userReady={contributionReady}
         contribution={contribution}
       />
     </div>

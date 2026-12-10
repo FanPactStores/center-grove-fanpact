@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ShoppingBag, Menu, X, Home, User } from "lucide-react";
+import { Menu, X, Home, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { STORES } from "@/data/stores";
 import { CATEGORIES } from "@/data/categories";
@@ -8,6 +8,7 @@ import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
 import { NavSearchBar } from "@/components/fanpact/SearchBar";
 import { DesignationBanner } from "./DesignationBanner";
 import { onCGAuthEvent, useCGSession } from "@/lib/cg-auth";
+import { CGCartMenu } from "./CGCartMenu";
 
 const NAV = [
   { label: "SHOP", to: "/center-grove/shop" },
@@ -110,14 +111,7 @@ export function CGStoreHeader() {
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <span className="hidden sm:inline-flex">{accountLink}</span>
-            <Link
-              to="/center-grove/cart"
-              aria-label="Cart"
-              className="rounded-full p-2 transition-colors hover:bg-muted"
-              style={{ color: "var(--brand-accent)" }}
-            >
-              <ShoppingBag className="h-5 w-5" />
-            </Link>
+            <CGCartMenu userId={session?.user.id ?? null} />
             <button
               aria-label="Menu"
               onClick={() => setMobileOpen((v) => !v)}

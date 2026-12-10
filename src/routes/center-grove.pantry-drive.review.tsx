@@ -1,5 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CGCard, CGPageShell } from "@/components/fanpact/CGAccountUI";
+import { Button } from "@/components/ui/button";
+import { CGCard, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
+import { CGDriveReview } from "@/components/fanpact/CGDriveReview";
+import { useCGSession } from "@/lib/cg-auth";
 
 export const Route = createFileRoute("/center-grove/pantry-drive/review")({
   head: () => ({
@@ -13,16 +16,26 @@ export const Route = createFileRoute("/center-grove/pantry-drive/review")({
 });
 
 function PantryDriveReviewPage() {
+  const { ready, session } = useCGSession();
   return (
     <CGPageShell width="max-w-3xl" eyebrow="Quarterly Program Pantry Drive" title="Review my list">
-      <CGCard>
-        <p className="text-sm text-muted-foreground">
-          Your list is saved. The review and ordering step is coming soon.
-        </p>
-        <Link to="/center-grove/pantry-drive" className="mt-4 inline-block text-sm font-semibold underline">
-          Back to my list
-        </Link>
-      </CGCard>
+      {!ready ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : !session ? (
+        <CGCard title="Sign in to continue">
+          <p className="text-sm text-muted-foreground">Sign in to see your family's Pantry Drive list and order.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button asChild style={cgButtonStyle}>
+              <Link to="/center-grove/sign-in">Sign in</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/center-grove/register">Create account</Link>
+            </Button>
+          </div>
+        </CGCard>
+      ) : (
+        <CGDriveReview key={session.user.id} userId={session.user.id} />
+      )}
     </CGPageShell>
   );
 }

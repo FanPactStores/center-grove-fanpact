@@ -85,6 +85,7 @@ import { Route as CenterGroveEventsSlugRouteImport } from './routes/center-grove
 import { Route as CenterGroveOrgsIndexRouteImport } from './routes/center-grove.orgs.index'
 import { Route as CenterGroveOrgsOrgRouteImport } from './routes/center-grove.orgs.$org'
 import { Route as CenterGrovePantryDriveIndexRouteImport } from './routes/center-grove.pantry-drive.index'
+import { Route as CenterGrovePantryDriveCartRouteImport } from './routes/center-grove.pantry-drive.cart'
 import { Route as CenterGrovePantryDriveReviewRouteImport } from './routes/center-grove.pantry-drive.review'
 import { Route as CenterGroveProductSlugRouteImport } from './routes/center-grove.product.$slug'
 import { Route as CenterGroveShopIndexRouteImport } from './routes/center-grove.shop.index'
@@ -540,6 +541,12 @@ const CenterGrovePantryDriveIndexRoute =
     path: '/pantry-drive/',
     getParentRoute: () => CenterGroveRoute,
   } as any)
+const CenterGrovePantryDriveCartRoute =
+  CenterGrovePantryDriveCartRouteImport.update({
+    id: '/pantry-drive/cart',
+    path: '/pantry-drive/cart',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
 const CenterGrovePantryDriveReviewRoute =
   CenterGrovePantryDriveReviewRouteImport.update({
     id: '/pantry-drive/review',
@@ -919,6 +926,7 @@ export interface FileRoutesByFullPath {
   '/center-grove/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
   '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
+  '/center-grove/pantry-drive/cart': typeof CenterGrovePantryDriveCartRoute
   '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
   '/center-grove/shop/$category': typeof CenterGroveShopCategoryRoute
@@ -1048,6 +1056,7 @@ export interface FileRoutesByTo {
   '/center-grove/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
   '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
+  '/center-grove/pantry-drive/cart': typeof CenterGrovePantryDriveCartRoute
   '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
   '/center-grove/shop/$category': typeof CenterGroveShopCategoryRoute
@@ -1187,6 +1196,7 @@ export interface FileRoutesById {
   '/center-grove/_authed/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
   '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
+  '/center-grove/pantry-drive/cart': typeof CenterGrovePantryDriveCartRoute
   '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
   '/center-grove/shop/$category': typeof CenterGroveShopCategoryRoute
@@ -1326,6 +1336,7 @@ export interface FileRouteTypes {
     | '/center-grove/welcome'
     | '/center-grove/events/$slug'
     | '/center-grove/orgs/$org'
+    | '/center-grove/pantry-drive/cart'
     | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
     | '/center-grove/shop/$category'
@@ -1455,6 +1466,7 @@ export interface FileRouteTypes {
     | '/center-grove/welcome'
     | '/center-grove/events/$slug'
     | '/center-grove/orgs/$org'
+    | '/center-grove/pantry-drive/cart'
     | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
     | '/center-grove/shop/$category'
@@ -1593,6 +1605,7 @@ export interface FileRouteTypes {
     | '/center-grove/_authed/welcome'
     | '/center-grove/events/$slug'
     | '/center-grove/orgs/$org'
+    | '/center-grove/pantry-drive/cart'
     | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
     | '/center-grove/shop/$category'
@@ -2218,6 +2231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGrovePantryDriveIndexRouteImport
       parentRoute: typeof CenterGroveRoute
     }
+    '/center-grove/pantry-drive/cart': {
+      id: '/center-grove/pantry-drive/cart'
+      path: '/pantry-drive/cart'
+      fullPath: '/center-grove/pantry-drive/cart'
+      preLoaderRoute: typeof CenterGrovePantryDriveCartRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
     '/center-grove/pantry-drive/review': {
       id: '/center-grove/pantry-drive/review'
       path: '/pantry-drive/review'
@@ -2839,6 +2859,7 @@ interface CenterGroveRouteChildren {
   CenterGroveIndexRoute: typeof CenterGroveIndexRoute
   CenterGroveEventsSlugRoute: typeof CenterGroveEventsSlugRoute
   CenterGroveOrgsOrgRoute: typeof CenterGroveOrgsOrgRouteWithChildren
+  CenterGrovePantryDriveCartRoute: typeof CenterGrovePantryDriveCartRoute
   CenterGrovePantryDriveReviewRoute: typeof CenterGrovePantryDriveReviewRoute
   CenterGroveProductSlugRoute: typeof CenterGroveProductSlugRoute
   CenterGroveShopCategoryRoute: typeof CenterGroveShopCategoryRoute
@@ -2861,6 +2882,7 @@ const CenterGroveRouteChildren: CenterGroveRouteChildren = {
   CenterGroveIndexRoute: CenterGroveIndexRoute,
   CenterGroveEventsSlugRoute: CenterGroveEventsSlugRoute,
   CenterGroveOrgsOrgRoute: CenterGroveOrgsOrgRouteWithChildren,
+  CenterGrovePantryDriveCartRoute: CenterGrovePantryDriveCartRoute,
   CenterGrovePantryDriveReviewRoute: CenterGrovePantryDriveReviewRoute,
   CenterGroveProductSlugRoute: CenterGroveProductSlugRoute,
   CenterGroveShopCategoryRoute: CenterGroveShopCategoryRoute,
