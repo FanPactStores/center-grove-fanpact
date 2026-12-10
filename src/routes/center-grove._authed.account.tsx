@@ -84,6 +84,9 @@ function AccountPage() {
       intro={`Signed in as ${me.email}`}
     >
       <div className="flex flex-wrap items-center justify-end gap-3">
+        <Link to="/center-grove/pantry-drive" className="mr-auto text-sm font-semibold underline">
+          My Pantry Drive list
+        </Link>
         {isAdmin === true ? (
           <>
             <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">

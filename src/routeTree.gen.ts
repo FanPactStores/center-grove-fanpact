@@ -84,6 +84,8 @@ import { Route as CenterGroveEventsIndexRouteImport } from './routes/center-grov
 import { Route as CenterGroveEventsSlugRouteImport } from './routes/center-grove.events.$slug'
 import { Route as CenterGroveOrgsIndexRouteImport } from './routes/center-grove.orgs.index'
 import { Route as CenterGroveOrgsOrgRouteImport } from './routes/center-grove.orgs.$org'
+import { Route as CenterGrovePantryDriveIndexRouteImport } from './routes/center-grove.pantry-drive.index'
+import { Route as CenterGrovePantryDriveReviewRouteImport } from './routes/center-grove.pantry-drive.review'
 import { Route as CenterGroveProductSlugRouteImport } from './routes/center-grove.product.$slug'
 import { Route as CenterGroveShopIndexRouteImport } from './routes/center-grove.shop.index'
 import { Route as CenterGroveShopCategoryRouteImport } from './routes/center-grove.shop.$category'
@@ -118,6 +120,7 @@ import { Route as ShamrocksSponsorsIndexRouteImport } from './routes/shamrocks.s
 import { Route as ShamrocksSponsorsSlugRouteImport } from './routes/shamrocks.sponsors.$slug'
 import { Route as ShamrocksTeamsIndexRouteImport } from './routes/shamrocks.teams.index'
 import { Route as ShamrocksTeamsDivisionRouteImport } from './routes/shamrocks.teams.$division'
+import { Route as ApiPublicCgDriveImagesSplatRouteImport } from './routes/api/public/cg-drive-images/$'
 import { Route as AssaOrgsOrgTeamRouteImport } from './routes/assa.orgs.$org.$team'
 import { Route as AssaSponsorsSlugClaimRouteImport } from './routes/assa.sponsors.$slug.claim'
 import { Route as ButlerSponsorsSlugClaimRouteImport } from './routes/butler.sponsors.$slug.claim'
@@ -531,6 +534,18 @@ const CenterGroveOrgsOrgRoute = CenterGroveOrgsOrgRouteImport.update({
   path: '/orgs/$org',
   getParentRoute: () => CenterGroveRoute,
 } as any)
+const CenterGrovePantryDriveIndexRoute =
+  CenterGrovePantryDriveIndexRouteImport.update({
+    id: '/pantry-drive/',
+    path: '/pantry-drive/',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
+const CenterGrovePantryDriveReviewRoute =
+  CenterGrovePantryDriveReviewRouteImport.update({
+    id: '/pantry-drive/review',
+    path: '/pantry-drive/review',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
 const CenterGroveProductSlugRoute = CenterGroveProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
@@ -702,6 +717,12 @@ const ShamrocksTeamsDivisionRoute = ShamrocksTeamsDivisionRouteImport.update({
   path: '/teams/$division',
   getParentRoute: () => ShamrocksRoute,
 } as any)
+const ApiPublicCgDriveImagesSplatRoute =
+  ApiPublicCgDriveImagesSplatRouteImport.update({
+    id: '/api/public/cg-drive-images/$',
+    path: '/api/public/cg-drive-images/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AssaOrgsOrgTeamRoute = AssaOrgsOrgTeamRouteImport.update({
   id: '/$team',
   path: '/$team',
@@ -898,6 +919,7 @@ export interface FileRoutesByFullPath {
   '/center-grove/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
   '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
+  '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
   '/center-grove/shop/$category': typeof CenterGroveShopCategoryRoute
   '/center-grove/sponsors/$slug': typeof CenterGroveSponsorsSlugRouteWithChildren
@@ -929,6 +951,7 @@ export interface FileRoutesByFullPath {
   '/cause/west-side-christian-church/': typeof CauseWestSideChristianChurchIndexRoute
   '/center-grove/events/': typeof CenterGroveEventsIndexRoute
   '/center-grove/orgs/': typeof CenterGroveOrgsIndexRoute
+  '/center-grove/pantry-drive/': typeof CenterGrovePantryDriveIndexRoute
   '/center-grove/shop/': typeof CenterGroveShopIndexRoute
   '/center-grove/sponsors/': typeof CenterGroveSponsorsIndexRoute
   '/cmn/st-johns/': typeof CmnStJohnsIndexRoute
@@ -943,6 +966,7 @@ export interface FileRoutesByFullPath {
   '/shamrocks/shop/': typeof ShamrocksShopIndexRoute
   '/shamrocks/sponsors/': typeof ShamrocksSponsorsIndexRoute
   '/shamrocks/teams/': typeof ShamrocksTeamsIndexRoute
+  '/api/public/cg-drive-images/$': typeof ApiPublicCgDriveImagesSplatRoute
   '/assa/orgs/$org/$team': typeof AssaOrgsOrgTeamRouteWithChildren
   '/assa/sponsors/$slug/claim': typeof AssaSponsorsSlugClaimRoute
   '/butler/sponsors/$slug/claim': typeof ButlerSponsorsSlugClaimRoute
@@ -1024,6 +1048,7 @@ export interface FileRoutesByTo {
   '/center-grove/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
   '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
+  '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
   '/center-grove/shop/$category': typeof CenterGroveShopCategoryRoute
   '/center-grove/sponsors/$slug': typeof CenterGroveSponsorsSlugRouteWithChildren
@@ -1055,6 +1080,7 @@ export interface FileRoutesByTo {
   '/cause/west-side-christian-church': typeof CauseWestSideChristianChurchIndexRoute
   '/center-grove/events': typeof CenterGroveEventsIndexRoute
   '/center-grove/orgs': typeof CenterGroveOrgsIndexRoute
+  '/center-grove/pantry-drive': typeof CenterGrovePantryDriveIndexRoute
   '/center-grove/shop': typeof CenterGroveShopIndexRoute
   '/center-grove/sponsors': typeof CenterGroveSponsorsIndexRoute
   '/cmn/st-johns': typeof CmnStJohnsIndexRoute
@@ -1069,6 +1095,7 @@ export interface FileRoutesByTo {
   '/shamrocks/shop': typeof ShamrocksShopIndexRoute
   '/shamrocks/sponsors': typeof ShamrocksSponsorsIndexRoute
   '/shamrocks/teams': typeof ShamrocksTeamsIndexRoute
+  '/api/public/cg-drive-images/$': typeof ApiPublicCgDriveImagesSplatRoute
   '/assa/orgs/$org/$team': typeof AssaOrgsOrgTeamRouteWithChildren
   '/assa/sponsors/$slug/claim': typeof AssaSponsorsSlugClaimRoute
   '/butler/sponsors/$slug/claim': typeof ButlerSponsorsSlugClaimRoute
@@ -1160,6 +1187,7 @@ export interface FileRoutesById {
   '/center-grove/_authed/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
   '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
+  '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
   '/center-grove/shop/$category': typeof CenterGroveShopCategoryRoute
   '/center-grove/sponsors/$slug': typeof CenterGroveSponsorsSlugRouteWithChildren
@@ -1191,6 +1219,7 @@ export interface FileRoutesById {
   '/cause/west-side-christian-church/': typeof CauseWestSideChristianChurchIndexRoute
   '/center-grove/events/': typeof CenterGroveEventsIndexRoute
   '/center-grove/orgs/': typeof CenterGroveOrgsIndexRoute
+  '/center-grove/pantry-drive/': typeof CenterGrovePantryDriveIndexRoute
   '/center-grove/shop/': typeof CenterGroveShopIndexRoute
   '/center-grove/sponsors/': typeof CenterGroveSponsorsIndexRoute
   '/cmn/st-johns/': typeof CmnStJohnsIndexRoute
@@ -1205,6 +1234,7 @@ export interface FileRoutesById {
   '/shamrocks/shop/': typeof ShamrocksShopIndexRoute
   '/shamrocks/sponsors/': typeof ShamrocksSponsorsIndexRoute
   '/shamrocks/teams/': typeof ShamrocksTeamsIndexRoute
+  '/api/public/cg-drive-images/$': typeof ApiPublicCgDriveImagesSplatRoute
   '/assa/orgs/$org/$team': typeof AssaOrgsOrgTeamRouteWithChildren
   '/assa/sponsors/$slug/claim': typeof AssaSponsorsSlugClaimRoute
   '/butler/sponsors/$slug/claim': typeof ButlerSponsorsSlugClaimRoute
@@ -1296,6 +1326,7 @@ export interface FileRouteTypes {
     | '/center-grove/welcome'
     | '/center-grove/events/$slug'
     | '/center-grove/orgs/$org'
+    | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
     | '/center-grove/shop/$category'
     | '/center-grove/sponsors/$slug'
@@ -1327,6 +1358,7 @@ export interface FileRouteTypes {
     | '/cause/west-side-christian-church/'
     | '/center-grove/events/'
     | '/center-grove/orgs/'
+    | '/center-grove/pantry-drive/'
     | '/center-grove/shop/'
     | '/center-grove/sponsors/'
     | '/cmn/st-johns/'
@@ -1341,6 +1373,7 @@ export interface FileRouteTypes {
     | '/shamrocks/shop/'
     | '/shamrocks/sponsors/'
     | '/shamrocks/teams/'
+    | '/api/public/cg-drive-images/$'
     | '/assa/orgs/$org/$team'
     | '/assa/sponsors/$slug/claim'
     | '/butler/sponsors/$slug/claim'
@@ -1422,6 +1455,7 @@ export interface FileRouteTypes {
     | '/center-grove/welcome'
     | '/center-grove/events/$slug'
     | '/center-grove/orgs/$org'
+    | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
     | '/center-grove/shop/$category'
     | '/center-grove/sponsors/$slug'
@@ -1453,6 +1487,7 @@ export interface FileRouteTypes {
     | '/cause/west-side-christian-church'
     | '/center-grove/events'
     | '/center-grove/orgs'
+    | '/center-grove/pantry-drive'
     | '/center-grove/shop'
     | '/center-grove/sponsors'
     | '/cmn/st-johns'
@@ -1467,6 +1502,7 @@ export interface FileRouteTypes {
     | '/shamrocks/shop'
     | '/shamrocks/sponsors'
     | '/shamrocks/teams'
+    | '/api/public/cg-drive-images/$'
     | '/assa/orgs/$org/$team'
     | '/assa/sponsors/$slug/claim'
     | '/butler/sponsors/$slug/claim'
@@ -1557,6 +1593,7 @@ export interface FileRouteTypes {
     | '/center-grove/_authed/welcome'
     | '/center-grove/events/$slug'
     | '/center-grove/orgs/$org'
+    | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
     | '/center-grove/shop/$category'
     | '/center-grove/sponsors/$slug'
@@ -1588,6 +1625,7 @@ export interface FileRouteTypes {
     | '/cause/west-side-christian-church/'
     | '/center-grove/events/'
     | '/center-grove/orgs/'
+    | '/center-grove/pantry-drive/'
     | '/center-grove/shop/'
     | '/center-grove/sponsors/'
     | '/cmn/st-johns/'
@@ -1602,6 +1640,7 @@ export interface FileRouteTypes {
     | '/shamrocks/shop/'
     | '/shamrocks/sponsors/'
     | '/shamrocks/teams/'
+    | '/api/public/cg-drive-images/$'
     | '/assa/orgs/$org/$team'
     | '/assa/sponsors/$slug/claim'
     | '/butler/sponsors/$slug/claim'
@@ -1642,6 +1681,7 @@ export interface RootRouteChildren {
   OnboardingCollegiateRoute: typeof OnboardingCollegiateRoute
   OnboardingYouthRoute: typeof OnboardingYouthRoute
   OnboardingIndexRoute: typeof OnboardingIndexRoute
+  ApiPublicCgDriveImagesSplatRoute: typeof ApiPublicCgDriveImagesSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2171,6 +2211,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveOrgsOrgRouteImport
       parentRoute: typeof CenterGroveRoute
     }
+    '/center-grove/pantry-drive/': {
+      id: '/center-grove/pantry-drive/'
+      path: '/pantry-drive'
+      fullPath: '/center-grove/pantry-drive/'
+      preLoaderRoute: typeof CenterGrovePantryDriveIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/pantry-drive/review': {
+      id: '/center-grove/pantry-drive/review'
+      path: '/pantry-drive/review'
+      fullPath: '/center-grove/pantry-drive/review'
+      preLoaderRoute: typeof CenterGrovePantryDriveReviewRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
     '/center-grove/product/$slug': {
       id: '/center-grove/product/$slug'
       path: '/product/$slug'
@@ -2408,6 +2462,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/shamrocks/teams/$division'
       preLoaderRoute: typeof ShamrocksTeamsDivisionRouteImport
       parentRoute: typeof ShamrocksRoute
+    }
+    '/api/public/cg-drive-images/$': {
+      id: '/api/public/cg-drive-images/$'
+      path: '/api/public/cg-drive-images/$'
+      fullPath: '/api/public/cg-drive-images/$'
+      preLoaderRoute: typeof ApiPublicCgDriveImagesSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/assa/orgs/$org/$team': {
       id: '/assa/orgs/$org/$team'
@@ -2778,11 +2839,13 @@ interface CenterGroveRouteChildren {
   CenterGroveIndexRoute: typeof CenterGroveIndexRoute
   CenterGroveEventsSlugRoute: typeof CenterGroveEventsSlugRoute
   CenterGroveOrgsOrgRoute: typeof CenterGroveOrgsOrgRouteWithChildren
+  CenterGrovePantryDriveReviewRoute: typeof CenterGrovePantryDriveReviewRoute
   CenterGroveProductSlugRoute: typeof CenterGroveProductSlugRoute
   CenterGroveShopCategoryRoute: typeof CenterGroveShopCategoryRoute
   CenterGroveSponsorsSlugRoute: typeof CenterGroveSponsorsSlugRouteWithChildren
   CenterGroveEventsIndexRoute: typeof CenterGroveEventsIndexRoute
   CenterGroveOrgsIndexRoute: typeof CenterGroveOrgsIndexRoute
+  CenterGrovePantryDriveIndexRoute: typeof CenterGrovePantryDriveIndexRoute
   CenterGroveShopIndexRoute: typeof CenterGroveShopIndexRoute
   CenterGroveSponsorsIndexRoute: typeof CenterGroveSponsorsIndexRoute
 }
@@ -2798,11 +2861,13 @@ const CenterGroveRouteChildren: CenterGroveRouteChildren = {
   CenterGroveIndexRoute: CenterGroveIndexRoute,
   CenterGroveEventsSlugRoute: CenterGroveEventsSlugRoute,
   CenterGroveOrgsOrgRoute: CenterGroveOrgsOrgRouteWithChildren,
+  CenterGrovePantryDriveReviewRoute: CenterGrovePantryDriveReviewRoute,
   CenterGroveProductSlugRoute: CenterGroveProductSlugRoute,
   CenterGroveShopCategoryRoute: CenterGroveShopCategoryRoute,
   CenterGroveSponsorsSlugRoute: CenterGroveSponsorsSlugRouteWithChildren,
   CenterGroveEventsIndexRoute: CenterGroveEventsIndexRoute,
   CenterGroveOrgsIndexRoute: CenterGroveOrgsIndexRoute,
+  CenterGrovePantryDriveIndexRoute: CenterGrovePantryDriveIndexRoute,
   CenterGroveShopIndexRoute: CenterGroveShopIndexRoute,
   CenterGroveSponsorsIndexRoute: CenterGroveSponsorsIndexRoute,
 }
@@ -3069,6 +3134,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingCollegiateRoute: OnboardingCollegiateRoute,
   OnboardingYouthRoute: OnboardingYouthRoute,
   OnboardingIndexRoute: OnboardingIndexRoute,
+  ApiPublicCgDriveImagesSplatRoute: ApiPublicCgDriveImagesSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

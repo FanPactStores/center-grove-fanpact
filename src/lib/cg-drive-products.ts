@@ -27,6 +27,7 @@ const MONEY_COLUMNS = [
   "contribution_per_unit",
   "child_share_per_unit",
   "team_share_per_unit",
+  "case_price",
 ] as const;
 const BOOLEAN_COLUMNS = [
   "is_recommended_pick",
@@ -36,7 +37,7 @@ const BOOLEAN_COLUMNS = [
   "campaign_only",
   "active",
 ] as const;
-const INTEGER_COLUMNS = ["best_value_rank", "rec_qty"] as const;
+const INTEGER_COLUMNS = ["best_value_rank", "rec_qty", "units_per_case"] as const;
 
 type TextColumn = (typeof TEXT_COLUMNS)[number];
 type MoneyColumn = (typeof MONEY_COLUMNS)[number];
@@ -75,15 +76,30 @@ export const CG_DRIVE_CSV_COLUMNS = [
   "price_status",
   "campaign_only",
   "active",
+  "units_per_case",
+  "case_price",
 ] as const;
 
-/** The one extra column a CSV may carry: an image link that is already our own copy. */
+/** Extra columns a CSV may carry: links to images that are already our own copies. */
 const OPTIONAL_COLUMN = "image_url";
+/** Stored photos of the product, separated by "|". */
+const GALLERY_COLUMN = "gallery_urls";
+const MAX_GALLERY = 12;
 
 export type CGDriveProduct = Record<TextColumn, string> &
   Record<MoneyColumn, number> &
   Record<BooleanColumn, boolean> &
-  Record<IntegerColumn, number> & { image_url: string | null };
+  Record<IntegerColumn, number> & { image_url: string | null; gallery_urls?: string[] };
+
+/** A product as stored: the CSV columns plus what admins set on the products page. */
+export type CGDriveCatalogProduct = CGDriveProduct & {
+  /** The lowest quantity a family may order. */
+  min_qty: number;
+  /** Admins can turn the "buy the full case" offer off per product. */
+  case_option_enabled: boolean;
+  /** Every stored photo of the product; image_url is the one shown in the drive. */
+  gallery_urls: string[];
+};
 
 export type CGDriveCsvResult =
   | { ok: true; products: CGDriveProduct[] }
@@ -145,7 +161,7 @@ export function parseDriveCsv(text: string): CGDriveCsvResult {
 
   const missing = CG_DRIVE_CSV_COLUMNS.filter((c) => !header.includes(c));
   if (missing.length > 0) errors.push(`Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}.`);
-  const known: readonly string[] = [...CG_DRIVE_CSV_COLUMNS, OPTIONAL_COLUMN];
+  const known: readonly string[] = [...CG_DRIVE_CSV_COLUMNS, OPTIONAL_COLUMN, GALLERY_COLUMN];
   const extra = header.filter((h) => !known.includes(h));
   if (extra.length > 0) errors.push(`Unexpected column${extra.length > 1 ? "s" : ""}: ${extra.join(", ")}.`);
   const repeated = header.filter((h, i) => header.indexOf(h) !== i);
@@ -189,12 +205,22 @@ export function parseDriveCsv(text: string): CGDriveCsvResult {
       if (image !== "" && !image.startsWith("/")) fail("image_url must be a stored image, not a link to another site.");
       else product.image_url = image === "" ? null : image;
     }
+    if (header.includes(GALLERY_COLUMN)) {
+      const photos = at(GALLERY_COLUMN)
+        .split("|")
+        .map((u) => u.trim())
+        .filter(Boolean);
+      if (photos.some((u) => !u.startsWith("/"))) fail("gallery_urls must be stored images, not links to another site.");
+      else if (photos.length > MAX_GALLERY) fail(`gallery_urls has more than ${MAX_GALLERY} photos.`);
+      else product.gallery_urls = photos;
+    }
 
     if (product.product_id === "") fail("product_id is empty.");
     else if (seen.has(product.product_id)) fail(`product_id ${product.product_id} appears more than once.`);
     seen.add(product.product_id);
     if (product.product_name === "") fail("product_name is empty.");
     if (product.fanpact_price < 0) fail("fanpact_price cannot be negative.");
+    if (product.units_per_case < 1) fail("units_per_case must be at least 1.");
     products.push(product);
   }
   return errors.length > 0 ? { ok: false, errors } : { ok: true, products };

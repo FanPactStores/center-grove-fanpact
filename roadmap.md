@@ -1,6 +1,6 @@
-# Center Grove email confirmation
+# Center Grove Pantry Drive
 
-- [x] Use one published-site confirmation URL for registration and resend.
-- [x] Add unconfirmed-email and resend states to Center Grove sign-in.
-- [x] Redirect expired or used confirmation links to a clear sign-in message.
-- [x] Test the rules and verify the browser flows.
+- [x] Checklist at /center-grove/pantry-drive: household step, starter list, sections, cards, bottom bar, saved per account.
+- [x] Catalog: min quantity, case size and price, extra photos; admin editor and image upload.
+- [ ] Review screen at /center-grove/pantry-drive/review (next prompt; currently a short holding page).
+- [ ] Average-spend figures: waiting on the owner's numbers per section/subcategory.

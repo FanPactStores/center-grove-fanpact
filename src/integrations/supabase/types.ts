@@ -76,6 +76,28 @@ export type Database = {
         }
         Relationships: []
       }
+      cg_drive_lists: {
+        Row: {
+          household: NonNullable<Json>
+          items: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          household?: NonNullable<Json>
+          items?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          household?: NonNullable<Json>
+          items?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cg_drive_products: {
         Row: {
           active: boolean
@@ -83,14 +105,18 @@ export type Database = {
           best_value_rank: number | null
           brand: string
           campaign_only: boolean
+          case_option_enabled: boolean
+          case_price: number | null
           child_share_per_unit: number
           contribution_per_unit: number
           drive_section: string
           drive_segment: string
           drive_subcategory: string
           fanpact_price: number
+          gallery_urls: string[]
           image_url: string | null
           is_recommended_pick: boolean
+          min_qty: number
           price_status: string
           product_id: string
           product_name: string
@@ -108,6 +134,7 @@ export type Database = {
           supplier_sku: string
           team_share_per_unit: number
           unit_size: string
+          units_per_case: number | null
           upc: string
         }
         ComputedFields: never
@@ -117,14 +144,18 @@ export type Database = {
           best_value_rank?: number | null
           brand?: string
           campaign_only?: boolean
+          case_option_enabled?: boolean
+          case_price?: number | null
           child_share_per_unit?: number
           contribution_per_unit?: number
           drive_section?: string
           drive_segment?: string
           drive_subcategory?: string
           fanpact_price: number
+          gallery_urls?: string[]
           image_url?: string | null
           is_recommended_pick?: boolean
+          min_qty?: number
           price_status?: string
           product_id: string
           product_name: string
@@ -142,6 +173,7 @@ export type Database = {
           supplier_sku?: string
           team_share_per_unit?: number
           unit_size?: string
+          units_per_case?: number | null
           upc?: string
         }
         Update: {
@@ -150,14 +182,18 @@ export type Database = {
           best_value_rank?: number | null
           brand?: string
           campaign_only?: boolean
+          case_option_enabled?: boolean
+          case_price?: number | null
           child_share_per_unit?: number
           contribution_per_unit?: number
           drive_section?: string
           drive_segment?: string
           drive_subcategory?: string
           fanpact_price?: number
+          gallery_urls?: string[]
           image_url?: string | null
           is_recommended_pick?: boolean
+          min_qty?: number
           price_status?: string
           product_id?: string
           product_name?: string
@@ -175,6 +211,7 @@ export type Database = {
           supplier_sku?: string
           team_share_per_unit?: number
           unit_size?: string
+          units_per_case?: number | null
           upc?: string
         }
         Relationships: []
@@ -247,6 +284,22 @@ export type Database = {
           short_name?: string
           slug?: string
           stripe_account_id?: string | null
+        }
+        Relationships: []
+      }
+      cg_section_benchmarks: {
+        Row: {
+          avg_quarterly_spend: number | null
+          section: string
+        }
+        ComputedFields: never
+        Insert: {
+          avg_quarterly_spend?: number | null
+          section: string
+        }
+        Update: {
+          avg_quarterly_spend?: number | null
+          section?: string
         }
         Relationships: []
       }

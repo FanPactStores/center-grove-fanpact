@@ -12,6 +12,7 @@ import {
   CGPageShell,
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
+import { CGDriveProductEditor } from "@/components/fanpact/CGDriveProductEditor";
 import { CGDriveProductImage } from "@/components/fanpact/CGDriveProductImage";
 import { cgMyAdminRoleQuery } from "@/lib/cg-account-queries";
 import { matchesDriveSearch, parseDriveCsv, type CGDriveCsvResult } from "@/lib/cg-drive-products";
@@ -68,6 +69,7 @@ function DriveProductsPage() {
   const [q, setQ] = useState(initial.q ?? "");
   const [noImage, setNoImage] = useState(initial.noImage ?? false);
   const navigate = Route.useNavigate();
+  const [editing, setEditing] = useState<string | null>(null);
 
   const withoutImage = useMemo(() => products.filter((p) => !p.image_url).length, [products]);
   const shown = useMemo(
@@ -128,28 +130,42 @@ function DriveProductsPage() {
         ) : (
           <ul className="mt-4 divide-y divide-border">
             {shown.map((p) => (
-              <li key={p.product_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3">
-                <CGDriveProductImage imageUrl={p.image_url} brand={p.brand} alt={`${p.brand} ${p.product_name}`} />
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold">
-                    {p.brand} · {p.product_name}
+              <li key={p.product_id} className="space-y-3 py-3">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+                  <CGDriveProductImage imageUrl={p.image_url} brand={p.brand} alt={`${p.brand} ${p.product_name}`} />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold">
+                      {p.brand} · {p.product_name}
+                    </div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      {p.product_id} · {p.unit_size} · {p.drive_section} › {p.drive_subcategory} › {p.drive_segment}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      {p.is_recommended_pick ? <span className="font-semibold text-foreground">Recommended pick</span> : null}
+                      {!p.image_url ? <span className="font-semibold text-foreground">No image</span> : null}
+                      {!p.active ? <span className="font-semibold text-foreground">Inactive</span> : null}
+                      {p.price_status !== "Active" ? <span>{p.price_status}</span> : null}
+                      <span>Min {p.min_qty}</span>
+                      <span>{p.gallery_urls.length} {p.gallery_urls.length === 1 ? "photo" : "photos"}</span>
+                    </div>
                   </div>
-                  <div className="truncate text-xs text-muted-foreground">
-                    {p.product_id} · {p.unit_size} · {p.drive_section} › {p.drive_subcategory} › {p.drive_segment}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    {p.is_recommended_pick ? <span className="font-semibold text-foreground">Recommended pick</span> : null}
-                    {!p.image_url ? <span className="font-semibold text-foreground">No image</span> : null}
-                    {!p.active ? <span className="font-semibold text-foreground">Inactive</span> : null}
-                    {p.price_status !== "Active" ? <span>{p.price_status}</span> : null}
+                  <div className="shrink-0 text-right text-sm">
+                    <div className="font-semibold">{usd.format(p.fanpact_price)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {usd.format(p.contribution_per_unit)} contribution
+                    </div>
+                    <button
+                      type="button"
+                      aria-expanded={editing === p.product_id}
+                      aria-label={`Edit ${p.brand} ${p.product_name}`}
+                      className="mt-1 text-xs font-semibold underline"
+                      onClick={() => setEditing((cur) => (cur === p.product_id ? null : p.product_id))}
+                    >
+                      {editing === p.product_id ? "Close" : "Edit"}
+                    </button>
                   </div>
                 </div>
-                <div className="shrink-0 text-right text-sm">
-                  <div className="font-semibold">{usd.format(p.fanpact_price)}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {usd.format(p.contribution_per_unit)} contribution
-                  </div>
-                </div>
+                {editing === p.product_id ? <CGDriveProductEditor product={p} /> : null}
               </li>
             ))}
           </ul>
@@ -217,8 +233,9 @@ function ReplaceCatalog({ currentCount }: { currentCount: number }) {
     <CGCard title="Replace the catalog">
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Upload a CSV with the same columns as the original file. It replaces every product in the
-          catalog. Products whose link is unchanged keep their image.
+          Upload a CSV with the same columns as the current product file (including units_per_case and
+          case_price). It replaces every product in the catalog. Products whose link is unchanged keep
+          their photos, minimum quantity and case setting.
         </p>
         <div className="space-y-1.5">
           <Label htmlFor="cg-drive-csv">CSV file</Label>
