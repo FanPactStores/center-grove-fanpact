@@ -10,9 +10,8 @@ import {
   CGPageShell,
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
-import { supabase } from "@/integrations/supabase/client";
 import { cgDecideChild, cgListPendingChildren } from "@/lib/cg-account.functions";
-import { cgCatalogQuery, teamLabel } from "@/lib/cg-account-queries";
+import { cgCatalogQuery, cgMyAdminRoleQuery, teamLabel } from "@/lib/cg-account-queries";
 
 const pendingQuery = queryOptions({
   queryKey: ["cg", "pending-children"],
@@ -33,11 +32,8 @@ export const Route = createFileRoute("/center-grove/_authed/admin/approvals")({
   }),
   // Page-level check only; the server functions check the admin role again themselves.
   beforeLoad: async ({ context }) => {
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (isAdmin !== true) throw redirect({ to: "/center-grove/account" });
+    const isAdmin = await context.queryClient.fetchQuery(cgMyAdminRoleQuery(context.userId));
+    if (!isAdmin) throw redirect({ to: "/center-grove/account" });
   },
   loader: async ({ context }) => {
     await Promise.all([

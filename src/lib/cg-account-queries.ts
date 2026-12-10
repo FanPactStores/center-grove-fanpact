@@ -8,6 +8,7 @@ import {
   type CGDesignationDTO,
   type CGDesignationType,
 } from "./cg-account-shared";
+import { cgAdminRoleQuery } from "./cg-admin-role";
 
 export type CGCatalog = {
   programs: Array<{ slug: string; name: string; shortName: string }>;
@@ -45,8 +46,15 @@ export type CGMe = {
   firstName: string;
   children: CGChildDTO[];
   designation: CGDesignationDTO | null;
-  isAdmin: boolean;
 };
+
+/** Live admin check for the signed-in account; see cgAdminRoleQuery for the freshness rules. */
+export const cgMyAdminRoleQuery = (userId: string) =>
+  cgAdminRoleQuery(userId, async (id) => {
+    const { data, error } = await supabase.rpc("has_role", { _user_id: id, _role: "admin" });
+    if (error) throw new Error("We couldn't check your access just now. Please try again.");
+    return data === true;
+  });
 
 /** The signed-in guardian's own account data. */
 export const cgMeQuery = queryOptions({
@@ -55,7 +63,7 @@ export const cgMeQuery = queryOptions({
     const { data: auth } = await supabase.auth.getUser();
     const user = auth.user;
     if (!user) throw new Error("Please sign in again.");
-    const [children, designation, admin] = await Promise.all([
+    const [children, designation] = await Promise.all([
       supabase
         .from("cg_children")
         .select("id, first_name, last_name, program_slug, team_slug, status")
@@ -63,7 +71,6 @@ export const cgMeQuery = queryOptions({
         .eq("guardian_user_id", user.id)
         .order("created_at", { ascending: true }),
       supabase.from("cg_designations").select("type, target_id").eq("user_id", user.id).maybeSingle(),
-      supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }),
     ]);
     if (children.error) throw new Error(children.error.message);
     if (designation.error) throw new Error(designation.error.message);
@@ -84,7 +91,6 @@ export const cgMeQuery = queryOptions({
       designation: designation.data
         ? { type: designation.data.type as CGDesignationType, targetId: designation.data.target_id }
         : null,
-      isAdmin: admin.data === true,
     };
   },
 });

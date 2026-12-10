@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { cgSetChildTeam } from "@/lib/cg-account.functions";
 import {
   cgCatalogQuery,
   cgMeQuery,
+  cgMyAdminRoleQuery,
   childTeamKey,
   describeDesignation,
   teamLabel,
@@ -63,6 +64,8 @@ function AccountPage() {
   const queryClient = useQueryClient();
   const { data: catalog } = useSuspenseQuery(cgCatalogQuery);
   const { data: me } = useSuspenseQuery(cgMeQuery);
+  // Checked live on every visit and sign-in, never taken from an earlier answer.
+  const { data: isAdmin } = useQuery(cgMyAdminRoleQuery(me.userId));
   const [editingDesignation, setEditingDesignation] = useState(false);
   const [designationSaved, setDesignationSaved] = useState(false);
   const [addingChild, setAddingChild] = useState(false);
@@ -81,7 +84,7 @@ function AccountPage() {
       intro={`Signed in as ${me.email}`}
     >
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {me.isAdmin ? (
+        {isAdmin === true ? (
           <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">
             Review pending children
           </Link>
