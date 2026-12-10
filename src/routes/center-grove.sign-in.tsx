@@ -6,8 +6,19 @@ import { Label } from "@/components/ui/label";
 import { CGCard, CGNotice, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
 import { supabase } from "@/integrations/supabase/client";
 import { useCGSession } from "@/lib/cg-auth";
+import {
+  CG_EMAIL_CONFIRMATION_URL,
+  hasCGConfirmationLinkError,
+  isCGEmailNotConfirmedError,
+} from "@/lib/cg-email-confirmation";
+
+type SignInSearch = { confirmation?: "invalid" };
 
 export const Route = createFileRoute("/center-grove/sign-in")({
+  validateSearch: (search: Record<string, unknown>): SignInSearch =>
+    search.confirmation === "invalid" || hasCGConfirmationLinkError(search)
+      ? { confirmation: "invalid" }
+      : {},
   head: () => ({
     meta: [
       { title: "Sign in — Center Grove × FanPact" },
@@ -23,20 +34,38 @@ export const Route = createFileRoute("/center-grove/sign-in")({
 
 function SignInPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const { ready, session } = useCGSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmationRequired, setConfirmationRequired] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
 
   // Already signed in: go straight to the dashboard.
   useEffect(() => {
     if (ready && session) void navigate({ to: "/center-grove/account", replace: true });
   }, [ready, session, navigate]);
 
+  // Auth errors in a hash are client-only; replace them with a readable sign-in state.
+  useEffect(() => {
+    if (hasCGConfirmationLinkError({}, window.location.hash)) {
+      void navigate({
+        to: "/center-grove/sign-in",
+        search: { confirmation: "invalid" },
+        hash: "",
+        replace: true,
+      });
+    }
+  }, [navigate]);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setConfirmationRequired(false);
+    setResent(false);
     setBusy(true);
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
@@ -44,15 +73,39 @@ function SignInPage() {
     });
     setBusy(false);
     if (signInError) {
-      setError(
-        /confirm/i.test(signInError.message)
-          ? "Please confirm your email first — open the link we sent when you registered."
-          : "That email and password don't match. Please try again.",
-      );
+      if (isCGEmailNotConfirmedError(signInError)) {
+        setConfirmationRequired(true);
+      } else {
+        setError("That email and password don't match. Please try again.");
+      }
       return;
     }
     void navigate({ to: "/center-grove/account", replace: true });
   };
+
+  const resendConfirmation = async () => {
+    setError(null);
+    setResent(false);
+    const address = email.trim();
+    if (!address) {
+      setError("Enter your email above, then resend the confirmation email.");
+      return;
+    }
+    setResending(true);
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: address,
+      options: { emailRedirectTo: CG_EMAIL_CONFIRMATION_URL },
+    });
+    setResending(false);
+    if (resendError) {
+      setError(resendError.message);
+      return;
+    }
+    setResent(true);
+  };
+
+  const showConfirmation = confirmationRequired || search.confirmation === "invalid";
 
   return (
     <CGPageShell
@@ -63,6 +116,29 @@ function SignInPage() {
       <CGCard>
         <form onSubmit={submit} className="space-y-4">
           {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+          {showConfirmation ? (
+            <CGNotice>
+              <div className="space-y-3">
+                <p>
+                  {search.confirmation === "invalid" && !confirmationRequired
+                    ? "That confirmation link has expired or was already used. Enter your email below to request a new one."
+                    : "Check your inbox to confirm your email"}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={resendConfirmation}
+                  disabled={resending}
+                >
+                  {resending ? "Sending…" : "Resend confirmation email"}
+                </Button>
+              </div>
+            </CGNotice>
+          ) : null}
+          {resent ? (
+            <CGNotice tone="success">Confirmation email sent. Check your inbox.</CGNotice>
+          ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="cg-signin-email">Email</Label>
             <Input
@@ -70,7 +146,11 @@ function SignInPage() {
               type="email"
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setConfirmationRequired(false);
+                setResent(false);
+              }}
               required
             />
           </div>

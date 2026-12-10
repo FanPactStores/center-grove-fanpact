@@ -7,6 +7,7 @@ import { CGCard, CGNotice, CGPageShell, cgButtonStyle } from "@/components/fanpa
 import { supabase } from "@/integrations/supabase/client";
 import { useCGSession } from "@/lib/cg-auth";
 import { tidyName } from "@/lib/cg-account-shared";
+import { CG_EMAIL_CONFIRMATION_URL } from "@/lib/cg-email-confirmation";
 
 export const Route = createFileRoute("/center-grove/register")({
   head: () => ({
@@ -51,7 +52,7 @@ function RegisterPage() {
       email: address,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/center-grove/welcome`,
+        emailRedirectTo: CG_EMAIL_CONFIRMATION_URL,
         data: { first_name: first, last_name: last },
       },
     });
