@@ -35,8 +35,10 @@ function toChild(row: ChildRow): CGChildDTO {
 /** The caller's confirmed email, read from the auth server (never from the browser). */
 export async function getConfirmedEmail(userId: string): Promise<string | null> {
   const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
+  // A lookup that fails is not the same as an unconfirmed email: let the caller report it.
+  if (error) throw new Error(`account lookup failed: ${error.message}`);
   const user = data?.user;
-  if (error || !user?.email || !user.email_confirmed_at) return null;
+  if (!user?.email || !user.email_confirmed_at) return null;
   return user.email;
 }
 
@@ -52,8 +54,7 @@ export async function rosterOutcome(
     .eq("first_norm", normalizeName(firstName))
     .eq("last_norm", normalizeName(lastName));
   if (error) {
-    console.error("[cg] roster lookup failed", error.message);
-    throw new Error("We couldn't check the roster right now. Please try again.");
+    throw new Error(`roster query failed: ${error.message}`);
   }
   return matchRoster(data ?? [], guardianEmail, firstName, lastName);
 }
@@ -67,7 +68,7 @@ export async function findOwnChild(
     .from("cg_children")
     .select(CHILD_COLS)
     .eq("guardian_user_id", userId);
-  if (error) throw new Error("We couldn't load your children right now. Please try again.");
+  if (error) throw new Error(`loading children failed: ${error.message}`);
   const first = normalizeName(firstName);
   const last = normalizeName(lastName);
   const row = (data ?? []).find(
@@ -100,8 +101,7 @@ export async function insertChild(
       const existing = await findOwnChild(userId, firstName, lastName);
       if (existing) return existing;
     }
-    console.error("[cg] insert child failed", error?.message);
-    throw new Error("We couldn't save your child right now. Please try again.");
+    throw new Error(`insert failed: ${error?.code ?? ""} ${error?.message ?? "no row returned"}`);
   }
   return toChild(data);
 }

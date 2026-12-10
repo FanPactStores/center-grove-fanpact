@@ -10,61 +10,42 @@ import {
   setChildTeam,
 } from "./cg-account.server";
 import { splitTeamKey, type CGChildDTO } from "./cg-account-shared";
+import {
+  checkChild,
+  confirmChild,
+  type CGAddChildStore,
+  type CGCheckChildResult,
+  type CGConfirmChildResult,
+} from "./cg-add-child";
 
 const nameInput = z.object({
   firstName: z.string().trim().min(1).max(60),
   lastName: z.string().trim().min(1).max(60),
 });
 
-export type CGCheckChildResult =
-  | { outcome: "match" }
-  | { outcome: "pending"; child: CGChildDTO }
-  | { outcome: "exists"; child: CGChildDTO }
-  | { outcome: "none" }
-  | { outcome: "unconfirmed" };
+const addChildStore: CGAddChildStore = {
+  confirmedEmail: getConfirmedEmail,
+  findOwnChild,
+  rosterOutcome,
+  insertChild,
+};
 
-/**
- * Step 1 of adding a child: checks the private roster for the name the guardian typed.
- * - email + name match  -> "match" (nothing saved until the guardian confirms)
- * - name only           -> saved as pending
- * - no match            -> nothing saved
- */
+/** Step 1 of adding a child; the steps and their rules are in cg-add-child.ts. */
 export const cgCheckChild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => nameInput.parse(d))
-  .handler(async ({ data, context }): Promise<CGCheckChildResult> => {
-    const email = await getConfirmedEmail(context.userId);
-    if (!email) return { outcome: "unconfirmed" };
-    const existing = await findOwnChild(context.userId, data.firstName, data.lastName);
-    if (existing) return { outcome: "exists", child: existing };
-    const outcome = await rosterOutcome(email, data.firstName, data.lastName);
-    if (outcome === "verified") return { outcome: "match" };
-    if (outcome === "pending") {
-      const child = await insertChild(context.userId, email, data.firstName, data.lastName, "pending");
-      return { outcome: "pending", child };
-    }
-    return { outcome: "none" };
-  });
-
-export type CGConfirmChildResult =
-  | { outcome: "saved"; child: CGChildDTO }
-  | { outcome: "none" }
-  | { outcome: "unconfirmed" };
+  .handler(
+    ({ data, context }): Promise<CGCheckChildResult> => checkChild(addChildStore, context.userId, data),
+  );
 
 /** Step 2: the guardian said "Yes, this is my child". The roster is checked again here. */
 export const cgConfirmChild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => nameInput.parse(d))
-  .handler(async ({ data, context }): Promise<CGConfirmChildResult> => {
-    const email = await getConfirmedEmail(context.userId);
-    if (!email) return { outcome: "unconfirmed" };
-    const existing = await findOwnChild(context.userId, data.firstName, data.lastName);
-    if (existing) return { outcome: "saved", child: existing };
-    const outcome = await rosterOutcome(email, data.firstName, data.lastName);
-    if (outcome === "none") return { outcome: "none" };
-    const child = await insertChild(context.userId, email, data.firstName, data.lastName, outcome);
-    return { outcome: "saved", child };
-  });
+  .handler(
+    ({ data, context }): Promise<CGConfirmChildResult> =>
+      confirmChild(addChildStore, context.userId, data),
+  );
 
 const teamInput = z.object({
   childId: z.string().uuid(),

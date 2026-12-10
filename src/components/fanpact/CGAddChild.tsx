@@ -46,8 +46,16 @@ export function CGAddChild({
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["cg", "me"] });
-  const fail = (e: unknown) =>
-    setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again.");
+  // The request itself failed (no answer from the server). What was typed stays in place for a retry.
+  const fail = (e: unknown) => {
+    console.error("[cg] add child: request failed", e);
+    setError("We couldn't reach Center Grove just now. Nothing was lost — please try again.");
+  };
+  // The server answered, but one of its steps failed.
+  const stepFailed = (step: string, message: string) => {
+    console.error(`[cg] add child failed at step: ${step}`);
+    setError(message);
+  };
 
   const saved = (child: CGChildDTO, note: string) => {
     setTeamValue(childTeamKey(child));
@@ -66,6 +74,7 @@ export function CGAddChild({
       else if (result.outcome === "exists") {
         saved(result.child, `${result.child.firstName} ${result.child.lastName} is already on your account.`);
       } else if (result.outcome === "none") setPhase({ k: "none" });
+      else if (result.outcome === "error") stepFailed(result.step, result.message);
       else setError("Please confirm your email address first, then try again.");
     },
   });
@@ -83,6 +92,7 @@ export function CGAddChild({
             : PENDING_MESSAGE,
         );
       } else if (result.outcome === "none") setPhase({ k: "none" });
+      else if (result.outcome === "error") stepFailed(result.step, result.message);
       else setError("Please confirm your email address first, then try again.");
     },
   });
@@ -90,7 +100,10 @@ export function CGAddChild({
   const teamMutation = useMutation({
     mutationFn: (input: { childId: string; team: string | null }) => setTeam({ data: input }),
     onMutate: () => setError(null),
-    onError: fail,
+    onError: (e) => {
+      console.error("[cg] add child: saving the team failed", e);
+      setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again.");
+    },
     onSuccess: (result) => {
       if (!result.ok) {
         setError("That team isn't available. Please pick another.");
