@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { Search, X, Users } from "lucide-react";
 import type { StoreId } from "@/data/stores";
 import { CG_ORGS, type CGOrg, type CGTeam } from "@/data/center-grove-orgs";
@@ -168,10 +169,13 @@ export function CGDesignationModal({
           )}
           <p className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
             Supporting your own child?{" "}
-            {/* Plain anchor: the account page ships in a follow-up change. */}
-            <a href="/center-grove/account" className="font-semibold text-foreground underline">
+            <Link
+              to="/center-grove/account"
+              onClick={close}
+              className="font-semibold text-foreground underline"
+            >
               Sign in and add them from your dashboard.
-            </a>
+            </Link>
           </p>
         </div>
 

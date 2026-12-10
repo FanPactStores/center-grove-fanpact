@@ -96,10 +96,9 @@ function TeamDetail() {
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
             Supporting your own child?{" "}
-            {/* Plain anchor: the account page ships in a follow-up change. */}
-            <a href="/center-grove/account" className="font-semibold text-foreground underline">
+            <Link to="/center-grove/account" className="font-semibold text-foreground underline">
               Sign in and add them from your dashboard.
-            </a>
+            </Link>
           </p>
         </div>
       </section>

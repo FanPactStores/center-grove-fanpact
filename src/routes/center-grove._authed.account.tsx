@@ -1,0 +1,279 @@
+import { Link, createFileRoute, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { CGAddChild } from "@/components/fanpact/CGAddChild";
+import {
+  CGAccountProblem,
+  CGCard,
+  CGNotice,
+  CGPageShell,
+  CGStatusBadge,
+  cgButtonStyle,
+} from "@/components/fanpact/CGAccountUI";
+import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
+import { CGTeamSelect } from "@/components/fanpact/CGTeamSelect";
+import { cgSetChildTeam } from "@/lib/cg-account.functions";
+import {
+  cgCatalogQuery,
+  cgMeQuery,
+  childTeamKey,
+  describeDesignation,
+  teamLabel,
+  type CGCatalog,
+} from "@/lib/cg-account-queries";
+import type { CGChildDTO } from "@/lib/cg-account-shared";
+import { cgSignOut } from "@/lib/cg-auth";
+
+export const Route = createFileRoute("/center-grove/_authed/account")({
+  head: () => ({
+    meta: [
+      { title: "My account — Center Grove × FanPact" },
+      { name: "description", content: "Your Center Grove guardian dashboard: children, teams and designation." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(cgCatalogQuery),
+      context.queryClient.ensureQueryData(cgMeQuery),
+    ]);
+  },
+  errorComponent: AccountError,
+  notFoundComponent: AccountNotFound,
+  component: AccountPage,
+});
+
+function AccountError({ error }: ErrorComponentProps) {
+  return (
+    <CGAccountProblem
+      message={error instanceof Error && error.message ? error.message : "Please try again."}
+    />
+  );
+}
+
+function AccountNotFound() {
+  return <CGAccountProblem message="We couldn't find that page." />;
+}
+
+function AccountPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { data: catalog } = useSuspenseQuery(cgCatalogQuery);
+  const { data: me } = useSuspenseQuery(cgMeQuery);
+  const [editingDesignation, setEditingDesignation] = useState(false);
+  const [designationSaved, setDesignationSaved] = useState(false);
+  const [addingChild, setAddingChild] = useState(false);
+  const [showPayouts, setShowPayouts] = useState(false);
+
+  const signOut = async () => {
+    await cgSignOut(queryClient);
+    void navigate({ to: "/center-grove/sign-in", replace: true });
+  };
+
+  return (
+    <CGPageShell
+      width="max-w-3xl"
+      eyebrow="Guardian dashboard"
+      title={me.firstName ? `Hi, ${me.firstName}` : "My account"}
+      intro={`Signed in as ${me.email}`}
+    >
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {me.isAdmin ? (
+          <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">
+            Review pending children
+          </Link>
+        ) : null}
+        <Button variant="outline" size="sm" onClick={signOut}>
+          Sign out
+        </Button>
+      </div>
+
+      <CGCard title="Who you're supporting">
+        {editingDesignation ? (
+          <div className="space-y-3">
+            <CGDesignationForm
+              catalog={catalog}
+              children={me.children}
+              current={me.designation}
+              onSaved={() => {
+                setEditingDesignation(false);
+                setDesignationSaved(true);
+              }}
+            />
+            <Button variant="ghost" size="sm" onClick={() => setEditingDesignation(false)}>
+              Cancel
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {designationSaved ? <CGNotice tone="success">Your designation is updated.</CGNotice> : null}
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-base font-semibold">
+                  {describeDesignation(me.designation, catalog, me.children)}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Your Pantry Drive contributions go here.
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                onClick={() => {
+                  setDesignationSaved(false);
+                  setEditingDesignation(true);
+                }}
+              >
+                Change designation
+              </Button>
+            </div>
+          </div>
+        )}
+      </CGCard>
+
+      <CGCard title="Your children">
+        {me.children.length === 0 ? (
+          <p className="text-sm text-muted-foreground">You haven't added a child yet.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {me.children.map((child) => (
+              <ChildRow key={child.id} child={child} catalog={catalog} />
+            ))}
+          </ul>
+        )}
+        <div className="mt-5 border-t border-border pt-5">
+          {addingChild ? (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold">Add another child</h3>
+              <CGAddChild catalog={catalog} onDone={() => setAddingChild(false)} />
+              <Button variant="ghost" size="sm" onClick={() => setAddingChild(false)}>
+                Close
+              </Button>
+            </div>
+          ) : (
+            <Button variant="outline" onClick={() => setAddingChild(true)}>
+              {me.children.length === 0 ? "Add your child" : "Add another child"}
+            </Button>
+          )}
+        </div>
+      </CGCard>
+
+      <CGCard title="Payouts">
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Connect a bank account to receive your share of contributions.
+          </p>
+          <Button style={cgButtonStyle} onClick={() => setShowPayouts(true)}>
+            Set up payouts
+          </Button>
+          {showPayouts ? (
+            <CGNotice>Coming soon: you'll receive an email to connect your bank through Stripe.</CGNotice>
+          ) : null}
+        </div>
+      </CGCard>
+    </CGPageShell>
+  );
+}
+
+function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog }) {
+  const queryClient = useQueryClient();
+  const setTeam = useServerFn(cgSetChildTeam);
+  const [editing, setEditing] = useState(false);
+  const [team, setTeamValue] = useState(childTeamKey(child));
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const selectId = `cg-team-${child.id}`;
+
+  const mutation = useMutation({
+    mutationFn: (value: string | null) => setTeam({ data: { childId: child.id, team: value } }),
+    onMutate: () => {
+      setError(null);
+      setMessage(null);
+    },
+    onError: (e) =>
+      setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again."),
+    onSuccess: (result) => {
+      if (!result.ok) {
+        setError("That team isn't available. Please pick another.");
+        return;
+      }
+      const label = teamLabel(catalog, result.child.programSlug, result.child.teamSlug);
+      setMessage(
+        result.changed
+          ? `Team change confirmed: ${child.firstName} is now ${label === "Student only" ? "Student only (no team)" : `on ${label}`}.`
+          : "No change — that's already their team.",
+      );
+      setEditing(false);
+      void queryClient.invalidateQueries({ queryKey: ["cg", "me"] });
+    },
+  });
+
+  return (
+    <li className="space-y-3 py-4 first:pt-0 last:pb-0">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-base font-semibold">
+              {child.firstName} {child.lastName}
+            </span>
+            <CGStatusBadge status={child.status} />
+          </div>
+          <div className="truncate text-sm text-muted-foreground">
+            {teamLabel(catalog, child.programSlug, child.teamSlug)}
+          </div>
+        </div>
+        {!editing && child.status !== "rejected" ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={() => {
+              setTeamValue(childTeamKey(child));
+              setMessage(null);
+              setEditing(true);
+            }}
+          >
+            Change team
+          </Button>
+        ) : null}
+      </div>
+      {child.status === "pending" ? (
+        <p className="text-xs text-muted-foreground">
+          A program admin will confirm this link. Contributions are saved in the meantime.
+        </p>
+      ) : null}
+      {child.status === "rejected" ? (
+        <p className="text-xs text-muted-foreground">
+          This link wasn't approved. Email info@fanpact.net if you think that's a mistake.
+        </p>
+      ) : null}
+      {message ? <CGNotice tone="success">{message}</CGNotice> : null}
+      {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+      {editing ? (
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor={selectId}>Team for {child.firstName}</Label>
+            <CGTeamSelect id={selectId} catalog={catalog} value={team} onChange={setTeamValue} />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              disabled={mutation.isPending}
+              style={cgButtonStyle}
+              onClick={() => mutation.mutate(team || null)}
+            >
+              {mutation.isPending ? "Saving…" : "Save team"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </li>
+  );
+}

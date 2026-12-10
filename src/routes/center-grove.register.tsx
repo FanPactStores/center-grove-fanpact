@@ -1,0 +1,169 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { CGCard, CGNotice, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
+import { supabase } from "@/integrations/supabase/client";
+import { useCGSession } from "@/lib/cg-auth";
+import { tidyName } from "@/lib/cg-account-shared";
+
+export const Route = createFileRoute("/center-grove/register")({
+  head: () => ({
+    meta: [
+      { title: "Create an account — Center Grove × FanPact" },
+      { name: "description", content: "Create a Center Grove guardian account to link your children and choose who your Pantry Drive contributions support." },
+      { property: "og:title", content: "Create an account — Center Grove × FanPact" },
+      { property: "og:description", content: "Create a Center Grove guardian account for the Pantry Drive." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: RegisterPage,
+});
+
+function RegisterPage() {
+  const navigate = useNavigate();
+  const { ready, session } = useCGSession();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  // Signed in (for example, back from the confirmation email): continue registration.
+  useEffect(() => {
+    if (ready && session) void navigate({ to: "/center-grove/welcome", replace: true });
+  }, [ready, session, navigate]);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const first = tidyName(firstName);
+    const last = tidyName(lastName);
+    const address = email.trim();
+    if (!first || !last) return setError("Enter your first and last name.");
+    if (password.length < 8) return setError("Choose a password with at least 8 characters.");
+    setBusy(true);
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email: address,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/center-grove/welcome`,
+        data: { first_name: first, last_name: last },
+      },
+    });
+    setBusy(false);
+    if (signUpError) {
+      setError(
+        /already/i.test(signUpError.message)
+          ? "An account with this email already exists. Sign in instead."
+          : signUpError.message,
+      );
+      return;
+    }
+    // An existing address comes back with no identities instead of an error.
+    if (data.user && (data.user.identities?.length ?? 0) === 0) {
+      setError("An account with this email already exists. Sign in instead.");
+      return;
+    }
+    if (data.session) {
+      void navigate({ to: "/center-grove/welcome", replace: true });
+      return;
+    }
+    setSentTo(address);
+  };
+
+  return (
+    <CGPageShell
+      eyebrow="Center Grove account"
+      title="Create your account"
+      intro="Accounts are only needed for the Pantry Drive. Everyday shopping stays open to everyone."
+    >
+      <CGCard>
+        {sentTo ? (
+          <div className="space-y-3">
+            <h2 className="font-display text-2xl tracking-tight">Check your email</h2>
+            <p className="text-sm text-muted-foreground">
+              We sent a confirmation link to <span className="font-semibold text-foreground">{sentTo}</span>.
+              Open it to confirm your address — then we'll ask who you're supporting.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Already confirmed?{" "}
+              <Link to="/center-grove/sign-in" className="font-semibold text-foreground underline">
+                Sign in
+              </Link>
+            </p>
+          </div>
+        ) : (
+          <>
+            <form onSubmit={submit} className="space-y-4">
+              {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="cg-register-first">First name</Label>
+                  <Input
+                    id="cg-register-first"
+                    autoComplete="given-name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    maxLength={60}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="cg-register-last">Last name</Label>
+                  <Input
+                    id="cg-register-last"
+                    autoComplete="family-name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    maxLength={60}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cg-register-email">Email</Label>
+                <Input
+                  id="cg-register-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <p className="text-xs text-muted-foreground">
+                  Use the email your child's program has on file so we can match you.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cg-register-password">Password</Label>
+                <Input
+                  id="cg-register-password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  minLength={8}
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={busy} className="w-full" style={cgButtonStyle}>
+                {busy ? "Creating account…" : "Create account"}
+              </Button>
+            </form>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Link to="/center-grove/sign-in" className="font-semibold text-foreground underline">
+                Sign in
+              </Link>
+            </p>
+          </>
+        )}
+      </CGCard>
+    </CGPageShell>
+  );
+}

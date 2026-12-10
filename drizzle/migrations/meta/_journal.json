@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796936324638,
+      "tag": "0000_center_grove_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796936712966,
+      "tag": "0001_center_grove_tighten_access",
+      "breakpoints": true
+    }
+  ]
 }

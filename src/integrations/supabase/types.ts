@@ -14,16 +14,251 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cg_children: {
+        Row: {
+          created_at: string
+          first_name: string
+          guardian_email: string
+          guardian_user_id: string
+          id: string
+          last_name: string
+          program_slug: string | null
+          status: string
+          team_slug: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_name: string
+          guardian_email?: string
+          guardian_user_id: string
+          id?: string
+          last_name: string
+          program_slug?: string | null
+          status?: string
+          team_slug?: string | null
+        }
+        Update: {
+          created_at?: string
+          first_name?: string
+          guardian_email?: string
+          guardian_user_id?: string
+          id?: string
+          last_name?: string
+          program_slug?: string | null
+          status?: string
+          team_slug?: string | null
+        }
+        Relationships: []
+      }
+      cg_designations: {
+        Row: {
+          id: string
+          target_id: string | null
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          target_id?: string | null
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          target_id?: string | null
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cg_lookup_roster: {
+        Row: {
+          child_first_name: string
+          child_last_name: string
+          created_at: string
+          email_norm: string | null
+          first_norm: string | null
+          guardian_email: string
+          id: string
+          last_norm: string | null
+          program_slug: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          child_first_name: string
+          child_last_name: string
+          created_at?: string
+          email_norm?: never
+          first_norm?: never
+          guardian_email: string
+          id?: string
+          last_norm?: never
+          program_slug?: string | null
+        }
+        Update: {
+          child_first_name?: string
+          child_last_name?: string
+          created_at?: string
+          email_norm?: never
+          first_norm?: never
+          guardian_email?: string
+          id?: string
+          last_norm?: never
+          program_slug?: string | null
+        }
+        Relationships: []
+      }
+      cg_programs: {
+        Row: {
+          active: boolean
+          created_at: string
+          designation_code: string
+          id: string
+          name: string
+          short_name: string
+          slug: string
+          stripe_account_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          designation_code: string
+          id?: string
+          name: string
+          short_name: string
+          slug: string
+          stripe_account_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          designation_code?: string
+          id?: string
+          name?: string
+          short_name?: string
+          slug?: string
+          stripe_account_id?: string | null
+        }
+        Relationships: []
+      }
+      cg_team_changes: {
+        Row: {
+          changed_at: string
+          child_id: string
+          id: string
+          new_team_slug: string | null
+          old_team_slug: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          child_id: string
+          id?: string
+          new_team_slug?: string | null
+          old_team_slug?: string | null
+        }
+        Update: {
+          changed_at?: string
+          child_id?: string
+          id?: string
+          new_team_slug?: string | null
+          old_team_slug?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_team_changes_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "cg_children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cg_teams: {
+        Row: {
+          active: boolean
+          age_group: string
+          created_at: string
+          designation_code: string
+          id: string
+          name: string
+          program_slug: string
+          slug: string
+          stripe_account_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          age_group?: string
+          created_at?: string
+          designation_code: string
+          id?: string
+          name: string
+          program_slug: string
+          slug: string
+          stripe_account_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          age_group?: string
+          created_at?: string
+          designation_code?: string
+          id?: string
+          name?: string
+          program_slug?: string
+          slug?: string
+          stripe_account_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_teams_program_slug_fkey"
+            columns: ["program_slug"]
+            isOneToOne: false
+            referencedRelation: "cg_programs"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +385,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
