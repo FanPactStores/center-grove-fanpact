@@ -85,9 +85,14 @@ function AccountPage() {
     >
       <div className="flex flex-wrap items-center justify-end gap-3">
         {isAdmin === true ? (
-          <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">
-            Review pending children
-          </Link>
+          <>
+            <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">
+              Review pending children
+            </Link>
+            <Link to="/center-grove/admin/drive-products" className="text-sm font-semibold underline">
+              Pantry Drive products
+            </Link>
+          </>
         ) : null}
         <Button variant="outline" size="sm" onClick={signOut}>
           Sign out

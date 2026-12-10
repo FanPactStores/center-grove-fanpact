@@ -76,6 +76,109 @@ export type Database = {
         }
         Relationships: []
       }
+      cg_drive_products: {
+        Row: {
+          active: boolean
+          audience: string
+          best_value_rank: number | null
+          brand: string
+          campaign_only: boolean
+          child_share_per_unit: number
+          contribution_per_unit: number
+          drive_section: string
+          drive_segment: string
+          drive_subcategory: string
+          fanpact_price: number
+          image_url: string | null
+          is_recommended_pick: boolean
+          price_status: string
+          product_id: string
+          product_name: string
+          product_url: string
+          rec_qty: number | null
+          rec_qty_basis: string
+          retail_price: number | null
+          savings_per_unit: number | null
+          seasonal: boolean
+          show_savings: boolean
+          size_variant: boolean
+          store_category: string
+          store_subcategory: string
+          supplier: string
+          supplier_sku: string
+          team_share_per_unit: number
+          unit_size: string
+          upc: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          audience?: string
+          best_value_rank?: number | null
+          brand?: string
+          campaign_only?: boolean
+          child_share_per_unit?: number
+          contribution_per_unit?: number
+          drive_section?: string
+          drive_segment?: string
+          drive_subcategory?: string
+          fanpact_price: number
+          image_url?: string | null
+          is_recommended_pick?: boolean
+          price_status?: string
+          product_id: string
+          product_name: string
+          product_url?: string
+          rec_qty?: number | null
+          rec_qty_basis?: string
+          retail_price?: number | null
+          savings_per_unit?: number | null
+          seasonal?: boolean
+          show_savings?: boolean
+          size_variant?: boolean
+          store_category?: string
+          store_subcategory?: string
+          supplier?: string
+          supplier_sku?: string
+          team_share_per_unit?: number
+          unit_size?: string
+          upc?: string
+        }
+        Update: {
+          active?: boolean
+          audience?: string
+          best_value_rank?: number | null
+          brand?: string
+          campaign_only?: boolean
+          child_share_per_unit?: number
+          contribution_per_unit?: number
+          drive_section?: string
+          drive_segment?: string
+          drive_subcategory?: string
+          fanpact_price?: number
+          image_url?: string | null
+          is_recommended_pick?: boolean
+          price_status?: string
+          product_id?: string
+          product_name?: string
+          product_url?: string
+          rec_qty?: number | null
+          rec_qty_basis?: string
+          retail_price?: number | null
+          savings_per_unit?: number | null
+          seasonal?: boolean
+          show_savings?: boolean
+          size_variant?: boolean
+          store_category?: string
+          store_subcategory?: string
+          supplier?: string
+          supplier_sku?: string
+          team_share_per_unit?: number
+          unit_size?: string
+          upc?: string
+        }
+        Relationships: []
+      }
       cg_lookup_roster: {
         Row: {
           child_first_name: string
@@ -249,6 +352,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cg_replace_drive_products: { Args: { _rows: Json }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
