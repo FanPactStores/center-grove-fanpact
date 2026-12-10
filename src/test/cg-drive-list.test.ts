@@ -15,6 +15,7 @@ import {
   parseHousehold,
   recommendedQty,
   setDriveItemQty,
+  starterQty,
   swapDriveItem,
   type CGDriveHousehold,
 } from "../lib/cg-drive-list";
@@ -56,6 +57,7 @@ function product(over: Partial<CGDriveCatalogProduct>): CGDriveCatalogProduct {
     image_url: null,
     min_qty: 1,
     case_option_enabled: true,
+    starter: false,
     gallery_urls: [],
     ...over,
   };
@@ -89,54 +91,79 @@ describe("Pantry Drive recommended quantity", () => {
 
 describe("Pantry Drive starter list", () => {
   const catalog = [
-    product({ product_id: "PICK" }),
+    product({ product_id: "MEN", starter: true }),
+    product({ product_id: "PICK-NOT-STARTER", drive_segment: "Women", audience: "Women" }),
     product({ product_id: "OTHER", is_recommended_pick: false, best_value_rank: 2 }),
-    product({ product_id: "TEEN", drive_segment: "Teens", audience: "Teen" }),
-    product({ product_id: "DIAPER", drive_section: "Baby", drive_subcategory: "Baby", size_variant: true, rec_qty_basis: "per baby" }),
-    product({ product_id: "WIPES", drive_section: "Baby", drive_subcategory: "Baby", rec_qty_basis: "per baby", rec_qty: 3 }),
-    product({ product_id: "COLOR", drive_section: "Hair Care", drive_subcategory: "Hair Color", rec_qty_basis: "per household", rec_qty: 1 }),
-    product({ product_id: "OFF", active: false }),
+    product({ product_id: "PASTE", starter: true, drive_segment: "Toothpaste", audience: "All", rec_qty: 2 }),
+    product({ product_id: "SOAP", starter: true, drive_segment: "Hand soap", audience: "All", rec_qty: 3, rec_qty_basis: "per household" }),
+    product({ product_id: "WIPES", starter: true, drive_section: "Baby", drive_subcategory: "Baby", rec_qty_basis: "per baby", rec_qty: 3 }),
+    product({ product_id: "COLOR", starter: true, drive_section: "Hair Care", drive_subcategory: "Hair Color", rec_qty_basis: "per household", rec_qty: 1 }),
+    product({ product_id: "SIZED", starter: true, size_variant: true, rec_qty_basis: "per household" }),
+    product({ product_id: "OFF", starter: true, active: false }),
   ];
 
-  it("prefills each recommended pick at the recommended quantity, marked as suggested", () => {
-    const list = buildStarterList(catalog, family);
-    expect(list).toEqual([
-      { product_id: "PICK", qty: 4, suggested: true, touched: false },
-      { product_id: "COLOR", qty: 1, suggested: true, touched: false },
-    ]);
+  it("prefills only products marked starter, never every recommended pick", () => {
+    const ids = buildStarterList(catalog, family).map((i) => i.product_id);
+    expect(ids).toEqual(["MEN", "PASTE", "SOAP", "COLOR"]);
+    expect(buildStarterList(catalog, family).every((i) => i.suggested && !i.touched)).toBe(true);
   });
 
-  it("leaves out segments whose quantity is 0, skipped sections and size-choice products", () => {
-    const withBaby = { ...family, baby: true, teen: true, skip: ["Hair Color"] };
-    const ids = buildStarterList(catalog, withBaby).map((i) => i.product_id);
-    expect(ids).toEqual(["PICK", "TEEN", "WIPES"]); // DIAPER needs a size, COLOR is skipped
-    expect(buildStarterList(catalog, { ...withBaby, skip: ["Baby"] }).map((i) => i.product_id)).toEqual([
-      "PICK",
-      "TEEN",
-      "COLOR",
-    ]);
+  it("starter quantity: per household is rec_qty, per person is 1 for each matching member", () => {
+    const qty = (over: Partial<CGDriveCatalogProduct>, h = family) => starterQty(product(over), h);
+    expect(qty({ rec_qty_basis: "per household", rec_qty: 3, audience: "All" })).toBe(3);
+    expect(qty({ audience: "All", rec_qty: 2 })).toBe(5); // 2 adults + 3 children, not 2 each
+    expect(qty({ audience: "Adult" })).toBe(2);
+    expect(qty({ audience: "Child" })).toBe(3);
+    expect(qty({ audience: "Teen" })).toBe(0);
+    expect(qty({ audience: "Teen" }, { ...family, teen: true })).toBe(1);
+  });
+
+  it("Men and Women count 1 each, whatever the number of adults", () => {
+    expect(starterQty(product({ audience: "Men" }), { ...family, adults: 4 })).toBe(1);
+    expect(starterQty(product({ audience: "Women" }), { ...family, adults: 4 })).toBe(1);
+  });
+
+  it("per baby products are not prefilled, even with a baby in diapers", () => {
+    const withBaby = { ...family, baby: true };
+    expect(starterQty(product({ rec_qty_basis: "per baby", rec_qty: 3 }), withBaby)).toBe(0);
+    expect(buildStarterList(catalog, withBaby).map((i) => i.product_id)).not.toContain("WIPES");
+  });
+
+  it("leaves out skipped sections and size-choice products", () => {
+    const ids = buildStarterList(catalog, { ...family, skip: ["Hair Color"] }).map((i) => i.product_id);
+    expect(ids).toEqual(["MEN", "PASTE", "SOAP"]);
+  });
+
+  it("other products keep their recommended quantity and are added only on Add", () => {
+    const pick = catalog[1];
+    if (!pick) throw new Error("fixture");
+    expect(recommendedQty(pick, family)).toBe(4); // 2 per person x 2 adults
+    const list = addDriveItem(buildStarterList(catalog, family), pick, family);
+    expect(list.at(-1)).toEqual({ product_id: "PICK-NOT-STARTER", qty: 4, suggested: false, touched: true });
   });
 
   it("'Start with an empty list' removes every suggested item and keeps the family's own", () => {
-    const pick = catalog[0];
-    const other = catalog[1];
-    if (!pick || !other) throw new Error("fixture");
+    const men = catalog[0];
+    const other = catalog[2];
+    if (!men || !other) throw new Error("fixture");
     let list = buildStarterList(catalog, family);
     list = addDriveItem(list, other, family);
     expect(clearSuggested(list).map((i) => i.product_id)).toEqual(["OTHER"]);
     // A suggestion the family changed is theirs now.
-    list = setDriveItemQty(buildStarterList(catalog, family), pick, 2);
-    expect(clearSuggested(list)).toEqual([{ product_id: "PICK", qty: 2, suggested: false, touched: true }]);
+    list = setDriveItemQty(buildStarterList(catalog, family), men, 2);
+    expect(clearSuggested(list)).toEqual([{ product_id: "MEN", qty: 2, suggested: false, touched: true }]);
   });
 
   it("new household answers rebuild suggestions around what the family chose", () => {
-    const other = catalog[1];
+    const other = catalog[2];
     if (!other) throw new Error("fixture");
     const list = addDriveItem(buildStarterList(catalog, family), other, family, 1);
-    const next = applyHousehold(list, catalog, { ...family, adults: 1 });
+    const next = applyHousehold(list, catalog, { ...family, children: 0 });
     expect(next).toEqual([
       { product_id: "OTHER", qty: 1, suggested: false, touched: true },
-      { product_id: "PICK", qty: 2, suggested: true, touched: false },
+      { product_id: "MEN", qty: 1, suggested: true, touched: false },
+      { product_id: "PASTE", qty: 2, suggested: true, touched: false },
+      { product_id: "SOAP", qty: 3, suggested: true, touched: false },
       { product_id: "COLOR", qty: 1, suggested: true, touched: false },
     ]);
   });
@@ -231,6 +258,12 @@ describe("Pantry Drive sections", () => {
     const all = groupDriveCatalog(catalog, family);
     expect(all.map((s) => s.name)).toEqual(["Body Care", "Hair Care", "Coffee & Tea"]);
     expect(all[0]?.subcategories[0]?.segments[0]?.products.map((p) => p.product_id)).toEqual(["B1", "B2"]);
+    // A recommended pick leads its segment even when another product has a better value rank.
+    const picksFirst = groupDriveCatalog(
+      [product({ product_id: "R1", best_value_rank: 1, is_recommended_pick: false }), product({ product_id: "R2", best_value_rank: 2 })],
+      family,
+    );
+    expect(picksFirst[0]?.subcategories[0]?.segments[0]?.products.map((p) => p.product_id)).toEqual(["R2", "R1"]);
     const skipping = groupDriveCatalog(catalog, { ...family, skip: ["Coffee & Tea", "Hair Color"] });
     expect(skipping.map((s) => s.name)).toEqual(["Body Care", "Hair Care"]);
     expect(skipping[1]?.subcategories.map((s) => s.name)).toEqual(["Shampoo & Conditioner"]);

@@ -147,14 +147,35 @@ function clampQty(product: Pick<CGDriveCatalogProduct, "min_qty">, qty: number):
 }
 
 /**
- * The starter list: every segment's recommended pick at the recommended
- * quantity. Skipped sections, zero quantities and size-choice products are left out.
+ * How many units of a starter product go on the list automatically.
+ * per household = the recommended quantity; per person = 1 for each matching
+ * member (Men and Women count 1 each, since the household step has no
+ * men/women count); per baby products are never prefilled.
+ */
+export function starterQty(product: Recommendable, household: CGDriveHousehold): number {
+  const basis = product.rec_qty_basis.trim().toLowerCase();
+  let qty = 0;
+  if (basis === "per household") qty = product.rec_qty;
+  else if (basis === "per person") {
+    const audience = product.audience.trim().toLowerCase();
+    if (audience === "men" || audience === "women") qty = 1;
+    else if (audience === "baby") qty = 0;
+    else qty = audienceCount(product.audience, household);
+  }
+  if (qty <= 0) return 0;
+  return Math.min(CG_DRIVE_MAX_QTY, Math.max(qty, product.min_qty));
+}
+
+/**
+ * The starter list: only products marked starter, at their starter quantity.
+ * Skipped sections, zero quantities and size-choice products are left out.
+ * Everything else is added only when the family taps Add.
  */
 export function buildStarterList(products: CGDriveCatalogProduct[], household: CGDriveHousehold): CGDriveItem[] {
   const items: CGDriveItem[] = [];
   for (const p of products) {
-    if (!p.active || !p.is_recommended_pick || p.size_variant || isDriveSkipped(p, household)) continue;
-    const qty = recommendedQty(p, household);
+    if (!p.active || !p.starter || p.size_variant || isDriveSkipped(p, household)) continue;
+    const qty = starterQty(p, household);
     if (qty <= 0) continue;
     items.push({ product_id: p.product_id, qty, suggested: true, touched: false });
   }
@@ -304,7 +325,7 @@ export type CGDriveSection = { name: string; subcategories: CGDriveSubcategory[]
 
 /**
  * The checklist steps for a household: sections in the fixed order, each
- * grouped by subcategory then segment, best value first. Skipped and inactive
+ * grouped by subcategory then segment, recommended picks first, then best value. Skipped and inactive
  * products are left out, and so are sections with nothing left.
  */
 export function groupDriveCatalog(products: CGDriveCatalogProduct[], household: CGDriveHousehold): CGDriveSection[] {
@@ -332,7 +353,9 @@ export function groupDriveCatalog(products: CGDriveCatalogProduct[], household: 
       for (const segment of sub.segments) {
         segment.products.sort(
           (a, b) =>
-            (a.best_value_rank || 999) - (b.best_value_rank || 999) || a.product_id.localeCompare(b.product_id),
+            Number(b.is_recommended_pick) - Number(a.is_recommended_pick) ||
+            (a.best_value_rank || 999) - (b.best_value_rank || 999) ||
+            a.product_id.localeCompare(b.product_id),
         );
       }
     }

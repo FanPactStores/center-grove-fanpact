@@ -7,9 +7,9 @@ import {
 
 const HEADER = CG_DRIVE_CSV_COLUMNS.join(",");
 const OLD_SPICE =
-  'CM-HB-0001,ContarMarket,10490,012044038918,Beauty & Personal Care,Deodorant,Body Care,Deodorants & Antiperspirants,Men,1,TRUE,Old Spice,"High Endurance Deodorant, Pure Sport",3 oz,https://www.contarmarket.com/products/old-spice,6.56,6.76,0.20,TRUE,1.63,1.30,0.33,2,per person,Men,FALSE,FALSE,Active,TRUE,TRUE,12,78.72';
+  'CM-HB-0001,ContarMarket,10490,012044038918,Beauty & Personal Care,Deodorant,Body Care,Deodorants & Antiperspirants,Men,1,TRUE,Old Spice,"High Endurance Deodorant, Pure Sport",3 oz,https://www.contarmarket.com/products/old-spice,6.56,6.76,0.20,TRUE,1.63,1.30,0.33,2,per person,Men,FALSE,FALSE,Active,TRUE,TRUE,12,78.72,TRUE';
 const TOMS =
-  'CM-HB-0010,ContarMarket,14728,827854005902,Beauty & Personal Care,Deodorant,Body Care,Deodorants & Antiperspirants,Kids / Tweens (8–12),2,FALSE,Tom\'s of Maine,"Aluminum-Free Deodorant, Unscented",3.25 oz,https://www.contarmarket.com/products/toms,8.33,7.97,-0.36,FALSE,0.23,0.18,0.05,2,per person,Child,FALSE,FALSE,Price raised,TRUE,TRUE,6,49.98';
+  'CM-HB-0010,ContarMarket,14728,827854005902,Beauty & Personal Care,Deodorant,Body Care,Deodorants & Antiperspirants,Kids / Tweens (8–12),2,FALSE,Tom\'s of Maine,"Aluminum-Free Deodorant, Unscented",3.25 oz,https://www.contarmarket.com/products/toms,8.33,7.97,-0.36,FALSE,0.23,0.18,0.05,2,per person,Child,FALSE,FALSE,Price raised,TRUE,TRUE,6,49.98,FALSE';
 
 function parsed(csv: string) {
   const result = parseDriveCsv(csv);
@@ -65,6 +65,12 @@ describe("Pantry Drive CSV", () => {
     const [oldSpice] = parsed(`${HEADER}\n${OLD_SPICE}`);
     expect(oldSpice?.units_per_case).toBe(12);
     expect(oldSpice?.case_price).toBe(78.72);
+  });
+
+  it("reads the starter mark", () => {
+    const [oldSpice, toms] = parsed(`${HEADER}\n${OLD_SPICE}\n${TOMS}`);
+    expect(oldSpice?.starter).toBe(true);
+    expect(toms?.starter).toBe(false);
   });
 
   it("accepts a stored image but never a link to another site", () => {

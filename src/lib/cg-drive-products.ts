@@ -36,6 +36,7 @@ const BOOLEAN_COLUMNS = [
   "size_variant",
   "campaign_only",
   "active",
+  "starter",
 ] as const;
 const INTEGER_COLUMNS = ["best_value_rank", "rec_qty", "units_per_case"] as const;
 
@@ -78,6 +79,7 @@ export const CG_DRIVE_CSV_COLUMNS = [
   "active",
   "units_per_case",
   "case_price",
+  "starter",
 ] as const;
 
 /** Extra columns a CSV may carry: links to images that are already our own copies. */

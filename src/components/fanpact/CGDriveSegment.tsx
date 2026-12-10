@@ -38,7 +38,16 @@ function Tag({ children, color = "var(--brand-accent)" }: { children: string; co
 }
 
 /** Brand, name, size, price and what one unit is — so a multi-pack photo is never read as the quantity. */
-function ProductFacts({ product, compact = false }: { product: CGDriveCatalogProduct; compact?: boolean }) {
+function ProductFacts({
+  product,
+  compact = false,
+  recommended = 0,
+}: {
+  product: CGDriveCatalogProduct;
+  compact?: boolean;
+  /** The household's recommended quantity; shown on products that are not on the list yet. */
+  recommended?: number;
+}) {
   return (
     <div className="min-w-0">
       <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{product.brand}</div>
@@ -52,6 +61,11 @@ function ProductFacts({ product, compact = false }: { product: CGDriveCatalogPro
         {product.seasonal ? <Tag>Seasonal</Tag> : null}
       </div>
       <div className="mt-0.5 text-xs text-muted-foreground">You receive 1 x {product.unit_size}</div>
+      {recommended > 0 ? (
+        <div className="mt-0.5 text-xs font-semibold" data-testid="cg-drive-recommended">
+          Recommended: {recommended}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -159,7 +173,7 @@ function ProductCard({
           alt={cardName(product)}
           className="h-24 w-24 sm:h-28 sm:w-28"
         />
-        <ProductFacts product={product} />
+        <ProductFacts product={product} recommended={item ? 0 : recommended} />
       </div>
 
       {item ? (
@@ -191,7 +205,8 @@ function ProductCard({
               </button>
             ) : null}
           </div>
-          {recommended > 0 && item.qty < recommended ? (
+          {/* Only once the family has changed the line: a starter quantity is not "lowered". */}
+          {!item.suggested && recommended > 0 && item.qty < recommended ? (
             <p className="text-xs text-muted-foreground">We recommend {recommended} for a full quarter</p>
           ) : null}
           <CaseOffer
@@ -248,7 +263,7 @@ function SizeChoiceCard({
           alt={cardName(shown)}
           className="h-24 w-24 sm:h-28 sm:w-28"
         />
-        <ProductFacts product={shown} />
+        <ProductFacts product={shown} recommended={recommendedQty(shown, household)} />
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
         <div className="min-w-0 space-y-1">
@@ -369,7 +384,7 @@ export function CGDriveSegmentBlock({
                   data-product={p.product_id}
                 >
                   <CGDriveProductImage imageUrl={p.image_url} brand={p.brand} alt={cardName(p)} className="h-16 w-16" />
-                  <ProductFacts product={p} compact />
+                  <ProductFacts product={p} compact recommended={recommendedQty(p, household)} />
                   <div className="col-span-2 sm:col-span-1">
                     {swapActive && swapFrom ? (
                       <Button

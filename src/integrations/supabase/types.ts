@@ -128,6 +128,7 @@ export type Database = {
           seasonal: boolean
           show_savings: boolean
           size_variant: boolean
+          starter: boolean
           store_category: string
           store_subcategory: string
           supplier: string
@@ -167,6 +168,7 @@ export type Database = {
           seasonal?: boolean
           show_savings?: boolean
           size_variant?: boolean
+          starter?: boolean
           store_category?: string
           store_subcategory?: string
           supplier?: string
@@ -205,6 +207,7 @@ export type Database = {
           seasonal?: boolean
           show_savings?: boolean
           size_variant?: boolean
+          starter?: boolean
           store_category?: string
           store_subcategory?: string
           supplier?: string
