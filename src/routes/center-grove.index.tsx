@@ -24,7 +24,7 @@ export const Route = createFileRoute("/center-grove/")({
 function CenterGroveHome() {
   const store = STORES["center-grove"];
   const totalPlayers = CG_ORGS.reduce(
-    (s, o) => s + o.teams.reduce((ss, t) => ss + t.players.length, 0),
+    (s, o) => s + o.teams.reduce((ss, t) => ss + t.playerCount, 0),
     0,
   );
 

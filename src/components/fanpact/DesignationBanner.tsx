@@ -3,6 +3,7 @@ import { Pencil, Target } from "lucide-react";
 import type { StoreConfig } from "@/data/stores";
 import { useDesignation } from "@/lib/designation";
 import { DesignationModal } from "./DesignationModal";
+import { CGDesignationModal } from "./CGDesignationModal";
 import { StarterModal } from "./StarterModal";
 
 export function DesignationBanner({ store }: { store: StoreConfig }) {
@@ -11,6 +12,8 @@ export function DesignationBanner({ store }: { store: StoreConfig }) {
   const [starterOpen, setStarterOpen] = useState(false);
 
 
+  // Center Grove uses its own teams-only picker (no individual people).
+  const PickerModal = store.id === "center-grove" ? CGDesignationModal : DesignationModal;
   return (
     <>
       <div
@@ -50,7 +53,7 @@ export function DesignationBanner({ store }: { store: StoreConfig }) {
           </button>
         </div>
       </div>
-      <DesignationModal
+      <PickerModal
         open={open}
         storeId={store.id}
         onClose={() => setOpen(false)}

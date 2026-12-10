@@ -103,12 +103,8 @@ function cgIndex(): StoreDesignationIndex {
       teamId: `${o.slug}/${t.slug}`,
       teamLabel: `${t.name} (${t.ageGroup})`,
       teamCode: t.designationCode,
-      players: t.players.map((p) => ({
-        id: `${o.slug}/${t.slug}/${p.slug}`,
-        name: p.name,
-        meta: `${t.name} · ${t.ageGroup} · ${p.position}`,
-        code: p.designationCode,
-      })),
+      // Center Grove publishes no individual people — teams only.
+      players: [],
     })),
   }));
   return flatten("center-grove", "Center Grove Community Alliance Fund", groups);
@@ -259,6 +255,8 @@ function readStoredRaw(storeId: StoreId): Designation | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Designation;
     if (!parsed || !parsed.name || !parsed.kind) return null;
+    // Center Grove no longer supports individual designations; drop stale ones.
+    if (storeId === "center-grove" && parsed.kind === "player") return null;
     return parsed;
   } catch {
     return null;

@@ -20,7 +20,7 @@ function OrgsIndex() {
         <h1 className="mt-2 font-display text-5xl tracking-tight">Designate your community.</h1>
         <p className="mt-4 text-muted-foreground">
           Center Grove Community Alliance partners with {CG_ORGS.length} community organizations.
-          Pick one, then drill in to the team or athlete you want your contributions to support.
+          Pick one, then drill in to the team you want your contributions to support.
         </p>
       </div>
 
@@ -41,7 +41,7 @@ function OrgsIndex() {
             <div className="mt-10 flex items-center justify-between">
               <span className="text-sm opacity-80">
                 {org.teams.length} teams ·{" "}
-                {org.teams.reduce((s, t) => s + t.players.length, 0)} members
+                {org.teams.reduce((s, t) => s + t.playerCount, 0)} members
               </span>
               <ArrowRight className="transition-transform group-hover:translate-x-1" />
             </div>

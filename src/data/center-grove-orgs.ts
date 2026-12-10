@@ -1,25 +1,14 @@
 /**
- * Center Grove Community Alliance — orgs, teams, and rosters.
+ * Center Grove Community Alliance — orgs and teams (no public rosters).
  *
- * Hierarchy: Organization → Team (division / squad / ensemble) → Player / Member.
+ * Hierarchy: Organization → Team (division / squad / ensemble).
+ * Teams carry only a `playerCount`; individual people are never listed here.
  * Each level carries a stable `designationCode` so the backend can attribute and
  * allocate contributions automatically based on the buyer's selection.
  *
  *   org    → CGCA-{ORG}
  *   team   → CGCA-{ORG}-{TEAM}
- *   player → CGCA-{ORG}-{TEAM}-#{NUM}
  */
-
-export type CGPlayer = {
-  slug: string;
-  name: string;
-  number: number;
-  position: string;
-  grade: string;
-  hometown: string;
-  swatch: string;
-  designationCode: string;
-};
 
 export type CGTeam = {
   slug: string;
@@ -28,7 +17,8 @@ export type CGTeam = {
   coach: string;
   blurb: string;
   designationCode: string;
-  players: CGPlayer[];
+  /** Roster size only — individual members are never published. */
+  playerCount: number;
 };
 
 export type CGOrg = {
@@ -43,66 +33,6 @@ export type CGOrg = {
   designationCode: string;
   teams: CGTeam[];
 };
-
-const swatch = (hue: number, offset: number) =>
-  `oklch(0.34 0.08 ${(hue + offset * 8) % 360})`;
-
-const FIRST_NAMES_M = [
-  "Lucas", "Mason", "Logan", "Ethan", "Noah", "Oliver", "Liam", "Henry",
-  "Jackson", "Owen", "Caleb", "Wyatt", "Levi", "Eli", "Asher", "Cooper",
-  "Hudson", "Brody", "Bennett", "Hayden", "Reid", "Beckett", "Tucker", "Grayson",
-  "Maddox", "Easton", "Camden", "Knox", "Holden", "Sawyer",
-];
-const FIRST_NAMES_F = [
-  "Ava", "Mia", "Ella", "Harper", "Sophie", "Charlotte", "Amelia", "Eleanor",
-  "Hazel", "Nora", "Iris", "Quinn", "Riley", "Reese", "Tatum", "Hayden",
-  "Avery", "Sloane", "Brynn", "Emersyn", "Kennedy", "Adeline", "Brooklyn", "Piper",
-  "Skylar", "Rowan", "Wren", "Maeve", "Camille", "Vivian",
-];
-const LAST_NAMES = [
-  "Carter", "Brooks", "Hayes", "Walsh", "Reed", "Pace", "Bishop", "Knight",
-  "Faulkner", "Whitaker", "Sutton", "Mercer", "Vance", "Ashford", "Donovan",
-  "Pritchard", "Holloway", "Trent", "Calloway", "Sheffield", "Townsend", "Bramble",
-  "Hollister", "Whitlow", "Beasley", "Roush", "Crane", "Tilford", "Yates", "Quinlan",
-];
-const TOWNS = [
-  "Greenwood, IN", "Bargersville, IN", "Whiteland, IN", "Center Grove, IN",
-  "Trafalgar, IN", "Franklin, IN", "Mooresville, IN", "Plainfield, IN",
-];
-
-function makePlayers(opts: {
-  count: number;
-  positions: string[];
-  grade: string;
-  hue: number;
-  teamCode: string;
-  startingNumber?: number;
-  startIdx?: number;
-  gender?: "m" | "f" | "mixed";
-}): CGPlayer[] {
-  const startIdx = opts.startIdx ?? 0;
-  const gender = opts.gender ?? "m";
-  return Array.from({ length: opts.count }).map((_, i) => {
-    const useFemale =
-      gender === "f" ? true : gender === "mixed" ? i % 2 === 0 : false;
-    const pool = useFemale ? FIRST_NAMES_F : FIRST_NAMES_M;
-    const first = pool[(startIdx + i) % pool.length];
-    const last = LAST_NAMES[(startIdx * 3 + i * 7) % LAST_NAMES.length];
-    const number = (opts.startingNumber ?? 1) + i;
-    const name = `${first} ${last}`;
-    const slug = name.toLowerCase().replace(/[^a-z]+/g, "-") + "-" + number;
-    return {
-      slug,
-      name,
-      number,
-      position: opts.positions[i % opts.positions.length],
-      grade: opts.grade,
-      hometown: TOWNS[i % TOWNS.length],
-      swatch: swatch(opts.hue, i),
-      designationCode: `${opts.teamCode}-#${number}`,
-    };
-  });
-}
 
 // helper to keep team blocks short
 const t = (
@@ -128,15 +58,7 @@ const t = (
     coach: args.coach,
     blurb: args.blurb,
     designationCode: teamCode,
-    players: makePlayers({
-      count: args.count ?? 12,
-      positions: args.positions,
-      grade: args.grade,
-      hue: org.hue,
-      teamCode,
-      startIdx: args.startIdx ?? 0,
-      gender: args.gender,
-    }),
+    playerCount: args.count ?? 12,
   };
 };
 
@@ -365,5 +287,3 @@ export const CG_ORGS: CGOrg[] = [
 export const getCGOrg = (slug: string) => CG_ORGS.find((o) => o.slug === slug);
 export const getCGTeam = (orgSlug: string, teamSlug: string) =>
   getCGOrg(orgSlug)?.teams.find((t) => t.slug === teamSlug);
-export const getCGPlayer = (orgSlug: string, teamSlug: string, playerSlug: string) =>
-  getCGTeam(orgSlug, teamSlug)?.players.find((p) => p.slug === playerSlug);

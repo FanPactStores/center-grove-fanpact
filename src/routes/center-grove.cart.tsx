@@ -7,7 +7,7 @@ import { ContributionCallout } from "@/components/fanpact/ContributionCallout";
 import { Button } from "@/components/ui/button";
 import { usd } from "@/lib/format";
 import { useDesignation } from "@/lib/designation";
-import { DesignationModal } from "@/components/fanpact/DesignationModal";
+import { CGDesignationModal } from "@/components/fanpact/CGDesignationModal";
 import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/center-grove/cart")({
@@ -123,7 +123,7 @@ function ButlerCart() {
           </aside>
         </div>
       )}
-      <DesignationModal
+      <CGDesignationModal
         open={pickerOpen}
         storeId="center-grove"
         onClose={() => setPickerOpen(false)}

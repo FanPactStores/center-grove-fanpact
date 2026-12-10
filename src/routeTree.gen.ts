@@ -9,161 +9,136 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ShamrocksRouteImport } from './routes/shamrocks'
-import { Route as MissouriRouteImport } from './routes/missouri'
-import { Route as LegacyRouteImport } from './routes/legacy'
-import { Route as CenterGroveRouteImport } from './routes/center-grove'
-import { Route as ButlerRouteImport } from './routes/butler'
-import { Route as AssaRouteImport } from './routes/assa'
-import { Route as AllianceRouteImport } from './routes/alliance'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ShamrocksIndexRouteImport } from './routes/shamrocks.index'
-import { Route as OnboardingIndexRouteImport } from './routes/onboarding.index'
-import { Route as MissouriIndexRouteImport } from './routes/missouri.index'
-import { Route as LegacyIndexRouteImport } from './routes/legacy.index'
-import { Route as CenterGroveIndexRouteImport } from './routes/center-grove.index'
-import { Route as ButlerIndexRouteImport } from './routes/butler.index'
+import { Route as AllianceRouteImport } from './routes/alliance'
+import { Route as AssaRouteImport } from './routes/assa'
+import { Route as ButlerRouteImport } from './routes/butler'
+import { Route as CenterGroveRouteImport } from './routes/center-grove'
+import { Route as LegacyRouteImport } from './routes/legacy'
+import { Route as MissouriRouteImport } from './routes/missouri'
+import { Route as ShamrocksRouteImport } from './routes/shamrocks'
 import { Route as AssaIndexRouteImport } from './routes/assa.index'
-import { Route as ShamrocksTeamCardRouteImport } from './routes/shamrocks.team-card'
-import { Route as ShamrocksMyListRouteImport } from './routes/shamrocks.my-list'
-import { Route as ShamrocksCheckoutConfirmationRouteImport } from './routes/shamrocks.checkout-confirmation'
-import { Route as ShamrocksCartRouteImport } from './routes/shamrocks.cart'
-import { Route as OnboardingYouthRouteImport } from './routes/onboarding.youth'
-import { Route as OnboardingCollegiateRouteImport } from './routes/onboarding.collegiate'
-import { Route as MissouriTeamCardRouteImport } from './routes/missouri.team-card'
-import { Route as MissouriMyListRouteImport } from './routes/missouri.my-list'
-import { Route as MissouriCheckoutConfirmationRouteImport } from './routes/missouri.checkout-confirmation'
-import { Route as MissouriCartRouteImport } from './routes/missouri.cart'
-import { Route as LegacyTeamCardRouteImport } from './routes/legacy.team-card'
-import { Route as LegacyMyListRouteImport } from './routes/legacy.my-list'
-import { Route as LegacyCheckoutConfirmationRouteImport } from './routes/legacy.checkout-confirmation'
-import { Route as LegacyCartRouteImport } from './routes/legacy.cart'
-import { Route as CmnStJohnsRouteImport } from './routes/cmn.st-johns'
-import { Route as CenterGroveTeamCardRouteImport } from './routes/center-grove.team-card'
-import { Route as CenterGroveMyListRouteImport } from './routes/center-grove.my-list'
-import { Route as CenterGroveCheckoutConfirmationRouteImport } from './routes/center-grove.checkout-confirmation'
-import { Route as CenterGroveCartRouteImport } from './routes/center-grove.cart'
-import { Route as CauseWestSideChristianChurchRouteImport } from './routes/cause.west-side-christian-church'
-import { Route as ButlerTeamCardRouteImport } from './routes/butler.team-card'
-import { Route as ButlerMyListRouteImport } from './routes/butler.my-list'
-import { Route as ButlerCheckoutConfirmationRouteImport } from './routes/butler.checkout-confirmation'
-import { Route as ButlerCartRouteImport } from './routes/butler.cart'
-import { Route as AssaTeamCardRouteImport } from './routes/assa.team-card'
-import { Route as AssaMyListRouteImport } from './routes/assa.my-list'
-import { Route as AssaCheckoutConfirmationRouteImport } from './routes/assa.checkout-confirmation'
 import { Route as AssaCartRouteImport } from './routes/assa.cart'
-import { Route as ShamrocksTeamsIndexRouteImport } from './routes/shamrocks.teams.index'
-import { Route as ShamrocksSponsorsIndexRouteImport } from './routes/shamrocks.sponsors.index'
-import { Route as ShamrocksShopIndexRouteImport } from './routes/shamrocks.shop.index'
-import { Route as MissouriTeamsIndexRouteImport } from './routes/missouri.teams.index'
-import { Route as MissouriSponsorsIndexRouteImport } from './routes/missouri.sponsors.index'
-import { Route as MissouriShopIndexRouteImport } from './routes/missouri.shop.index'
-import { Route as MissouriEventsIndexRouteImport } from './routes/missouri.events.index'
-import { Route as LegacySponsorsIndexRouteImport } from './routes/legacy.sponsors.index'
-import { Route as LegacyShopIndexRouteImport } from './routes/legacy.shop.index'
-import { Route as LegacyOrgsIndexRouteImport } from './routes/legacy.orgs.index'
-import { Route as LegacyEventsIndexRouteImport } from './routes/legacy.events.index'
-import { Route as CmnStJohnsIndexRouteImport } from './routes/cmn.st-johns.index'
-import { Route as CenterGroveSponsorsIndexRouteImport } from './routes/center-grove.sponsors.index'
-import { Route as CenterGroveShopIndexRouteImport } from './routes/center-grove.shop.index'
-import { Route as CenterGroveOrgsIndexRouteImport } from './routes/center-grove.orgs.index'
-import { Route as CenterGroveEventsIndexRouteImport } from './routes/center-grove.events.index'
-import { Route as CauseWestSideChristianChurchIndexRouteImport } from './routes/cause.west-side-christian-church.index'
-import { Route as ButlerTeamsIndexRouteImport } from './routes/butler.teams.index'
-import { Route as ButlerSponsorsIndexRouteImport } from './routes/butler.sponsors.index'
-import { Route as ButlerShopIndexRouteImport } from './routes/butler.shop.index'
-import { Route as ButlerEventsIndexRouteImport } from './routes/butler.events.index'
-import { Route as AssaSponsorsIndexRouteImport } from './routes/assa.sponsors.index'
-import { Route as AssaShopIndexRouteImport } from './routes/assa.shop.index'
-import { Route as AssaOrgsIndexRouteImport } from './routes/assa.orgs.index'
+import { Route as AssaCheckoutConfirmationRouteImport } from './routes/assa.checkout-confirmation'
+import { Route as AssaMyListRouteImport } from './routes/assa.my-list'
+import { Route as AssaTeamCardRouteImport } from './routes/assa.team-card'
+import { Route as ButlerIndexRouteImport } from './routes/butler.index'
+import { Route as ButlerCartRouteImport } from './routes/butler.cart'
+import { Route as ButlerCheckoutConfirmationRouteImport } from './routes/butler.checkout-confirmation'
+import { Route as ButlerMyListRouteImport } from './routes/butler.my-list'
+import { Route as ButlerTeamCardRouteImport } from './routes/butler.team-card'
+import { Route as CauseWestSideChristianChurchRouteImport } from './routes/cause.west-side-christian-church'
+import { Route as CenterGroveIndexRouteImport } from './routes/center-grove.index'
+import { Route as CenterGroveCartRouteImport } from './routes/center-grove.cart'
+import { Route as CenterGroveCheckoutConfirmationRouteImport } from './routes/center-grove.checkout-confirmation'
+import { Route as CenterGroveMyListRouteImport } from './routes/center-grove.my-list'
+import { Route as CenterGroveTeamCardRouteImport } from './routes/center-grove.team-card'
+import { Route as CmnStJohnsRouteImport } from './routes/cmn.st-johns'
+import { Route as LegacyIndexRouteImport } from './routes/legacy.index'
+import { Route as LegacyCartRouteImport } from './routes/legacy.cart'
+import { Route as LegacyCheckoutConfirmationRouteImport } from './routes/legacy.checkout-confirmation'
+import { Route as LegacyMyListRouteImport } from './routes/legacy.my-list'
+import { Route as LegacyTeamCardRouteImport } from './routes/legacy.team-card'
+import { Route as MissouriIndexRouteImport } from './routes/missouri.index'
+import { Route as MissouriCartRouteImport } from './routes/missouri.cart'
+import { Route as MissouriCheckoutConfirmationRouteImport } from './routes/missouri.checkout-confirmation'
+import { Route as MissouriMyListRouteImport } from './routes/missouri.my-list'
+import { Route as MissouriTeamCardRouteImport } from './routes/missouri.team-card'
+import { Route as OnboardingIndexRouteImport } from './routes/onboarding.index'
+import { Route as OnboardingCollegiateRouteImport } from './routes/onboarding.collegiate'
+import { Route as OnboardingYouthRouteImport } from './routes/onboarding.youth'
+import { Route as ShamrocksIndexRouteImport } from './routes/shamrocks.index'
+import { Route as ShamrocksCartRouteImport } from './routes/shamrocks.cart'
+import { Route as ShamrocksCheckoutConfirmationRouteImport } from './routes/shamrocks.checkout-confirmation'
+import { Route as ShamrocksMyListRouteImport } from './routes/shamrocks.my-list'
+import { Route as ShamrocksTeamCardRouteImport } from './routes/shamrocks.team-card'
 import { Route as AssaEventsIndexRouteImport } from './routes/assa.events.index'
-import { Route as ShamrocksTeamsDivisionRouteImport } from './routes/shamrocks.teams.$division'
-import { Route as ShamrocksSponsorsSlugRouteImport } from './routes/shamrocks.sponsors.$slug'
-import { Route as ShamrocksShopCategoryRouteImport } from './routes/shamrocks.shop.$category'
-import { Route as ShamrocksProductSlugRouteImport } from './routes/shamrocks.product.$slug'
-import { Route as MissouriTeamsSportRouteImport } from './routes/missouri.teams.$sport'
-import { Route as MissouriSponsorsSlugRouteImport } from './routes/missouri.sponsors.$slug'
-import { Route as MissouriShopCategoryRouteImport } from './routes/missouri.shop.$category'
-import { Route as MissouriProductSlugRouteImport } from './routes/missouri.product.$slug'
-import { Route as MissouriEventsSlugRouteImport } from './routes/missouri.events.$slug'
-import { Route as LegacySponsorsSlugRouteImport } from './routes/legacy.sponsors.$slug'
-import { Route as LegacyShopCategoryRouteImport } from './routes/legacy.shop.$category'
-import { Route as LegacyProductSlugRouteImport } from './routes/legacy.product.$slug'
-import { Route as LegacyOrgsOrgRouteImport } from './routes/legacy.orgs.$org'
-import { Route as LegacyEventsSlugRouteImport } from './routes/legacy.events.$slug'
-import { Route as CmnStJohnsOurHospitalRouteImport } from './routes/cmn.st-johns.our-hospital'
-import { Route as CmnStJohnsImpactStoriesRouteImport } from './routes/cmn.st-johns.impact-stories'
-import { Route as CmnStJohnsCartRouteImport } from './routes/cmn.st-johns.cart'
-import { Route as CenterGroveSponsorsSlugRouteImport } from './routes/center-grove.sponsors.$slug'
-import { Route as CenterGroveShopCategoryRouteImport } from './routes/center-grove.shop.$category'
-import { Route as CenterGroveProductSlugRouteImport } from './routes/center-grove.product.$slug'
-import { Route as CenterGroveOrgsOrgRouteImport } from './routes/center-grove.orgs.$org'
-import { Route as CenterGroveEventsSlugRouteImport } from './routes/center-grove.events.$slug'
-import { Route as CauseWestSideChristianChurchOurMinistriesRouteImport } from './routes/cause.west-side-christian-church.our-ministries'
-import { Route as CauseWestSideChristianChurchImpactStoriesRouteImport } from './routes/cause.west-side-christian-church.impact-stories'
-import { Route as CauseWestSideChristianChurchCheckoutConfirmationRouteImport } from './routes/cause.west-side-christian-church.checkout-confirmation'
-import { Route as CauseWestSideChristianChurchCartRouteImport } from './routes/cause.west-side-christian-church.cart'
-import { Route as ButlerTeamsSportRouteImport } from './routes/butler.teams.$sport'
-import { Route as ButlerSponsorsSlugRouteImport } from './routes/butler.sponsors.$slug'
-import { Route as ButlerShopCategoryRouteImport } from './routes/butler.shop.$category'
-import { Route as ButlerProductSlugRouteImport } from './routes/butler.product.$slug'
-import { Route as ButlerEventsSlugRouteImport } from './routes/butler.events.$slug'
-import { Route as AssaSponsorsSlugRouteImport } from './routes/assa.sponsors.$slug'
-import { Route as AssaShopCategoryRouteImport } from './routes/assa.shop.$category'
-import { Route as AssaProductSlugRouteImport } from './routes/assa.product.$slug'
-import { Route as AssaOrgsOrgRouteImport } from './routes/assa.orgs.$org'
 import { Route as AssaEventsSlugRouteImport } from './routes/assa.events.$slug'
-import { Route as CmnStJohnsSponsorsIndexRouteImport } from './routes/cmn.st-johns.sponsors.index'
-import { Route as CmnStJohnsShopIndexRouteImport } from './routes/cmn.st-johns.shop.index'
-import { Route as CauseWestSideChristianChurchSponsorsIndexRouteImport } from './routes/cause.west-side-christian-church.sponsors.index'
-import { Route as CauseWestSideChristianChurchShopIndexRouteImport } from './routes/cause.west-side-christian-church.shop.index'
-import { Route as ShamrocksSponsorsSlugClaimRouteImport } from './routes/shamrocks.sponsors.$slug.claim'
-import { Route as MissouriTeamsSportPlayerRouteImport } from './routes/missouri.teams.$sport.$player'
-import { Route as MissouriSponsorsSlugClaimRouteImport } from './routes/missouri.sponsors.$slug.claim'
-import { Route as LegacySponsorsSlugClaimRouteImport } from './routes/legacy.sponsors.$slug.claim'
-import { Route as LegacyOrgsOrgTeamRouteImport } from './routes/legacy.orgs.$org.$team'
-import { Route as CmnStJohnsShopCategoryRouteImport } from './routes/cmn.st-johns.shop.$category'
-import { Route as CmnStJohnsProductSlugRouteImport } from './routes/cmn.st-johns.product.$slug'
-import { Route as CenterGroveSponsorsSlugClaimRouteImport } from './routes/center-grove.sponsors.$slug.claim'
-import { Route as CenterGroveOrgsOrgTeamRouteImport } from './routes/center-grove.orgs.$org.$team'
-import { Route as CauseWestSideChristianChurchShopCategoryRouteImport } from './routes/cause.west-side-christian-church.shop.$category'
-import { Route as CauseWestSideChristianChurchProductSlugRouteImport } from './routes/cause.west-side-christian-church.product.$slug'
-import { Route as ButlerTeamsSportPlayerRouteImport } from './routes/butler.teams.$sport.$player'
-import { Route as ButlerSponsorsSlugClaimRouteImport } from './routes/butler.sponsors.$slug.claim'
-import { Route as AssaSponsorsSlugClaimRouteImport } from './routes/assa.sponsors.$slug.claim'
+import { Route as AssaOrgsIndexRouteImport } from './routes/assa.orgs.index'
+import { Route as AssaOrgsOrgRouteImport } from './routes/assa.orgs.$org'
+import { Route as AssaProductSlugRouteImport } from './routes/assa.product.$slug'
+import { Route as AssaShopIndexRouteImport } from './routes/assa.shop.index'
+import { Route as AssaShopCategoryRouteImport } from './routes/assa.shop.$category'
+import { Route as AssaSponsorsIndexRouteImport } from './routes/assa.sponsors.index'
+import { Route as AssaSponsorsSlugRouteImport } from './routes/assa.sponsors.$slug'
+import { Route as ButlerEventsIndexRouteImport } from './routes/butler.events.index'
+import { Route as ButlerEventsSlugRouteImport } from './routes/butler.events.$slug'
+import { Route as ButlerProductSlugRouteImport } from './routes/butler.product.$slug'
+import { Route as ButlerShopIndexRouteImport } from './routes/butler.shop.index'
+import { Route as ButlerShopCategoryRouteImport } from './routes/butler.shop.$category'
+import { Route as ButlerSponsorsIndexRouteImport } from './routes/butler.sponsors.index'
+import { Route as ButlerSponsorsSlugRouteImport } from './routes/butler.sponsors.$slug'
+import { Route as ButlerTeamsIndexRouteImport } from './routes/butler.teams.index'
+import { Route as ButlerTeamsSportRouteImport } from './routes/butler.teams.$sport'
+import { Route as CauseWestSideChristianChurchIndexRouteImport } from './routes/cause.west-side-christian-church.index'
+import { Route as CauseWestSideChristianChurchCartRouteImport } from './routes/cause.west-side-christian-church.cart'
+import { Route as CauseWestSideChristianChurchCheckoutConfirmationRouteImport } from './routes/cause.west-side-christian-church.checkout-confirmation'
+import { Route as CauseWestSideChristianChurchImpactStoriesRouteImport } from './routes/cause.west-side-christian-church.impact-stories'
+import { Route as CauseWestSideChristianChurchOurMinistriesRouteImport } from './routes/cause.west-side-christian-church.our-ministries'
+import { Route as CenterGroveEventsIndexRouteImport } from './routes/center-grove.events.index'
+import { Route as CenterGroveEventsSlugRouteImport } from './routes/center-grove.events.$slug'
+import { Route as CenterGroveOrgsIndexRouteImport } from './routes/center-grove.orgs.index'
+import { Route as CenterGroveOrgsOrgRouteImport } from './routes/center-grove.orgs.$org'
+import { Route as CenterGroveProductSlugRouteImport } from './routes/center-grove.product.$slug'
+import { Route as CenterGroveShopIndexRouteImport } from './routes/center-grove.shop.index'
+import { Route as CenterGroveShopCategoryRouteImport } from './routes/center-grove.shop.$category'
+import { Route as CenterGroveSponsorsIndexRouteImport } from './routes/center-grove.sponsors.index'
+import { Route as CenterGroveSponsorsSlugRouteImport } from './routes/center-grove.sponsors.$slug'
+import { Route as CmnStJohnsIndexRouteImport } from './routes/cmn.st-johns.index'
+import { Route as CmnStJohnsCartRouteImport } from './routes/cmn.st-johns.cart'
+import { Route as CmnStJohnsImpactStoriesRouteImport } from './routes/cmn.st-johns.impact-stories'
+import { Route as CmnStJohnsOurHospitalRouteImport } from './routes/cmn.st-johns.our-hospital'
+import { Route as LegacyEventsIndexRouteImport } from './routes/legacy.events.index'
+import { Route as LegacyEventsSlugRouteImport } from './routes/legacy.events.$slug'
+import { Route as LegacyOrgsIndexRouteImport } from './routes/legacy.orgs.index'
+import { Route as LegacyOrgsOrgRouteImport } from './routes/legacy.orgs.$org'
+import { Route as LegacyProductSlugRouteImport } from './routes/legacy.product.$slug'
+import { Route as LegacyShopIndexRouteImport } from './routes/legacy.shop.index'
+import { Route as LegacyShopCategoryRouteImport } from './routes/legacy.shop.$category'
+import { Route as LegacySponsorsIndexRouteImport } from './routes/legacy.sponsors.index'
+import { Route as LegacySponsorsSlugRouteImport } from './routes/legacy.sponsors.$slug'
+import { Route as MissouriEventsIndexRouteImport } from './routes/missouri.events.index'
+import { Route as MissouriEventsSlugRouteImport } from './routes/missouri.events.$slug'
+import { Route as MissouriProductSlugRouteImport } from './routes/missouri.product.$slug'
+import { Route as MissouriShopIndexRouteImport } from './routes/missouri.shop.index'
+import { Route as MissouriShopCategoryRouteImport } from './routes/missouri.shop.$category'
+import { Route as MissouriSponsorsIndexRouteImport } from './routes/missouri.sponsors.index'
+import { Route as MissouriSponsorsSlugRouteImport } from './routes/missouri.sponsors.$slug'
+import { Route as MissouriTeamsIndexRouteImport } from './routes/missouri.teams.index'
+import { Route as MissouriTeamsSportRouteImport } from './routes/missouri.teams.$sport'
+import { Route as ShamrocksProductSlugRouteImport } from './routes/shamrocks.product.$slug'
+import { Route as ShamrocksShopIndexRouteImport } from './routes/shamrocks.shop.index'
+import { Route as ShamrocksShopCategoryRouteImport } from './routes/shamrocks.shop.$category'
+import { Route as ShamrocksSponsorsIndexRouteImport } from './routes/shamrocks.sponsors.index'
+import { Route as ShamrocksSponsorsSlugRouteImport } from './routes/shamrocks.sponsors.$slug'
+import { Route as ShamrocksTeamsIndexRouteImport } from './routes/shamrocks.teams.index'
+import { Route as ShamrocksTeamsDivisionRouteImport } from './routes/shamrocks.teams.$division'
 import { Route as AssaOrgsOrgTeamRouteImport } from './routes/assa.orgs.$org.$team'
-import { Route as LegacyOrgsOrgTeamPlayerRouteImport } from './routes/legacy.orgs.$org.$team.$player'
-import { Route as CenterGroveOrgsOrgTeamPlayerRouteImport } from './routes/center-grove.orgs.$org.$team.$player'
+import { Route as AssaSponsorsSlugClaimRouteImport } from './routes/assa.sponsors.$slug.claim'
+import { Route as ButlerSponsorsSlugClaimRouteImport } from './routes/butler.sponsors.$slug.claim'
+import { Route as ButlerTeamsSportPlayerRouteImport } from './routes/butler.teams.$sport.$player'
+import { Route as CauseWestSideChristianChurchProductSlugRouteImport } from './routes/cause.west-side-christian-church.product.$slug'
+import { Route as CauseWestSideChristianChurchShopIndexRouteImport } from './routes/cause.west-side-christian-church.shop.index'
+import { Route as CauseWestSideChristianChurchShopCategoryRouteImport } from './routes/cause.west-side-christian-church.shop.$category'
+import { Route as CauseWestSideChristianChurchSponsorsIndexRouteImport } from './routes/cause.west-side-christian-church.sponsors.index'
+import { Route as CenterGroveOrgsOrgTeamRouteImport } from './routes/center-grove.orgs.$org.$team'
+import { Route as CenterGroveSponsorsSlugClaimRouteImport } from './routes/center-grove.sponsors.$slug.claim'
+import { Route as CmnStJohnsProductSlugRouteImport } from './routes/cmn.st-johns.product.$slug'
+import { Route as CmnStJohnsShopIndexRouteImport } from './routes/cmn.st-johns.shop.index'
+import { Route as CmnStJohnsShopCategoryRouteImport } from './routes/cmn.st-johns.shop.$category'
+import { Route as CmnStJohnsSponsorsIndexRouteImport } from './routes/cmn.st-johns.sponsors.index'
+import { Route as LegacyOrgsOrgTeamRouteImport } from './routes/legacy.orgs.$org.$team'
+import { Route as LegacySponsorsSlugClaimRouteImport } from './routes/legacy.sponsors.$slug.claim'
+import { Route as MissouriSponsorsSlugClaimRouteImport } from './routes/missouri.sponsors.$slug.claim'
+import { Route as MissouriTeamsSportPlayerRouteImport } from './routes/missouri.teams.$sport.$player'
+import { Route as ShamrocksSponsorsSlugClaimRouteImport } from './routes/shamrocks.sponsors.$slug.claim'
 import { Route as AssaOrgsOrgTeamPlayerRouteImport } from './routes/assa.orgs.$org.$team.$player'
+import { Route as CenterGroveOrgsOrgTeamPlayerRouteImport } from './routes/center-grove.orgs.$org.$team.$player'
+import { Route as LegacyOrgsOrgTeamPlayerRouteImport } from './routes/legacy.orgs.$org.$team.$player'
 
-const ShamrocksRoute = ShamrocksRouteImport.update({
-  id: '/shamrocks',
-  path: '/shamrocks',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MissouriRoute = MissouriRouteImport.update({
-  id: '/missouri',
-  path: '/missouri',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LegacyRoute = LegacyRouteImport.update({
-  id: '/legacy',
-  path: '/legacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CenterGroveRoute = CenterGroveRouteImport.update({
-  id: '/center-grove',
-  path: '/center-grove',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ButlerRoute = ButlerRouteImport.update({
-  id: '/butler',
-  path: '/butler',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssaRoute = AssaRouteImport.update({
-  id: '/assa',
-  path: '/assa',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AllianceRoute = AllianceRouteImport.update({
@@ -171,180 +146,44 @@ const AllianceRoute = AllianceRouteImport.update({
   path: '/alliance',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AssaRoute = AssaRouteImport.update({
+  id: '/assa',
+  path: '/assa',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShamrocksIndexRoute = ShamrocksIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
-  id: '/onboarding/',
-  path: '/onboarding/',
+const ButlerRoute = ButlerRouteImport.update({
+  id: '/butler',
+  path: '/butler',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MissouriIndexRoute = MissouriIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MissouriRoute,
+const CenterGroveRoute = CenterGroveRouteImport.update({
+  id: '/center-grove',
+  path: '/center-grove',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const LegacyIndexRoute = LegacyIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LegacyRoute,
+const LegacyRoute = LegacyRouteImport.update({
+  id: '/legacy',
+  path: '/legacy',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const CenterGroveIndexRoute = CenterGroveIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CenterGroveRoute,
+const MissouriRoute = MissouriRouteImport.update({
+  id: '/missouri',
+  path: '/missouri',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ButlerIndexRoute = ButlerIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ButlerRoute,
+const ShamrocksRoute = ShamrocksRouteImport.update({
+  id: '/shamrocks',
+  path: '/shamrocks',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AssaIndexRoute = AssaIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AssaRoute,
 } as any)
-const ShamrocksTeamCardRoute = ShamrocksTeamCardRouteImport.update({
-  id: '/team-card',
-  path: '/team-card',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const ShamrocksMyListRoute = ShamrocksMyListRouteImport.update({
-  id: '/my-list',
-  path: '/my-list',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const ShamrocksCheckoutConfirmationRoute =
-  ShamrocksCheckoutConfirmationRouteImport.update({
-    id: '/checkout-confirmation',
-    path: '/checkout-confirmation',
-    getParentRoute: () => ShamrocksRoute,
-  } as any)
-const ShamrocksCartRoute = ShamrocksCartRouteImport.update({
+const AssaCartRoute = AssaCartRouteImport.update({
   id: '/cart',
   path: '/cart',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const OnboardingYouthRoute = OnboardingYouthRouteImport.update({
-  id: '/onboarding/youth',
-  path: '/onboarding/youth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingCollegiateRoute = OnboardingCollegiateRouteImport.update({
-  id: '/onboarding/collegiate',
-  path: '/onboarding/collegiate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MissouriTeamCardRoute = MissouriTeamCardRouteImport.update({
-  id: '/team-card',
-  path: '/team-card',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriMyListRoute = MissouriMyListRouteImport.update({
-  id: '/my-list',
-  path: '/my-list',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriCheckoutConfirmationRoute =
-  MissouriCheckoutConfirmationRouteImport.update({
-    id: '/checkout-confirmation',
-    path: '/checkout-confirmation',
-    getParentRoute: () => MissouriRoute,
-  } as any)
-const MissouriCartRoute = MissouriCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const LegacyTeamCardRoute = LegacyTeamCardRouteImport.update({
-  id: '/team-card',
-  path: '/team-card',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyMyListRoute = LegacyMyListRouteImport.update({
-  id: '/my-list',
-  path: '/my-list',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyCheckoutConfirmationRoute =
-  LegacyCheckoutConfirmationRouteImport.update({
-    id: '/checkout-confirmation',
-    path: '/checkout-confirmation',
-    getParentRoute: () => LegacyRoute,
-  } as any)
-const LegacyCartRoute = LegacyCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const CmnStJohnsRoute = CmnStJohnsRouteImport.update({
-  id: '/cmn/st-johns',
-  path: '/cmn/st-johns',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CenterGroveTeamCardRoute = CenterGroveTeamCardRouteImport.update({
-  id: '/team-card',
-  path: '/team-card',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CenterGroveMyListRoute = CenterGroveMyListRouteImport.update({
-  id: '/my-list',
-  path: '/my-list',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CenterGroveCheckoutConfirmationRoute =
-  CenterGroveCheckoutConfirmationRouteImport.update({
-    id: '/checkout-confirmation',
-    path: '/checkout-confirmation',
-    getParentRoute: () => CenterGroveRoute,
-  } as any)
-const CenterGroveCartRoute = CenterGroveCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CauseWestSideChristianChurchRoute =
-  CauseWestSideChristianChurchRouteImport.update({
-    id: '/cause/west-side-christian-church',
-    path: '/cause/west-side-christian-church',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ButlerTeamCardRoute = ButlerTeamCardRouteImport.update({
-  id: '/team-card',
-  path: '/team-card',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const ButlerMyListRoute = ButlerMyListRouteImport.update({
-  id: '/my-list',
-  path: '/my-list',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const ButlerCheckoutConfirmationRoute =
-  ButlerCheckoutConfirmationRouteImport.update({
-    id: '/checkout-confirmation',
-    path: '/checkout-confirmation',
-    getParentRoute: () => ButlerRoute,
-  } as any)
-const ButlerCartRoute = ButlerCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const AssaTeamCardRoute = AssaTeamCardRouteImport.update({
-  id: '/team-card',
-  path: '/team-card',
-  getParentRoute: () => AssaRoute,
-} as any)
-const AssaMyListRoute = AssaMyListRouteImport.update({
-  id: '/my-list',
-  path: '/my-list',
   getParentRoute: () => AssaRoute,
 } as any)
 const AssaCheckoutConfirmationRoute =
@@ -353,126 +192,180 @@ const AssaCheckoutConfirmationRoute =
     path: '/checkout-confirmation',
     getParentRoute: () => AssaRoute,
   } as any)
-const AssaCartRoute = AssaCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
+const AssaMyListRoute = AssaMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
   getParentRoute: () => AssaRoute,
 } as any)
-const ShamrocksTeamsIndexRoute = ShamrocksTeamsIndexRouteImport.update({
-  id: '/teams/',
-  path: '/teams/',
-  getParentRoute: () => ShamrocksRoute,
+const AssaTeamCardRoute = AssaTeamCardRouteImport.update({
+  id: '/team-card',
+  path: '/team-card',
+  getParentRoute: () => AssaRoute,
 } as any)
-const ShamrocksSponsorsIndexRoute = ShamrocksSponsorsIndexRouteImport.update({
-  id: '/sponsors/',
-  path: '/sponsors/',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const ShamrocksShopIndexRoute = ShamrocksShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const MissouriTeamsIndexRoute = MissouriTeamsIndexRouteImport.update({
-  id: '/teams/',
-  path: '/teams/',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriSponsorsIndexRoute = MissouriSponsorsIndexRouteImport.update({
-  id: '/sponsors/',
-  path: '/sponsors/',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriShopIndexRoute = MissouriShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriEventsIndexRoute = MissouriEventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const LegacySponsorsIndexRoute = LegacySponsorsIndexRouteImport.update({
-  id: '/sponsors/',
-  path: '/sponsors/',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyShopIndexRoute = LegacyShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyOrgsIndexRoute = LegacyOrgsIndexRouteImport.update({
-  id: '/orgs/',
-  path: '/orgs/',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyEventsIndexRoute = LegacyEventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const CmnStJohnsIndexRoute = CmnStJohnsIndexRouteImport.update({
+const ButlerIndexRoute = ButlerIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => CmnStJohnsRoute,
+  getParentRoute: () => ButlerRoute,
 } as any)
-const CenterGroveSponsorsIndexRoute =
-  CenterGroveSponsorsIndexRouteImport.update({
-    id: '/sponsors/',
-    path: '/sponsors/',
+const ButlerCartRoute = ButlerCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerCheckoutConfirmationRoute =
+  ButlerCheckoutConfirmationRouteImport.update({
+    id: '/checkout-confirmation',
+    path: '/checkout-confirmation',
+    getParentRoute: () => ButlerRoute,
+  } as any)
+const ButlerMyListRoute = ButlerMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerTeamCardRoute = ButlerTeamCardRouteImport.update({
+  id: '/team-card',
+  path: '/team-card',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const CauseWestSideChristianChurchRoute =
+  CauseWestSideChristianChurchRouteImport.update({
+    id: '/cause/west-side-christian-church',
+    path: '/cause/west-side-christian-church',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CenterGroveIndexRoute = CenterGroveIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
+const CenterGroveCartRoute = CenterGroveCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
+const CenterGroveCheckoutConfirmationRoute =
+  CenterGroveCheckoutConfirmationRouteImport.update({
+    id: '/checkout-confirmation',
+    path: '/checkout-confirmation',
     getParentRoute: () => CenterGroveRoute,
   } as any)
-const CenterGroveShopIndexRoute = CenterGroveShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
+const CenterGroveMyListRoute = CenterGroveMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
   getParentRoute: () => CenterGroveRoute,
 } as any)
-const CenterGroveOrgsIndexRoute = CenterGroveOrgsIndexRouteImport.update({
-  id: '/orgs/',
-  path: '/orgs/',
+const CenterGroveTeamCardRoute = CenterGroveTeamCardRouteImport.update({
+  id: '/team-card',
+  path: '/team-card',
   getParentRoute: () => CenterGroveRoute,
 } as any)
-const CenterGroveEventsIndexRoute = CenterGroveEventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
-  getParentRoute: () => CenterGroveRoute,
+const CmnStJohnsRoute = CmnStJohnsRouteImport.update({
+  id: '/cmn/st-johns',
+  path: '/cmn/st-johns',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const CauseWestSideChristianChurchIndexRoute =
-  CauseWestSideChristianChurchIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => CauseWestSideChristianChurchRoute,
+const LegacyIndexRoute = LegacyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyCartRoute = LegacyCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyCheckoutConfirmationRoute =
+  LegacyCheckoutConfirmationRouteImport.update({
+    id: '/checkout-confirmation',
+    path: '/checkout-confirmation',
+    getParentRoute: () => LegacyRoute,
   } as any)
-const ButlerTeamsIndexRoute = ButlerTeamsIndexRouteImport.update({
-  id: '/teams/',
-  path: '/teams/',
-  getParentRoute: () => ButlerRoute,
+const LegacyMyListRoute = LegacyMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
+  getParentRoute: () => LegacyRoute,
 } as any)
-const ButlerSponsorsIndexRoute = ButlerSponsorsIndexRouteImport.update({
-  id: '/sponsors/',
-  path: '/sponsors/',
-  getParentRoute: () => ButlerRoute,
+const LegacyTeamCardRoute = LegacyTeamCardRouteImport.update({
+  id: '/team-card',
+  path: '/team-card',
+  getParentRoute: () => LegacyRoute,
 } as any)
-const ButlerShopIndexRoute = ButlerShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
-  getParentRoute: () => ButlerRoute,
+const MissouriIndexRoute = MissouriIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MissouriRoute,
 } as any)
-const ButlerEventsIndexRoute = ButlerEventsIndexRouteImport.update({
+const MissouriCartRoute = MissouriCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriCheckoutConfirmationRoute =
+  MissouriCheckoutConfirmationRouteImport.update({
+    id: '/checkout-confirmation',
+    path: '/checkout-confirmation',
+    getParentRoute: () => MissouriRoute,
+  } as any)
+const MissouriMyListRoute = MissouriMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriTeamCardRoute = MissouriTeamCardRouteImport.update({
+  id: '/team-card',
+  path: '/team-card',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
+  id: '/onboarding/',
+  path: '/onboarding/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingCollegiateRoute = OnboardingCollegiateRouteImport.update({
+  id: '/onboarding/collegiate',
+  path: '/onboarding/collegiate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingYouthRoute = OnboardingYouthRouteImport.update({
+  id: '/onboarding/youth',
+  path: '/onboarding/youth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShamrocksIndexRoute = ShamrocksIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksCartRoute = ShamrocksCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksCheckoutConfirmationRoute =
+  ShamrocksCheckoutConfirmationRouteImport.update({
+    id: '/checkout-confirmation',
+    path: '/checkout-confirmation',
+    getParentRoute: () => ShamrocksRoute,
+  } as any)
+const ShamrocksMyListRoute = ShamrocksMyListRouteImport.update({
+  id: '/my-list',
+  path: '/my-list',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksTeamCardRoute = ShamrocksTeamCardRouteImport.update({
+  id: '/team-card',
+  path: '/team-card',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const AssaEventsIndexRoute = AssaEventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const AssaSponsorsIndexRoute = AssaSponsorsIndexRouteImport.update({
-  id: '/sponsors/',
-  path: '/sponsors/',
   getParentRoute: () => AssaRoute,
 } as any)
-const AssaShopIndexRoute = AssaShopIndexRouteImport.update({
-  id: '/shop/',
-  path: '/shop/',
+const AssaEventsSlugRoute = AssaEventsSlugRouteImport.update({
+  id: '/events/$slug',
+  path: '/events/$slug',
   getParentRoute: () => AssaRoute,
 } as any)
 const AssaOrgsIndexRoute = AssaOrgsIndexRouteImport.update({
@@ -480,137 +373,85 @@ const AssaOrgsIndexRoute = AssaOrgsIndexRouteImport.update({
   path: '/orgs/',
   getParentRoute: () => AssaRoute,
 } as any)
-const AssaEventsIndexRoute = AssaEventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
+const AssaOrgsOrgRoute = AssaOrgsOrgRouteImport.update({
+  id: '/orgs/$org',
+  path: '/orgs/$org',
   getParentRoute: () => AssaRoute,
 } as any)
-const ShamrocksTeamsDivisionRoute = ShamrocksTeamsDivisionRouteImport.update({
-  id: '/teams/$division',
-  path: '/teams/$division',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const ShamrocksSponsorsSlugRoute = ShamrocksSponsorsSlugRouteImport.update({
-  id: '/sponsors/$slug',
-  path: '/sponsors/$slug',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const ShamrocksShopCategoryRoute = ShamrocksShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => ShamrocksRoute,
-} as any)
-const ShamrocksProductSlugRoute = ShamrocksProductSlugRouteImport.update({
+const AssaProductSlugRoute = AssaProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
-  getParentRoute: () => ShamrocksRoute,
+  getParentRoute: () => AssaRoute,
 } as any)
-const MissouriTeamsSportRoute = MissouriTeamsSportRouteImport.update({
+const AssaShopIndexRoute = AssaShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => AssaRoute,
+} as any)
+const AssaShopCategoryRoute = AssaShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => AssaRoute,
+} as any)
+const AssaSponsorsIndexRoute = AssaSponsorsIndexRouteImport.update({
+  id: '/sponsors/',
+  path: '/sponsors/',
+  getParentRoute: () => AssaRoute,
+} as any)
+const AssaSponsorsSlugRoute = AssaSponsorsSlugRouteImport.update({
+  id: '/sponsors/$slug',
+  path: '/sponsors/$slug',
+  getParentRoute: () => AssaRoute,
+} as any)
+const ButlerEventsIndexRoute = ButlerEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerEventsSlugRoute = ButlerEventsSlugRouteImport.update({
+  id: '/events/$slug',
+  path: '/events/$slug',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerProductSlugRoute = ButlerProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerShopIndexRoute = ButlerShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerShopCategoryRoute = ButlerShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerSponsorsIndexRoute = ButlerSponsorsIndexRouteImport.update({
+  id: '/sponsors/',
+  path: '/sponsors/',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerSponsorsSlugRoute = ButlerSponsorsSlugRouteImport.update({
+  id: '/sponsors/$slug',
+  path: '/sponsors/$slug',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerTeamsIndexRoute = ButlerTeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => ButlerRoute,
+} as any)
+const ButlerTeamsSportRoute = ButlerTeamsSportRouteImport.update({
   id: '/teams/$sport',
   path: '/teams/$sport',
-  getParentRoute: () => MissouriRoute,
+  getParentRoute: () => ButlerRoute,
 } as any)
-const MissouriSponsorsSlugRoute = MissouriSponsorsSlugRouteImport.update({
-  id: '/sponsors/$slug',
-  path: '/sponsors/$slug',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriShopCategoryRoute = MissouriShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriProductSlugRoute = MissouriProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const MissouriEventsSlugRoute = MissouriEventsSlugRouteImport.update({
-  id: '/events/$slug',
-  path: '/events/$slug',
-  getParentRoute: () => MissouriRoute,
-} as any)
-const LegacySponsorsSlugRoute = LegacySponsorsSlugRouteImport.update({
-  id: '/sponsors/$slug',
-  path: '/sponsors/$slug',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyShopCategoryRoute = LegacyShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyProductSlugRoute = LegacyProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyOrgsOrgRoute = LegacyOrgsOrgRouteImport.update({
-  id: '/orgs/$org',
-  path: '/orgs/$org',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const LegacyEventsSlugRoute = LegacyEventsSlugRouteImport.update({
-  id: '/events/$slug',
-  path: '/events/$slug',
-  getParentRoute: () => LegacyRoute,
-} as any)
-const CmnStJohnsOurHospitalRoute = CmnStJohnsOurHospitalRouteImport.update({
-  id: '/our-hospital',
-  path: '/our-hospital',
-  getParentRoute: () => CmnStJohnsRoute,
-} as any)
-const CmnStJohnsImpactStoriesRoute = CmnStJohnsImpactStoriesRouteImport.update({
-  id: '/impact-stories',
-  path: '/impact-stories',
-  getParentRoute: () => CmnStJohnsRoute,
-} as any)
-const CmnStJohnsCartRoute = CmnStJohnsCartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => CmnStJohnsRoute,
-} as any)
-const CenterGroveSponsorsSlugRoute = CenterGroveSponsorsSlugRouteImport.update({
-  id: '/sponsors/$slug',
-  path: '/sponsors/$slug',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CenterGroveShopCategoryRoute = CenterGroveShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CenterGroveProductSlugRoute = CenterGroveProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CenterGroveOrgsOrgRoute = CenterGroveOrgsOrgRouteImport.update({
-  id: '/orgs/$org',
-  path: '/orgs/$org',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CenterGroveEventsSlugRoute = CenterGroveEventsSlugRouteImport.update({
-  id: '/events/$slug',
-  path: '/events/$slug',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
-const CauseWestSideChristianChurchOurMinistriesRoute =
-  CauseWestSideChristianChurchOurMinistriesRouteImport.update({
-    id: '/our-ministries',
-    path: '/our-ministries',
-    getParentRoute: () => CauseWestSideChristianChurchRoute,
-  } as any)
-const CauseWestSideChristianChurchImpactStoriesRoute =
-  CauseWestSideChristianChurchImpactStoriesRouteImport.update({
-    id: '/impact-stories',
-    path: '/impact-stories',
-    getParentRoute: () => CauseWestSideChristianChurchRoute,
-  } as any)
-const CauseWestSideChristianChurchCheckoutConfirmationRoute =
-  CauseWestSideChristianChurchCheckoutConfirmationRouteImport.update({
-    id: '/checkout-confirmation',
-    path: '/checkout-confirmation',
+const CauseWestSideChristianChurchIndexRoute =
+  CauseWestSideChristianChurchIndexRouteImport.update({
+    id: '/',
+    path: '/',
     getParentRoute: () => CauseWestSideChristianChurchRoute,
   } as any)
 const CauseWestSideChristianChurchCartRoute =
@@ -619,70 +460,239 @@ const CauseWestSideChristianChurchCartRoute =
     path: '/cart',
     getParentRoute: () => CauseWestSideChristianChurchRoute,
   } as any)
-const ButlerTeamsSportRoute = ButlerTeamsSportRouteImport.update({
-  id: '/teams/$sport',
-  path: '/teams/$sport',
-  getParentRoute: () => ButlerRoute,
+const CauseWestSideChristianChurchCheckoutConfirmationRoute =
+  CauseWestSideChristianChurchCheckoutConfirmationRouteImport.update({
+    id: '/checkout-confirmation',
+    path: '/checkout-confirmation',
+    getParentRoute: () => CauseWestSideChristianChurchRoute,
+  } as any)
+const CauseWestSideChristianChurchImpactStoriesRoute =
+  CauseWestSideChristianChurchImpactStoriesRouteImport.update({
+    id: '/impact-stories',
+    path: '/impact-stories',
+    getParentRoute: () => CauseWestSideChristianChurchRoute,
+  } as any)
+const CauseWestSideChristianChurchOurMinistriesRoute =
+  CauseWestSideChristianChurchOurMinistriesRouteImport.update({
+    id: '/our-ministries',
+    path: '/our-ministries',
+    getParentRoute: () => CauseWestSideChristianChurchRoute,
+  } as any)
+const CenterGroveEventsIndexRoute = CenterGroveEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => CenterGroveRoute,
 } as any)
-const ButlerSponsorsSlugRoute = ButlerSponsorsSlugRouteImport.update({
-  id: '/sponsors/$slug',
-  path: '/sponsors/$slug',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const ButlerShopCategoryRoute = ButlerShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const ButlerProductSlugRoute = ButlerProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => ButlerRoute,
-} as any)
-const ButlerEventsSlugRoute = ButlerEventsSlugRouteImport.update({
+const CenterGroveEventsSlugRoute = CenterGroveEventsSlugRouteImport.update({
   id: '/events/$slug',
   path: '/events/$slug',
-  getParentRoute: () => ButlerRoute,
+  getParentRoute: () => CenterGroveRoute,
 } as any)
-const AssaSponsorsSlugRoute = AssaSponsorsSlugRouteImport.update({
-  id: '/sponsors/$slug',
-  path: '/sponsors/$slug',
-  getParentRoute: () => AssaRoute,
+const CenterGroveOrgsIndexRoute = CenterGroveOrgsIndexRouteImport.update({
+  id: '/orgs/',
+  path: '/orgs/',
+  getParentRoute: () => CenterGroveRoute,
 } as any)
-const AssaShopCategoryRoute = AssaShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => AssaRoute,
-} as any)
-const AssaProductSlugRoute = AssaProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => AssaRoute,
-} as any)
-const AssaOrgsOrgRoute = AssaOrgsOrgRouteImport.update({
+const CenterGroveOrgsOrgRoute = CenterGroveOrgsOrgRouteImport.update({
   id: '/orgs/$org',
   path: '/orgs/$org',
-  getParentRoute: () => AssaRoute,
+  getParentRoute: () => CenterGroveRoute,
 } as any)
-const AssaEventsSlugRoute = AssaEventsSlugRouteImport.update({
-  id: '/events/$slug',
-  path: '/events/$slug',
-  getParentRoute: () => AssaRoute,
+const CenterGroveProductSlugRoute = CenterGroveProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => CenterGroveRoute,
 } as any)
-const CmnStJohnsSponsorsIndexRoute = CmnStJohnsSponsorsIndexRouteImport.update({
-  id: '/sponsors/',
-  path: '/sponsors/',
-  getParentRoute: () => CmnStJohnsRoute,
-} as any)
-const CmnStJohnsShopIndexRoute = CmnStJohnsShopIndexRouteImport.update({
+const CenterGroveShopIndexRoute = CenterGroveShopIndexRouteImport.update({
   id: '/shop/',
   path: '/shop/',
-  getParentRoute: () => CmnStJohnsRoute,
+  getParentRoute: () => CenterGroveRoute,
 } as any)
-const CauseWestSideChristianChurchSponsorsIndexRoute =
-  CauseWestSideChristianChurchSponsorsIndexRouteImport.update({
+const CenterGroveShopCategoryRoute = CenterGroveShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
+const CenterGroveSponsorsIndexRoute =
+  CenterGroveSponsorsIndexRouteImport.update({
     id: '/sponsors/',
     path: '/sponsors/',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
+const CenterGroveSponsorsSlugRoute = CenterGroveSponsorsSlugRouteImport.update({
+  id: '/sponsors/$slug',
+  path: '/sponsors/$slug',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
+const CmnStJohnsIndexRoute = CmnStJohnsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const CmnStJohnsCartRoute = CmnStJohnsCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const CmnStJohnsImpactStoriesRoute = CmnStJohnsImpactStoriesRouteImport.update({
+  id: '/impact-stories',
+  path: '/impact-stories',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const CmnStJohnsOurHospitalRoute = CmnStJohnsOurHospitalRouteImport.update({
+  id: '/our-hospital',
+  path: '/our-hospital',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const LegacyEventsIndexRoute = LegacyEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyEventsSlugRoute = LegacyEventsSlugRouteImport.update({
+  id: '/events/$slug',
+  path: '/events/$slug',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyOrgsIndexRoute = LegacyOrgsIndexRouteImport.update({
+  id: '/orgs/',
+  path: '/orgs/',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyOrgsOrgRoute = LegacyOrgsOrgRouteImport.update({
+  id: '/orgs/$org',
+  path: '/orgs/$org',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyProductSlugRoute = LegacyProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyShopIndexRoute = LegacyShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacyShopCategoryRoute = LegacyShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacySponsorsIndexRoute = LegacySponsorsIndexRouteImport.update({
+  id: '/sponsors/',
+  path: '/sponsors/',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const LegacySponsorsSlugRoute = LegacySponsorsSlugRouteImport.update({
+  id: '/sponsors/$slug',
+  path: '/sponsors/$slug',
+  getParentRoute: () => LegacyRoute,
+} as any)
+const MissouriEventsIndexRoute = MissouriEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriEventsSlugRoute = MissouriEventsSlugRouteImport.update({
+  id: '/events/$slug',
+  path: '/events/$slug',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriProductSlugRoute = MissouriProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriShopIndexRoute = MissouriShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriShopCategoryRoute = MissouriShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriSponsorsIndexRoute = MissouriSponsorsIndexRouteImport.update({
+  id: '/sponsors/',
+  path: '/sponsors/',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriSponsorsSlugRoute = MissouriSponsorsSlugRouteImport.update({
+  id: '/sponsors/$slug',
+  path: '/sponsors/$slug',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriTeamsIndexRoute = MissouriTeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const MissouriTeamsSportRoute = MissouriTeamsSportRouteImport.update({
+  id: '/teams/$sport',
+  path: '/teams/$sport',
+  getParentRoute: () => MissouriRoute,
+} as any)
+const ShamrocksProductSlugRoute = ShamrocksProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksShopIndexRoute = ShamrocksShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksShopCategoryRoute = ShamrocksShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksSponsorsIndexRoute = ShamrocksSponsorsIndexRouteImport.update({
+  id: '/sponsors/',
+  path: '/sponsors/',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksSponsorsSlugRoute = ShamrocksSponsorsSlugRouteImport.update({
+  id: '/sponsors/$slug',
+  path: '/sponsors/$slug',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksTeamsIndexRoute = ShamrocksTeamsIndexRouteImport.update({
+  id: '/teams/',
+  path: '/teams/',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const ShamrocksTeamsDivisionRoute = ShamrocksTeamsDivisionRouteImport.update({
+  id: '/teams/$division',
+  path: '/teams/$division',
+  getParentRoute: () => ShamrocksRoute,
+} as any)
+const AssaOrgsOrgTeamRoute = AssaOrgsOrgTeamRouteImport.update({
+  id: '/$team',
+  path: '/$team',
+  getParentRoute: () => AssaOrgsOrgRoute,
+} as any)
+const AssaSponsorsSlugClaimRoute = AssaSponsorsSlugClaimRouteImport.update({
+  id: '/claim',
+  path: '/claim',
+  getParentRoute: () => AssaSponsorsSlugRoute,
+} as any)
+const ButlerSponsorsSlugClaimRoute = ButlerSponsorsSlugClaimRouteImport.update({
+  id: '/claim',
+  path: '/claim',
+  getParentRoute: () => ButlerSponsorsSlugRoute,
+} as any)
+const ButlerTeamsSportPlayerRoute = ButlerTeamsSportPlayerRouteImport.update({
+  id: '/$player',
+  path: '/$player',
+  getParentRoute: () => ButlerTeamsSportRoute,
+} as any)
+const CauseWestSideChristianChurchProductSlugRoute =
+  CauseWestSideChristianChurchProductSlugRouteImport.update({
+    id: '/product/$slug',
+    path: '/product/$slug',
     getParentRoute: () => CauseWestSideChristianChurchRoute,
   } as any)
 const CauseWestSideChristianChurchShopIndexRoute =
@@ -691,43 +701,22 @@ const CauseWestSideChristianChurchShopIndexRoute =
     path: '/shop/',
     getParentRoute: () => CauseWestSideChristianChurchRoute,
   } as any)
-const ShamrocksSponsorsSlugClaimRoute =
-  ShamrocksSponsorsSlugClaimRouteImport.update({
-    id: '/claim',
-    path: '/claim',
-    getParentRoute: () => ShamrocksSponsorsSlugRoute,
+const CauseWestSideChristianChurchShopCategoryRoute =
+  CauseWestSideChristianChurchShopCategoryRouteImport.update({
+    id: '/shop/$category',
+    path: '/shop/$category',
+    getParentRoute: () => CauseWestSideChristianChurchRoute,
   } as any)
-const MissouriTeamsSportPlayerRoute =
-  MissouriTeamsSportPlayerRouteImport.update({
-    id: '/$player',
-    path: '/$player',
-    getParentRoute: () => MissouriTeamsSportRoute,
+const CauseWestSideChristianChurchSponsorsIndexRoute =
+  CauseWestSideChristianChurchSponsorsIndexRouteImport.update({
+    id: '/sponsors/',
+    path: '/sponsors/',
+    getParentRoute: () => CauseWestSideChristianChurchRoute,
   } as any)
-const MissouriSponsorsSlugClaimRoute =
-  MissouriSponsorsSlugClaimRouteImport.update({
-    id: '/claim',
-    path: '/claim',
-    getParentRoute: () => MissouriSponsorsSlugRoute,
-  } as any)
-const LegacySponsorsSlugClaimRoute = LegacySponsorsSlugClaimRouteImport.update({
-  id: '/claim',
-  path: '/claim',
-  getParentRoute: () => LegacySponsorsSlugRoute,
-} as any)
-const LegacyOrgsOrgTeamRoute = LegacyOrgsOrgTeamRouteImport.update({
+const CenterGroveOrgsOrgTeamRoute = CenterGroveOrgsOrgTeamRouteImport.update({
   id: '/$team',
   path: '/$team',
-  getParentRoute: () => LegacyOrgsOrgRoute,
-} as any)
-const CmnStJohnsShopCategoryRoute = CmnStJohnsShopCategoryRouteImport.update({
-  id: '/shop/$category',
-  path: '/shop/$category',
-  getParentRoute: () => CmnStJohnsRoute,
-} as any)
-const CmnStJohnsProductSlugRoute = CmnStJohnsProductSlugRouteImport.update({
-  id: '/product/$slug',
-  path: '/product/$slug',
-  getParentRoute: () => CmnStJohnsRoute,
+  getParentRoute: () => CenterGroveOrgsOrgRoute,
 } as any)
 const CenterGroveSponsorsSlugClaimRoute =
   CenterGroveSponsorsSlugClaimRouteImport.update({
@@ -735,47 +724,58 @@ const CenterGroveSponsorsSlugClaimRoute =
     path: '/claim',
     getParentRoute: () => CenterGroveSponsorsSlugRoute,
   } as any)
-const CenterGroveOrgsOrgTeamRoute = CenterGroveOrgsOrgTeamRouteImport.update({
+const CmnStJohnsProductSlugRoute = CmnStJohnsProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const CmnStJohnsShopIndexRoute = CmnStJohnsShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const CmnStJohnsShopCategoryRoute = CmnStJohnsShopCategoryRouteImport.update({
+  id: '/shop/$category',
+  path: '/shop/$category',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const CmnStJohnsSponsorsIndexRoute = CmnStJohnsSponsorsIndexRouteImport.update({
+  id: '/sponsors/',
+  path: '/sponsors/',
+  getParentRoute: () => CmnStJohnsRoute,
+} as any)
+const LegacyOrgsOrgTeamRoute = LegacyOrgsOrgTeamRouteImport.update({
   id: '/$team',
   path: '/$team',
-  getParentRoute: () => CenterGroveOrgsOrgRoute,
+  getParentRoute: () => LegacyOrgsOrgRoute,
 } as any)
-const CauseWestSideChristianChurchShopCategoryRoute =
-  CauseWestSideChristianChurchShopCategoryRouteImport.update({
-    id: '/shop/$category',
-    path: '/shop/$category',
-    getParentRoute: () => CauseWestSideChristianChurchRoute,
-  } as any)
-const CauseWestSideChristianChurchProductSlugRoute =
-  CauseWestSideChristianChurchProductSlugRouteImport.update({
-    id: '/product/$slug',
-    path: '/product/$slug',
-    getParentRoute: () => CauseWestSideChristianChurchRoute,
-  } as any)
-const ButlerTeamsSportPlayerRoute = ButlerTeamsSportPlayerRouteImport.update({
-  id: '/$player',
-  path: '/$player',
-  getParentRoute: () => ButlerTeamsSportRoute,
-} as any)
-const ButlerSponsorsSlugClaimRoute = ButlerSponsorsSlugClaimRouteImport.update({
+const LegacySponsorsSlugClaimRoute = LegacySponsorsSlugClaimRouteImport.update({
   id: '/claim',
   path: '/claim',
-  getParentRoute: () => ButlerSponsorsSlugRoute,
+  getParentRoute: () => LegacySponsorsSlugRoute,
 } as any)
-const AssaSponsorsSlugClaimRoute = AssaSponsorsSlugClaimRouteImport.update({
-  id: '/claim',
-  path: '/claim',
-  getParentRoute: () => AssaSponsorsSlugRoute,
-} as any)
-const AssaOrgsOrgTeamRoute = AssaOrgsOrgTeamRouteImport.update({
-  id: '/$team',
-  path: '/$team',
-  getParentRoute: () => AssaOrgsOrgRoute,
-} as any)
-const LegacyOrgsOrgTeamPlayerRoute = LegacyOrgsOrgTeamPlayerRouteImport.update({
+const MissouriSponsorsSlugClaimRoute =
+  MissouriSponsorsSlugClaimRouteImport.update({
+    id: '/claim',
+    path: '/claim',
+    getParentRoute: () => MissouriSponsorsSlugRoute,
+  } as any)
+const MissouriTeamsSportPlayerRoute =
+  MissouriTeamsSportPlayerRouteImport.update({
+    id: '/$player',
+    path: '/$player',
+    getParentRoute: () => MissouriTeamsSportRoute,
+  } as any)
+const ShamrocksSponsorsSlugClaimRoute =
+  ShamrocksSponsorsSlugClaimRouteImport.update({
+    id: '/claim',
+    path: '/claim',
+    getParentRoute: () => ShamrocksSponsorsSlugRoute,
+  } as any)
+const AssaOrgsOrgTeamPlayerRoute = AssaOrgsOrgTeamPlayerRouteImport.update({
   id: '/$player',
   path: '/$player',
-  getParentRoute: () => LegacyOrgsOrgTeamRoute,
+  getParentRoute: () => AssaOrgsOrgTeamRoute,
 } as any)
 const CenterGroveOrgsOrgTeamPlayerRoute =
   CenterGroveOrgsOrgTeamPlayerRouteImport.update({
@@ -783,10 +783,10 @@ const CenterGroveOrgsOrgTeamPlayerRoute =
     path: '/$player',
     getParentRoute: () => CenterGroveOrgsOrgTeamRoute,
   } as any)
-const AssaOrgsOrgTeamPlayerRoute = AssaOrgsOrgTeamPlayerRouteImport.update({
+const LegacyOrgsOrgTeamPlayerRoute = LegacyOrgsOrgTeamPlayerRouteImport.update({
   id: '/$player',
   path: '/$player',
-  getParentRoute: () => AssaOrgsOrgTeamRoute,
+  getParentRoute: () => LegacyOrgsOrgTeamRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -1563,46 +1563,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/shamrocks': {
-      id: '/shamrocks'
-      path: '/shamrocks'
-      fullPath: '/shamrocks'
-      preLoaderRoute: typeof ShamrocksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/missouri': {
-      id: '/missouri'
-      path: '/missouri'
-      fullPath: '/missouri'
-      preLoaderRoute: typeof MissouriRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/legacy': {
-      id: '/legacy'
-      path: '/legacy'
-      fullPath: '/legacy'
-      preLoaderRoute: typeof LegacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/center-grove': {
-      id: '/center-grove'
-      path: '/center-grove'
-      fullPath: '/center-grove'
-      preLoaderRoute: typeof CenterGroveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/butler': {
-      id: '/butler'
-      path: '/butler'
-      fullPath: '/butler'
-      preLoaderRoute: typeof ButlerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/assa': {
-      id: '/assa'
-      path: '/assa'
-      fullPath: '/assa'
-      preLoaderRoute: typeof AssaRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alliance': {
@@ -1612,249 +1577,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AllianceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/assa': {
+      id: '/assa'
+      path: '/assa'
+      fullPath: '/assa'
+      preLoaderRoute: typeof AssaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shamrocks/': {
-      id: '/shamrocks/'
-      path: '/'
-      fullPath: '/shamrocks/'
-      preLoaderRoute: typeof ShamrocksIndexRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/onboarding/': {
-      id: '/onboarding/'
-      path: '/onboarding'
-      fullPath: '/onboarding/'
-      preLoaderRoute: typeof OnboardingIndexRouteImport
+    '/butler': {
+      id: '/butler'
+      path: '/butler'
+      fullPath: '/butler'
+      preLoaderRoute: typeof ButlerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/missouri/': {
-      id: '/missouri/'
-      path: '/'
-      fullPath: '/missouri/'
-      preLoaderRoute: typeof MissouriIndexRouteImport
-      parentRoute: typeof MissouriRoute
+    '/center-grove': {
+      id: '/center-grove'
+      path: '/center-grove'
+      fullPath: '/center-grove'
+      preLoaderRoute: typeof CenterGroveRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/legacy/': {
-      id: '/legacy/'
-      path: '/'
-      fullPath: '/legacy/'
-      preLoaderRoute: typeof LegacyIndexRouteImport
-      parentRoute: typeof LegacyRoute
+    '/legacy': {
+      id: '/legacy'
+      path: '/legacy'
+      fullPath: '/legacy'
+      preLoaderRoute: typeof LegacyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/center-grove/': {
-      id: '/center-grove/'
-      path: '/'
-      fullPath: '/center-grove/'
-      preLoaderRoute: typeof CenterGroveIndexRouteImport
-      parentRoute: typeof CenterGroveRoute
+    '/missouri': {
+      id: '/missouri'
+      path: '/missouri'
+      fullPath: '/missouri'
+      preLoaderRoute: typeof MissouriRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/butler/': {
-      id: '/butler/'
-      path: '/'
-      fullPath: '/butler/'
-      preLoaderRoute: typeof ButlerIndexRouteImport
-      parentRoute: typeof ButlerRoute
+    '/shamrocks': {
+      id: '/shamrocks'
+      path: '/shamrocks'
+      fullPath: '/shamrocks'
+      preLoaderRoute: typeof ShamrocksRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/assa/': {
       id: '/assa/'
       path: '/'
       fullPath: '/assa/'
       preLoaderRoute: typeof AssaIndexRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/shamrocks/team-card': {
-      id: '/shamrocks/team-card'
-      path: '/team-card'
-      fullPath: '/shamrocks/team-card'
-      preLoaderRoute: typeof ShamrocksTeamCardRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/shamrocks/my-list': {
-      id: '/shamrocks/my-list'
-      path: '/my-list'
-      fullPath: '/shamrocks/my-list'
-      preLoaderRoute: typeof ShamrocksMyListRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/shamrocks/checkout-confirmation': {
-      id: '/shamrocks/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/shamrocks/checkout-confirmation'
-      preLoaderRoute: typeof ShamrocksCheckoutConfirmationRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/shamrocks/cart': {
-      id: '/shamrocks/cart'
-      path: '/cart'
-      fullPath: '/shamrocks/cart'
-      preLoaderRoute: typeof ShamrocksCartRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/onboarding/youth': {
-      id: '/onboarding/youth'
-      path: '/onboarding/youth'
-      fullPath: '/onboarding/youth'
-      preLoaderRoute: typeof OnboardingYouthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding/collegiate': {
-      id: '/onboarding/collegiate'
-      path: '/onboarding/collegiate'
-      fullPath: '/onboarding/collegiate'
-      preLoaderRoute: typeof OnboardingCollegiateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/missouri/team-card': {
-      id: '/missouri/team-card'
-      path: '/team-card'
-      fullPath: '/missouri/team-card'
-      preLoaderRoute: typeof MissouriTeamCardRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/my-list': {
-      id: '/missouri/my-list'
-      path: '/my-list'
-      fullPath: '/missouri/my-list'
-      preLoaderRoute: typeof MissouriMyListRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/checkout-confirmation': {
-      id: '/missouri/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/missouri/checkout-confirmation'
-      preLoaderRoute: typeof MissouriCheckoutConfirmationRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/cart': {
-      id: '/missouri/cart'
-      path: '/cart'
-      fullPath: '/missouri/cart'
-      preLoaderRoute: typeof MissouriCartRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/legacy/team-card': {
-      id: '/legacy/team-card'
-      path: '/team-card'
-      fullPath: '/legacy/team-card'
-      preLoaderRoute: typeof LegacyTeamCardRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/my-list': {
-      id: '/legacy/my-list'
-      path: '/my-list'
-      fullPath: '/legacy/my-list'
-      preLoaderRoute: typeof LegacyMyListRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/checkout-confirmation': {
-      id: '/legacy/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/legacy/checkout-confirmation'
-      preLoaderRoute: typeof LegacyCheckoutConfirmationRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/cart': {
-      id: '/legacy/cart'
-      path: '/cart'
-      fullPath: '/legacy/cart'
-      preLoaderRoute: typeof LegacyCartRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/cmn/st-johns': {
-      id: '/cmn/st-johns'
-      path: '/cmn/st-johns'
-      fullPath: '/cmn/st-johns'
-      preLoaderRoute: typeof CmnStJohnsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/center-grove/team-card': {
-      id: '/center-grove/team-card'
-      path: '/team-card'
-      fullPath: '/center-grove/team-card'
-      preLoaderRoute: typeof CenterGroveTeamCardRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/my-list': {
-      id: '/center-grove/my-list'
-      path: '/my-list'
-      fullPath: '/center-grove/my-list'
-      preLoaderRoute: typeof CenterGroveMyListRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/checkout-confirmation': {
-      id: '/center-grove/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/center-grove/checkout-confirmation'
-      preLoaderRoute: typeof CenterGroveCheckoutConfirmationRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/cart': {
-      id: '/center-grove/cart'
-      path: '/cart'
-      fullPath: '/center-grove/cart'
-      preLoaderRoute: typeof CenterGroveCartRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/cause/west-side-christian-church': {
-      id: '/cause/west-side-christian-church'
-      path: '/cause/west-side-christian-church'
-      fullPath: '/cause/west-side-christian-church'
-      preLoaderRoute: typeof CauseWestSideChristianChurchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/butler/team-card': {
-      id: '/butler/team-card'
-      path: '/team-card'
-      fullPath: '/butler/team-card'
-      preLoaderRoute: typeof ButlerTeamCardRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/my-list': {
-      id: '/butler/my-list'
-      path: '/my-list'
-      fullPath: '/butler/my-list'
-      preLoaderRoute: typeof ButlerMyListRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/checkout-confirmation': {
-      id: '/butler/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/butler/checkout-confirmation'
-      preLoaderRoute: typeof ButlerCheckoutConfirmationRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/cart': {
-      id: '/butler/cart'
-      path: '/cart'
-      fullPath: '/butler/cart'
-      preLoaderRoute: typeof ButlerCartRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/assa/team-card': {
-      id: '/assa/team-card'
-      path: '/team-card'
-      fullPath: '/assa/team-card'
-      preLoaderRoute: typeof AssaTeamCardRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/assa/my-list': {
-      id: '/assa/my-list'
-      path: '/my-list'
-      fullPath: '/assa/my-list'
-      preLoaderRoute: typeof AssaMyListRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/assa/checkout-confirmation': {
-      id: '/assa/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/assa/checkout-confirmation'
-      preLoaderRoute: typeof AssaCheckoutConfirmationRouteImport
       parentRoute: typeof AssaRoute
     }
     '/assa/cart': {
@@ -1864,424 +1633,242 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssaCartRouteImport
       parentRoute: typeof AssaRoute
     }
-    '/shamrocks/teams/': {
-      id: '/shamrocks/teams/'
-      path: '/teams'
-      fullPath: '/shamrocks/teams/'
-      preLoaderRoute: typeof ShamrocksTeamsIndexRouteImport
-      parentRoute: typeof ShamrocksRoute
+    '/assa/checkout-confirmation': {
+      id: '/assa/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/assa/checkout-confirmation'
+      preLoaderRoute: typeof AssaCheckoutConfirmationRouteImport
+      parentRoute: typeof AssaRoute
     }
-    '/shamrocks/sponsors/': {
-      id: '/shamrocks/sponsors/'
-      path: '/sponsors'
-      fullPath: '/shamrocks/sponsors/'
-      preLoaderRoute: typeof ShamrocksSponsorsIndexRouteImport
-      parentRoute: typeof ShamrocksRoute
+    '/assa/my-list': {
+      id: '/assa/my-list'
+      path: '/my-list'
+      fullPath: '/assa/my-list'
+      preLoaderRoute: typeof AssaMyListRouteImport
+      parentRoute: typeof AssaRoute
     }
-    '/shamrocks/shop/': {
-      id: '/shamrocks/shop/'
-      path: '/shop'
-      fullPath: '/shamrocks/shop/'
-      preLoaderRoute: typeof ShamrocksShopIndexRouteImport
-      parentRoute: typeof ShamrocksRoute
+    '/assa/team-card': {
+      id: '/assa/team-card'
+      path: '/team-card'
+      fullPath: '/assa/team-card'
+      preLoaderRoute: typeof AssaTeamCardRouteImport
+      parentRoute: typeof AssaRoute
     }
-    '/missouri/teams/': {
-      id: '/missouri/teams/'
-      path: '/teams'
-      fullPath: '/missouri/teams/'
-      preLoaderRoute: typeof MissouriTeamsIndexRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/sponsors/': {
-      id: '/missouri/sponsors/'
-      path: '/sponsors'
-      fullPath: '/missouri/sponsors/'
-      preLoaderRoute: typeof MissouriSponsorsIndexRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/shop/': {
-      id: '/missouri/shop/'
-      path: '/shop'
-      fullPath: '/missouri/shop/'
-      preLoaderRoute: typeof MissouriShopIndexRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/events/': {
-      id: '/missouri/events/'
-      path: '/events'
-      fullPath: '/missouri/events/'
-      preLoaderRoute: typeof MissouriEventsIndexRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/legacy/sponsors/': {
-      id: '/legacy/sponsors/'
-      path: '/sponsors'
-      fullPath: '/legacy/sponsors/'
-      preLoaderRoute: typeof LegacySponsorsIndexRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/shop/': {
-      id: '/legacy/shop/'
-      path: '/shop'
-      fullPath: '/legacy/shop/'
-      preLoaderRoute: typeof LegacyShopIndexRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/orgs/': {
-      id: '/legacy/orgs/'
-      path: '/orgs'
-      fullPath: '/legacy/orgs/'
-      preLoaderRoute: typeof LegacyOrgsIndexRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/events/': {
-      id: '/legacy/events/'
-      path: '/events'
-      fullPath: '/legacy/events/'
-      preLoaderRoute: typeof LegacyEventsIndexRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/cmn/st-johns/': {
-      id: '/cmn/st-johns/'
+    '/butler/': {
+      id: '/butler/'
       path: '/'
-      fullPath: '/cmn/st-johns/'
-      preLoaderRoute: typeof CmnStJohnsIndexRouteImport
-      parentRoute: typeof CmnStJohnsRoute
+      fullPath: '/butler/'
+      preLoaderRoute: typeof ButlerIndexRouteImport
+      parentRoute: typeof ButlerRoute
     }
-    '/center-grove/sponsors/': {
-      id: '/center-grove/sponsors/'
-      path: '/sponsors'
-      fullPath: '/center-grove/sponsors/'
-      preLoaderRoute: typeof CenterGroveSponsorsIndexRouteImport
-      parentRoute: typeof CenterGroveRoute
+    '/butler/cart': {
+      id: '/butler/cart'
+      path: '/cart'
+      fullPath: '/butler/cart'
+      preLoaderRoute: typeof ButlerCartRouteImport
+      parentRoute: typeof ButlerRoute
     }
-    '/center-grove/shop/': {
-      id: '/center-grove/shop/'
-      path: '/shop'
-      fullPath: '/center-grove/shop/'
-      preLoaderRoute: typeof CenterGroveShopIndexRouteImport
-      parentRoute: typeof CenterGroveRoute
+    '/butler/checkout-confirmation': {
+      id: '/butler/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/butler/checkout-confirmation'
+      preLoaderRoute: typeof ButlerCheckoutConfirmationRouteImport
+      parentRoute: typeof ButlerRoute
     }
-    '/center-grove/orgs/': {
-      id: '/center-grove/orgs/'
-      path: '/orgs'
-      fullPath: '/center-grove/orgs/'
-      preLoaderRoute: typeof CenterGroveOrgsIndexRouteImport
-      parentRoute: typeof CenterGroveRoute
+    '/butler/my-list': {
+      id: '/butler/my-list'
+      path: '/my-list'
+      fullPath: '/butler/my-list'
+      preLoaderRoute: typeof ButlerMyListRouteImport
+      parentRoute: typeof ButlerRoute
     }
-    '/center-grove/events/': {
-      id: '/center-grove/events/'
-      path: '/events'
-      fullPath: '/center-grove/events/'
-      preLoaderRoute: typeof CenterGroveEventsIndexRouteImport
-      parentRoute: typeof CenterGroveRoute
+    '/butler/team-card': {
+      id: '/butler/team-card'
+      path: '/team-card'
+      fullPath: '/butler/team-card'
+      preLoaderRoute: typeof ButlerTeamCardRouteImport
+      parentRoute: typeof ButlerRoute
     }
-    '/cause/west-side-christian-church/': {
-      id: '/cause/west-side-christian-church/'
+    '/cause/west-side-christian-church': {
+      id: '/cause/west-side-christian-church'
+      path: '/cause/west-side-christian-church'
+      fullPath: '/cause/west-side-christian-church'
+      preLoaderRoute: typeof CauseWestSideChristianChurchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/center-grove/': {
+      id: '/center-grove/'
       path: '/'
-      fullPath: '/cause/west-side-christian-church/'
-      preLoaderRoute: typeof CauseWestSideChristianChurchIndexRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
+      fullPath: '/center-grove/'
+      preLoaderRoute: typeof CenterGroveIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
     }
-    '/butler/teams/': {
-      id: '/butler/teams/'
-      path: '/teams'
-      fullPath: '/butler/teams/'
-      preLoaderRoute: typeof ButlerTeamsIndexRouteImport
-      parentRoute: typeof ButlerRoute
+    '/center-grove/cart': {
+      id: '/center-grove/cart'
+      path: '/cart'
+      fullPath: '/center-grove/cart'
+      preLoaderRoute: typeof CenterGroveCartRouteImport
+      parentRoute: typeof CenterGroveRoute
     }
-    '/butler/sponsors/': {
-      id: '/butler/sponsors/'
-      path: '/sponsors'
-      fullPath: '/butler/sponsors/'
-      preLoaderRoute: typeof ButlerSponsorsIndexRouteImport
-      parentRoute: typeof ButlerRoute
+    '/center-grove/checkout-confirmation': {
+      id: '/center-grove/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/center-grove/checkout-confirmation'
+      preLoaderRoute: typeof CenterGroveCheckoutConfirmationRouteImport
+      parentRoute: typeof CenterGroveRoute
     }
-    '/butler/shop/': {
-      id: '/butler/shop/'
-      path: '/shop'
-      fullPath: '/butler/shop/'
-      preLoaderRoute: typeof ButlerShopIndexRouteImport
-      parentRoute: typeof ButlerRoute
+    '/center-grove/my-list': {
+      id: '/center-grove/my-list'
+      path: '/my-list'
+      fullPath: '/center-grove/my-list'
+      preLoaderRoute: typeof CenterGroveMyListRouteImport
+      parentRoute: typeof CenterGroveRoute
     }
-    '/butler/events/': {
-      id: '/butler/events/'
-      path: '/events'
-      fullPath: '/butler/events/'
-      preLoaderRoute: typeof ButlerEventsIndexRouteImport
-      parentRoute: typeof ButlerRoute
+    '/center-grove/team-card': {
+      id: '/center-grove/team-card'
+      path: '/team-card'
+      fullPath: '/center-grove/team-card'
+      preLoaderRoute: typeof CenterGroveTeamCardRouteImport
+      parentRoute: typeof CenterGroveRoute
     }
-    '/assa/sponsors/': {
-      id: '/assa/sponsors/'
-      path: '/sponsors'
-      fullPath: '/assa/sponsors/'
-      preLoaderRoute: typeof AssaSponsorsIndexRouteImport
-      parentRoute: typeof AssaRoute
+    '/cmn/st-johns': {
+      id: '/cmn/st-johns'
+      path: '/cmn/st-johns'
+      fullPath: '/cmn/st-johns'
+      preLoaderRoute: typeof CmnStJohnsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/assa/shop/': {
-      id: '/assa/shop/'
-      path: '/shop'
-      fullPath: '/assa/shop/'
-      preLoaderRoute: typeof AssaShopIndexRouteImport
-      parentRoute: typeof AssaRoute
+    '/legacy/': {
+      id: '/legacy/'
+      path: '/'
+      fullPath: '/legacy/'
+      preLoaderRoute: typeof LegacyIndexRouteImport
+      parentRoute: typeof LegacyRoute
     }
-    '/assa/orgs/': {
-      id: '/assa/orgs/'
-      path: '/orgs'
-      fullPath: '/assa/orgs/'
-      preLoaderRoute: typeof AssaOrgsIndexRouteImport
-      parentRoute: typeof AssaRoute
+    '/legacy/cart': {
+      id: '/legacy/cart'
+      path: '/cart'
+      fullPath: '/legacy/cart'
+      preLoaderRoute: typeof LegacyCartRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/checkout-confirmation': {
+      id: '/legacy/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/legacy/checkout-confirmation'
+      preLoaderRoute: typeof LegacyCheckoutConfirmationRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/my-list': {
+      id: '/legacy/my-list'
+      path: '/my-list'
+      fullPath: '/legacy/my-list'
+      preLoaderRoute: typeof LegacyMyListRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/team-card': {
+      id: '/legacy/team-card'
+      path: '/team-card'
+      fullPath: '/legacy/team-card'
+      preLoaderRoute: typeof LegacyTeamCardRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/missouri/': {
+      id: '/missouri/'
+      path: '/'
+      fullPath: '/missouri/'
+      preLoaderRoute: typeof MissouriIndexRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/cart': {
+      id: '/missouri/cart'
+      path: '/cart'
+      fullPath: '/missouri/cart'
+      preLoaderRoute: typeof MissouriCartRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/checkout-confirmation': {
+      id: '/missouri/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/missouri/checkout-confirmation'
+      preLoaderRoute: typeof MissouriCheckoutConfirmationRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/my-list': {
+      id: '/missouri/my-list'
+      path: '/my-list'
+      fullPath: '/missouri/my-list'
+      preLoaderRoute: typeof MissouriMyListRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/team-card': {
+      id: '/missouri/team-card'
+      path: '/team-card'
+      fullPath: '/missouri/team-card'
+      preLoaderRoute: typeof MissouriTeamCardRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/onboarding/': {
+      id: '/onboarding/'
+      path: '/onboarding'
+      fullPath: '/onboarding/'
+      preLoaderRoute: typeof OnboardingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding/collegiate': {
+      id: '/onboarding/collegiate'
+      path: '/onboarding/collegiate'
+      fullPath: '/onboarding/collegiate'
+      preLoaderRoute: typeof OnboardingCollegiateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding/youth': {
+      id: '/onboarding/youth'
+      path: '/onboarding/youth'
+      fullPath: '/onboarding/youth'
+      preLoaderRoute: typeof OnboardingYouthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shamrocks/': {
+      id: '/shamrocks/'
+      path: '/'
+      fullPath: '/shamrocks/'
+      preLoaderRoute: typeof ShamrocksIndexRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/cart': {
+      id: '/shamrocks/cart'
+      path: '/cart'
+      fullPath: '/shamrocks/cart'
+      preLoaderRoute: typeof ShamrocksCartRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/checkout-confirmation': {
+      id: '/shamrocks/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/shamrocks/checkout-confirmation'
+      preLoaderRoute: typeof ShamrocksCheckoutConfirmationRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/my-list': {
+      id: '/shamrocks/my-list'
+      path: '/my-list'
+      fullPath: '/shamrocks/my-list'
+      preLoaderRoute: typeof ShamrocksMyListRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/team-card': {
+      id: '/shamrocks/team-card'
+      path: '/team-card'
+      fullPath: '/shamrocks/team-card'
+      preLoaderRoute: typeof ShamrocksTeamCardRouteImport
+      parentRoute: typeof ShamrocksRoute
     }
     '/assa/events/': {
       id: '/assa/events/'
       path: '/events'
       fullPath: '/assa/events/'
       preLoaderRoute: typeof AssaEventsIndexRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/shamrocks/teams/$division': {
-      id: '/shamrocks/teams/$division'
-      path: '/teams/$division'
-      fullPath: '/shamrocks/teams/$division'
-      preLoaderRoute: typeof ShamrocksTeamsDivisionRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/shamrocks/sponsors/$slug': {
-      id: '/shamrocks/sponsors/$slug'
-      path: '/sponsors/$slug'
-      fullPath: '/shamrocks/sponsors/$slug'
-      preLoaderRoute: typeof ShamrocksSponsorsSlugRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/shamrocks/shop/$category': {
-      id: '/shamrocks/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/shamrocks/shop/$category'
-      preLoaderRoute: typeof ShamrocksShopCategoryRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/shamrocks/product/$slug': {
-      id: '/shamrocks/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/shamrocks/product/$slug'
-      preLoaderRoute: typeof ShamrocksProductSlugRouteImport
-      parentRoute: typeof ShamrocksRoute
-    }
-    '/missouri/teams/$sport': {
-      id: '/missouri/teams/$sport'
-      path: '/teams/$sport'
-      fullPath: '/missouri/teams/$sport'
-      preLoaderRoute: typeof MissouriTeamsSportRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/sponsors/$slug': {
-      id: '/missouri/sponsors/$slug'
-      path: '/sponsors/$slug'
-      fullPath: '/missouri/sponsors/$slug'
-      preLoaderRoute: typeof MissouriSponsorsSlugRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/shop/$category': {
-      id: '/missouri/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/missouri/shop/$category'
-      preLoaderRoute: typeof MissouriShopCategoryRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/product/$slug': {
-      id: '/missouri/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/missouri/product/$slug'
-      preLoaderRoute: typeof MissouriProductSlugRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/missouri/events/$slug': {
-      id: '/missouri/events/$slug'
-      path: '/events/$slug'
-      fullPath: '/missouri/events/$slug'
-      preLoaderRoute: typeof MissouriEventsSlugRouteImport
-      parentRoute: typeof MissouriRoute
-    }
-    '/legacy/sponsors/$slug': {
-      id: '/legacy/sponsors/$slug'
-      path: '/sponsors/$slug'
-      fullPath: '/legacy/sponsors/$slug'
-      preLoaderRoute: typeof LegacySponsorsSlugRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/shop/$category': {
-      id: '/legacy/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/legacy/shop/$category'
-      preLoaderRoute: typeof LegacyShopCategoryRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/product/$slug': {
-      id: '/legacy/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/legacy/product/$slug'
-      preLoaderRoute: typeof LegacyProductSlugRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/orgs/$org': {
-      id: '/legacy/orgs/$org'
-      path: '/orgs/$org'
-      fullPath: '/legacy/orgs/$org'
-      preLoaderRoute: typeof LegacyOrgsOrgRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/legacy/events/$slug': {
-      id: '/legacy/events/$slug'
-      path: '/events/$slug'
-      fullPath: '/legacy/events/$slug'
-      preLoaderRoute: typeof LegacyEventsSlugRouteImport
-      parentRoute: typeof LegacyRoute
-    }
-    '/cmn/st-johns/our-hospital': {
-      id: '/cmn/st-johns/our-hospital'
-      path: '/our-hospital'
-      fullPath: '/cmn/st-johns/our-hospital'
-      preLoaderRoute: typeof CmnStJohnsOurHospitalRouteImport
-      parentRoute: typeof CmnStJohnsRoute
-    }
-    '/cmn/st-johns/impact-stories': {
-      id: '/cmn/st-johns/impact-stories'
-      path: '/impact-stories'
-      fullPath: '/cmn/st-johns/impact-stories'
-      preLoaderRoute: typeof CmnStJohnsImpactStoriesRouteImport
-      parentRoute: typeof CmnStJohnsRoute
-    }
-    '/cmn/st-johns/cart': {
-      id: '/cmn/st-johns/cart'
-      path: '/cart'
-      fullPath: '/cmn/st-johns/cart'
-      preLoaderRoute: typeof CmnStJohnsCartRouteImport
-      parentRoute: typeof CmnStJohnsRoute
-    }
-    '/center-grove/sponsors/$slug': {
-      id: '/center-grove/sponsors/$slug'
-      path: '/sponsors/$slug'
-      fullPath: '/center-grove/sponsors/$slug'
-      preLoaderRoute: typeof CenterGroveSponsorsSlugRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/shop/$category': {
-      id: '/center-grove/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/center-grove/shop/$category'
-      preLoaderRoute: typeof CenterGroveShopCategoryRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/product/$slug': {
-      id: '/center-grove/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/center-grove/product/$slug'
-      preLoaderRoute: typeof CenterGroveProductSlugRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/orgs/$org': {
-      id: '/center-grove/orgs/$org'
-      path: '/orgs/$org'
-      fullPath: '/center-grove/orgs/$org'
-      preLoaderRoute: typeof CenterGroveOrgsOrgRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/center-grove/events/$slug': {
-      id: '/center-grove/events/$slug'
-      path: '/events/$slug'
-      fullPath: '/center-grove/events/$slug'
-      preLoaderRoute: typeof CenterGroveEventsSlugRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
-    '/cause/west-side-christian-church/our-ministries': {
-      id: '/cause/west-side-christian-church/our-ministries'
-      path: '/our-ministries'
-      fullPath: '/cause/west-side-christian-church/our-ministries'
-      preLoaderRoute: typeof CauseWestSideChristianChurchOurMinistriesRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
-    }
-    '/cause/west-side-christian-church/impact-stories': {
-      id: '/cause/west-side-christian-church/impact-stories'
-      path: '/impact-stories'
-      fullPath: '/cause/west-side-christian-church/impact-stories'
-      preLoaderRoute: typeof CauseWestSideChristianChurchImpactStoriesRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
-    }
-    '/cause/west-side-christian-church/checkout-confirmation': {
-      id: '/cause/west-side-christian-church/checkout-confirmation'
-      path: '/checkout-confirmation'
-      fullPath: '/cause/west-side-christian-church/checkout-confirmation'
-      preLoaderRoute: typeof CauseWestSideChristianChurchCheckoutConfirmationRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
-    }
-    '/cause/west-side-christian-church/cart': {
-      id: '/cause/west-side-christian-church/cart'
-      path: '/cart'
-      fullPath: '/cause/west-side-christian-church/cart'
-      preLoaderRoute: typeof CauseWestSideChristianChurchCartRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
-    }
-    '/butler/teams/$sport': {
-      id: '/butler/teams/$sport'
-      path: '/teams/$sport'
-      fullPath: '/butler/teams/$sport'
-      preLoaderRoute: typeof ButlerTeamsSportRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/sponsors/$slug': {
-      id: '/butler/sponsors/$slug'
-      path: '/sponsors/$slug'
-      fullPath: '/butler/sponsors/$slug'
-      preLoaderRoute: typeof ButlerSponsorsSlugRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/shop/$category': {
-      id: '/butler/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/butler/shop/$category'
-      preLoaderRoute: typeof ButlerShopCategoryRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/product/$slug': {
-      id: '/butler/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/butler/product/$slug'
-      preLoaderRoute: typeof ButlerProductSlugRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/butler/events/$slug': {
-      id: '/butler/events/$slug'
-      path: '/events/$slug'
-      fullPath: '/butler/events/$slug'
-      preLoaderRoute: typeof ButlerEventsSlugRouteImport
-      parentRoute: typeof ButlerRoute
-    }
-    '/assa/sponsors/$slug': {
-      id: '/assa/sponsors/$slug'
-      path: '/sponsors/$slug'
-      fullPath: '/assa/sponsors/$slug'
-      preLoaderRoute: typeof AssaSponsorsSlugRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/assa/shop/$category': {
-      id: '/assa/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/assa/shop/$category'
-      preLoaderRoute: typeof AssaShopCategoryRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/assa/product/$slug': {
-      id: '/assa/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/assa/product/$slug'
-      preLoaderRoute: typeof AssaProductSlugRouteImport
-      parentRoute: typeof AssaRoute
-    }
-    '/assa/orgs/$org': {
-      id: '/assa/orgs/$org'
-      path: '/orgs/$org'
-      fullPath: '/assa/orgs/$org'
-      preLoaderRoute: typeof AssaOrgsOrgRouteImport
       parentRoute: typeof AssaRoute
     }
     '/assa/events/$slug': {
@@ -2291,25 +1878,452 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AssaEventsSlugRouteImport
       parentRoute: typeof AssaRoute
     }
-    '/cmn/st-johns/sponsors/': {
-      id: '/cmn/st-johns/sponsors/'
-      path: '/sponsors'
-      fullPath: '/cmn/st-johns/sponsors/'
-      preLoaderRoute: typeof CmnStJohnsSponsorsIndexRouteImport
-      parentRoute: typeof CmnStJohnsRoute
+    '/assa/orgs/': {
+      id: '/assa/orgs/'
+      path: '/orgs'
+      fullPath: '/assa/orgs/'
+      preLoaderRoute: typeof AssaOrgsIndexRouteImport
+      parentRoute: typeof AssaRoute
     }
-    '/cmn/st-johns/shop/': {
-      id: '/cmn/st-johns/shop/'
+    '/assa/orgs/$org': {
+      id: '/assa/orgs/$org'
+      path: '/orgs/$org'
+      fullPath: '/assa/orgs/$org'
+      preLoaderRoute: typeof AssaOrgsOrgRouteImport
+      parentRoute: typeof AssaRoute
+    }
+    '/assa/product/$slug': {
+      id: '/assa/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/assa/product/$slug'
+      preLoaderRoute: typeof AssaProductSlugRouteImport
+      parentRoute: typeof AssaRoute
+    }
+    '/assa/shop/': {
+      id: '/assa/shop/'
       path: '/shop'
-      fullPath: '/cmn/st-johns/shop/'
-      preLoaderRoute: typeof CmnStJohnsShopIndexRouteImport
+      fullPath: '/assa/shop/'
+      preLoaderRoute: typeof AssaShopIndexRouteImport
+      parentRoute: typeof AssaRoute
+    }
+    '/assa/shop/$category': {
+      id: '/assa/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/assa/shop/$category'
+      preLoaderRoute: typeof AssaShopCategoryRouteImport
+      parentRoute: typeof AssaRoute
+    }
+    '/assa/sponsors/': {
+      id: '/assa/sponsors/'
+      path: '/sponsors'
+      fullPath: '/assa/sponsors/'
+      preLoaderRoute: typeof AssaSponsorsIndexRouteImport
+      parentRoute: typeof AssaRoute
+    }
+    '/assa/sponsors/$slug': {
+      id: '/assa/sponsors/$slug'
+      path: '/sponsors/$slug'
+      fullPath: '/assa/sponsors/$slug'
+      preLoaderRoute: typeof AssaSponsorsSlugRouteImport
+      parentRoute: typeof AssaRoute
+    }
+    '/butler/events/': {
+      id: '/butler/events/'
+      path: '/events'
+      fullPath: '/butler/events/'
+      preLoaderRoute: typeof ButlerEventsIndexRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/events/$slug': {
+      id: '/butler/events/$slug'
+      path: '/events/$slug'
+      fullPath: '/butler/events/$slug'
+      preLoaderRoute: typeof ButlerEventsSlugRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/product/$slug': {
+      id: '/butler/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/butler/product/$slug'
+      preLoaderRoute: typeof ButlerProductSlugRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/shop/': {
+      id: '/butler/shop/'
+      path: '/shop'
+      fullPath: '/butler/shop/'
+      preLoaderRoute: typeof ButlerShopIndexRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/shop/$category': {
+      id: '/butler/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/butler/shop/$category'
+      preLoaderRoute: typeof ButlerShopCategoryRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/sponsors/': {
+      id: '/butler/sponsors/'
+      path: '/sponsors'
+      fullPath: '/butler/sponsors/'
+      preLoaderRoute: typeof ButlerSponsorsIndexRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/sponsors/$slug': {
+      id: '/butler/sponsors/$slug'
+      path: '/sponsors/$slug'
+      fullPath: '/butler/sponsors/$slug'
+      preLoaderRoute: typeof ButlerSponsorsSlugRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/teams/': {
+      id: '/butler/teams/'
+      path: '/teams'
+      fullPath: '/butler/teams/'
+      preLoaderRoute: typeof ButlerTeamsIndexRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/butler/teams/$sport': {
+      id: '/butler/teams/$sport'
+      path: '/teams/$sport'
+      fullPath: '/butler/teams/$sport'
+      preLoaderRoute: typeof ButlerTeamsSportRouteImport
+      parentRoute: typeof ButlerRoute
+    }
+    '/cause/west-side-christian-church/': {
+      id: '/cause/west-side-christian-church/'
+      path: '/'
+      fullPath: '/cause/west-side-christian-church/'
+      preLoaderRoute: typeof CauseWestSideChristianChurchIndexRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
+    }
+    '/cause/west-side-christian-church/cart': {
+      id: '/cause/west-side-christian-church/cart'
+      path: '/cart'
+      fullPath: '/cause/west-side-christian-church/cart'
+      preLoaderRoute: typeof CauseWestSideChristianChurchCartRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
+    }
+    '/cause/west-side-christian-church/checkout-confirmation': {
+      id: '/cause/west-side-christian-church/checkout-confirmation'
+      path: '/checkout-confirmation'
+      fullPath: '/cause/west-side-christian-church/checkout-confirmation'
+      preLoaderRoute: typeof CauseWestSideChristianChurchCheckoutConfirmationRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
+    }
+    '/cause/west-side-christian-church/impact-stories': {
+      id: '/cause/west-side-christian-church/impact-stories'
+      path: '/impact-stories'
+      fullPath: '/cause/west-side-christian-church/impact-stories'
+      preLoaderRoute: typeof CauseWestSideChristianChurchImpactStoriesRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
+    }
+    '/cause/west-side-christian-church/our-ministries': {
+      id: '/cause/west-side-christian-church/our-ministries'
+      path: '/our-ministries'
+      fullPath: '/cause/west-side-christian-church/our-ministries'
+      preLoaderRoute: typeof CauseWestSideChristianChurchOurMinistriesRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
+    }
+    '/center-grove/events/': {
+      id: '/center-grove/events/'
+      path: '/events'
+      fullPath: '/center-grove/events/'
+      preLoaderRoute: typeof CenterGroveEventsIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/events/$slug': {
+      id: '/center-grove/events/$slug'
+      path: '/events/$slug'
+      fullPath: '/center-grove/events/$slug'
+      preLoaderRoute: typeof CenterGroveEventsSlugRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/orgs/': {
+      id: '/center-grove/orgs/'
+      path: '/orgs'
+      fullPath: '/center-grove/orgs/'
+      preLoaderRoute: typeof CenterGroveOrgsIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/orgs/$org': {
+      id: '/center-grove/orgs/$org'
+      path: '/orgs/$org'
+      fullPath: '/center-grove/orgs/$org'
+      preLoaderRoute: typeof CenterGroveOrgsOrgRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/product/$slug': {
+      id: '/center-grove/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/center-grove/product/$slug'
+      preLoaderRoute: typeof CenterGroveProductSlugRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/shop/': {
+      id: '/center-grove/shop/'
+      path: '/shop'
+      fullPath: '/center-grove/shop/'
+      preLoaderRoute: typeof CenterGroveShopIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/shop/$category': {
+      id: '/center-grove/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/center-grove/shop/$category'
+      preLoaderRoute: typeof CenterGroveShopCategoryRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/sponsors/': {
+      id: '/center-grove/sponsors/'
+      path: '/sponsors'
+      fullPath: '/center-grove/sponsors/'
+      preLoaderRoute: typeof CenterGroveSponsorsIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/sponsors/$slug': {
+      id: '/center-grove/sponsors/$slug'
+      path: '/sponsors/$slug'
+      fullPath: '/center-grove/sponsors/$slug'
+      preLoaderRoute: typeof CenterGroveSponsorsSlugRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/cmn/st-johns/': {
+      id: '/cmn/st-johns/'
+      path: '/'
+      fullPath: '/cmn/st-johns/'
+      preLoaderRoute: typeof CmnStJohnsIndexRouteImport
       parentRoute: typeof CmnStJohnsRoute
     }
-    '/cause/west-side-christian-church/sponsors/': {
-      id: '/cause/west-side-christian-church/sponsors/'
+    '/cmn/st-johns/cart': {
+      id: '/cmn/st-johns/cart'
+      path: '/cart'
+      fullPath: '/cmn/st-johns/cart'
+      preLoaderRoute: typeof CmnStJohnsCartRouteImport
+      parentRoute: typeof CmnStJohnsRoute
+    }
+    '/cmn/st-johns/impact-stories': {
+      id: '/cmn/st-johns/impact-stories'
+      path: '/impact-stories'
+      fullPath: '/cmn/st-johns/impact-stories'
+      preLoaderRoute: typeof CmnStJohnsImpactStoriesRouteImport
+      parentRoute: typeof CmnStJohnsRoute
+    }
+    '/cmn/st-johns/our-hospital': {
+      id: '/cmn/st-johns/our-hospital'
+      path: '/our-hospital'
+      fullPath: '/cmn/st-johns/our-hospital'
+      preLoaderRoute: typeof CmnStJohnsOurHospitalRouteImport
+      parentRoute: typeof CmnStJohnsRoute
+    }
+    '/legacy/events/': {
+      id: '/legacy/events/'
+      path: '/events'
+      fullPath: '/legacy/events/'
+      preLoaderRoute: typeof LegacyEventsIndexRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/events/$slug': {
+      id: '/legacy/events/$slug'
+      path: '/events/$slug'
+      fullPath: '/legacy/events/$slug'
+      preLoaderRoute: typeof LegacyEventsSlugRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/orgs/': {
+      id: '/legacy/orgs/'
+      path: '/orgs'
+      fullPath: '/legacy/orgs/'
+      preLoaderRoute: typeof LegacyOrgsIndexRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/orgs/$org': {
+      id: '/legacy/orgs/$org'
+      path: '/orgs/$org'
+      fullPath: '/legacy/orgs/$org'
+      preLoaderRoute: typeof LegacyOrgsOrgRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/product/$slug': {
+      id: '/legacy/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/legacy/product/$slug'
+      preLoaderRoute: typeof LegacyProductSlugRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/shop/': {
+      id: '/legacy/shop/'
+      path: '/shop'
+      fullPath: '/legacy/shop/'
+      preLoaderRoute: typeof LegacyShopIndexRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/shop/$category': {
+      id: '/legacy/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/legacy/shop/$category'
+      preLoaderRoute: typeof LegacyShopCategoryRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/sponsors/': {
+      id: '/legacy/sponsors/'
       path: '/sponsors'
-      fullPath: '/cause/west-side-christian-church/sponsors/'
-      preLoaderRoute: typeof CauseWestSideChristianChurchSponsorsIndexRouteImport
+      fullPath: '/legacy/sponsors/'
+      preLoaderRoute: typeof LegacySponsorsIndexRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/legacy/sponsors/$slug': {
+      id: '/legacy/sponsors/$slug'
+      path: '/sponsors/$slug'
+      fullPath: '/legacy/sponsors/$slug'
+      preLoaderRoute: typeof LegacySponsorsSlugRouteImport
+      parentRoute: typeof LegacyRoute
+    }
+    '/missouri/events/': {
+      id: '/missouri/events/'
+      path: '/events'
+      fullPath: '/missouri/events/'
+      preLoaderRoute: typeof MissouriEventsIndexRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/events/$slug': {
+      id: '/missouri/events/$slug'
+      path: '/events/$slug'
+      fullPath: '/missouri/events/$slug'
+      preLoaderRoute: typeof MissouriEventsSlugRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/product/$slug': {
+      id: '/missouri/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/missouri/product/$slug'
+      preLoaderRoute: typeof MissouriProductSlugRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/shop/': {
+      id: '/missouri/shop/'
+      path: '/shop'
+      fullPath: '/missouri/shop/'
+      preLoaderRoute: typeof MissouriShopIndexRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/shop/$category': {
+      id: '/missouri/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/missouri/shop/$category'
+      preLoaderRoute: typeof MissouriShopCategoryRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/sponsors/': {
+      id: '/missouri/sponsors/'
+      path: '/sponsors'
+      fullPath: '/missouri/sponsors/'
+      preLoaderRoute: typeof MissouriSponsorsIndexRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/sponsors/$slug': {
+      id: '/missouri/sponsors/$slug'
+      path: '/sponsors/$slug'
+      fullPath: '/missouri/sponsors/$slug'
+      preLoaderRoute: typeof MissouriSponsorsSlugRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/teams/': {
+      id: '/missouri/teams/'
+      path: '/teams'
+      fullPath: '/missouri/teams/'
+      preLoaderRoute: typeof MissouriTeamsIndexRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/missouri/teams/$sport': {
+      id: '/missouri/teams/$sport'
+      path: '/teams/$sport'
+      fullPath: '/missouri/teams/$sport'
+      preLoaderRoute: typeof MissouriTeamsSportRouteImport
+      parentRoute: typeof MissouriRoute
+    }
+    '/shamrocks/product/$slug': {
+      id: '/shamrocks/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/shamrocks/product/$slug'
+      preLoaderRoute: typeof ShamrocksProductSlugRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/shop/': {
+      id: '/shamrocks/shop/'
+      path: '/shop'
+      fullPath: '/shamrocks/shop/'
+      preLoaderRoute: typeof ShamrocksShopIndexRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/shop/$category': {
+      id: '/shamrocks/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/shamrocks/shop/$category'
+      preLoaderRoute: typeof ShamrocksShopCategoryRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/sponsors/': {
+      id: '/shamrocks/sponsors/'
+      path: '/sponsors'
+      fullPath: '/shamrocks/sponsors/'
+      preLoaderRoute: typeof ShamrocksSponsorsIndexRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/sponsors/$slug': {
+      id: '/shamrocks/sponsors/$slug'
+      path: '/sponsors/$slug'
+      fullPath: '/shamrocks/sponsors/$slug'
+      preLoaderRoute: typeof ShamrocksSponsorsSlugRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/teams/': {
+      id: '/shamrocks/teams/'
+      path: '/teams'
+      fullPath: '/shamrocks/teams/'
+      preLoaderRoute: typeof ShamrocksTeamsIndexRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/shamrocks/teams/$division': {
+      id: '/shamrocks/teams/$division'
+      path: '/teams/$division'
+      fullPath: '/shamrocks/teams/$division'
+      preLoaderRoute: typeof ShamrocksTeamsDivisionRouteImport
+      parentRoute: typeof ShamrocksRoute
+    }
+    '/assa/orgs/$org/$team': {
+      id: '/assa/orgs/$org/$team'
+      path: '/$team'
+      fullPath: '/assa/orgs/$org/$team'
+      preLoaderRoute: typeof AssaOrgsOrgTeamRouteImport
+      parentRoute: typeof AssaOrgsOrgRoute
+    }
+    '/assa/sponsors/$slug/claim': {
+      id: '/assa/sponsors/$slug/claim'
+      path: '/claim'
+      fullPath: '/assa/sponsors/$slug/claim'
+      preLoaderRoute: typeof AssaSponsorsSlugClaimRouteImport
+      parentRoute: typeof AssaSponsorsSlugRoute
+    }
+    '/butler/sponsors/$slug/claim': {
+      id: '/butler/sponsors/$slug/claim'
+      path: '/claim'
+      fullPath: '/butler/sponsors/$slug/claim'
+      preLoaderRoute: typeof ButlerSponsorsSlugClaimRouteImport
+      parentRoute: typeof ButlerSponsorsSlugRoute
+    }
+    '/butler/teams/$sport/$player': {
+      id: '/butler/teams/$sport/$player'
+      path: '/$player'
+      fullPath: '/butler/teams/$sport/$player'
+      preLoaderRoute: typeof ButlerTeamsSportPlayerRouteImport
+      parentRoute: typeof ButlerTeamsSportRoute
+    }
+    '/cause/west-side-christian-church/product/$slug': {
+      id: '/cause/west-side-christian-church/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/cause/west-side-christian-church/product/$slug'
+      preLoaderRoute: typeof CauseWestSideChristianChurchProductSlugRouteImport
       parentRoute: typeof CauseWestSideChristianChurchRoute
     }
     '/cause/west-side-christian-church/shop/': {
@@ -2319,61 +2333,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CauseWestSideChristianChurchShopIndexRouteImport
       parentRoute: typeof CauseWestSideChristianChurchRoute
     }
-    '/shamrocks/sponsors/$slug/claim': {
-      id: '/shamrocks/sponsors/$slug/claim'
-      path: '/claim'
-      fullPath: '/shamrocks/sponsors/$slug/claim'
-      preLoaderRoute: typeof ShamrocksSponsorsSlugClaimRouteImport
-      parentRoute: typeof ShamrocksSponsorsSlugRoute
-    }
-    '/missouri/teams/$sport/$player': {
-      id: '/missouri/teams/$sport/$player'
-      path: '/$player'
-      fullPath: '/missouri/teams/$sport/$player'
-      preLoaderRoute: typeof MissouriTeamsSportPlayerRouteImport
-      parentRoute: typeof MissouriTeamsSportRoute
-    }
-    '/missouri/sponsors/$slug/claim': {
-      id: '/missouri/sponsors/$slug/claim'
-      path: '/claim'
-      fullPath: '/missouri/sponsors/$slug/claim'
-      preLoaderRoute: typeof MissouriSponsorsSlugClaimRouteImport
-      parentRoute: typeof MissouriSponsorsSlugRoute
-    }
-    '/legacy/sponsors/$slug/claim': {
-      id: '/legacy/sponsors/$slug/claim'
-      path: '/claim'
-      fullPath: '/legacy/sponsors/$slug/claim'
-      preLoaderRoute: typeof LegacySponsorsSlugClaimRouteImport
-      parentRoute: typeof LegacySponsorsSlugRoute
-    }
-    '/legacy/orgs/$org/$team': {
-      id: '/legacy/orgs/$org/$team'
-      path: '/$team'
-      fullPath: '/legacy/orgs/$org/$team'
-      preLoaderRoute: typeof LegacyOrgsOrgTeamRouteImport
-      parentRoute: typeof LegacyOrgsOrgRoute
-    }
-    '/cmn/st-johns/shop/$category': {
-      id: '/cmn/st-johns/shop/$category'
+    '/cause/west-side-christian-church/shop/$category': {
+      id: '/cause/west-side-christian-church/shop/$category'
       path: '/shop/$category'
-      fullPath: '/cmn/st-johns/shop/$category'
-      preLoaderRoute: typeof CmnStJohnsShopCategoryRouteImport
-      parentRoute: typeof CmnStJohnsRoute
+      fullPath: '/cause/west-side-christian-church/shop/$category'
+      preLoaderRoute: typeof CauseWestSideChristianChurchShopCategoryRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
     }
-    '/cmn/st-johns/product/$slug': {
-      id: '/cmn/st-johns/product/$slug'
-      path: '/product/$slug'
-      fullPath: '/cmn/st-johns/product/$slug'
-      preLoaderRoute: typeof CmnStJohnsProductSlugRouteImport
-      parentRoute: typeof CmnStJohnsRoute
-    }
-    '/center-grove/sponsors/$slug/claim': {
-      id: '/center-grove/sponsors/$slug/claim'
-      path: '/claim'
-      fullPath: '/center-grove/sponsors/$slug/claim'
-      preLoaderRoute: typeof CenterGroveSponsorsSlugClaimRouteImport
-      parentRoute: typeof CenterGroveSponsorsSlugRoute
+    '/cause/west-side-christian-church/sponsors/': {
+      id: '/cause/west-side-christian-church/sponsors/'
+      path: '/sponsors'
+      fullPath: '/cause/west-side-christian-church/sponsors/'
+      preLoaderRoute: typeof CauseWestSideChristianChurchSponsorsIndexRouteImport
+      parentRoute: typeof CauseWestSideChristianChurchRoute
     }
     '/center-grove/orgs/$org/$team': {
       id: '/center-grove/orgs/$org/$team'
@@ -2382,54 +2354,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveOrgsOrgTeamRouteImport
       parentRoute: typeof CenterGroveOrgsOrgRoute
     }
-    '/cause/west-side-christian-church/shop/$category': {
-      id: '/cause/west-side-christian-church/shop/$category'
-      path: '/shop/$category'
-      fullPath: '/cause/west-side-christian-church/shop/$category'
-      preLoaderRoute: typeof CauseWestSideChristianChurchShopCategoryRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
+    '/center-grove/sponsors/$slug/claim': {
+      id: '/center-grove/sponsors/$slug/claim'
+      path: '/claim'
+      fullPath: '/center-grove/sponsors/$slug/claim'
+      preLoaderRoute: typeof CenterGroveSponsorsSlugClaimRouteImport
+      parentRoute: typeof CenterGroveSponsorsSlugRoute
     }
-    '/cause/west-side-christian-church/product/$slug': {
-      id: '/cause/west-side-christian-church/product/$slug'
+    '/cmn/st-johns/product/$slug': {
+      id: '/cmn/st-johns/product/$slug'
       path: '/product/$slug'
-      fullPath: '/cause/west-side-christian-church/product/$slug'
-      preLoaderRoute: typeof CauseWestSideChristianChurchProductSlugRouteImport
-      parentRoute: typeof CauseWestSideChristianChurchRoute
+      fullPath: '/cmn/st-johns/product/$slug'
+      preLoaderRoute: typeof CmnStJohnsProductSlugRouteImport
+      parentRoute: typeof CmnStJohnsRoute
     }
-    '/butler/teams/$sport/$player': {
-      id: '/butler/teams/$sport/$player'
-      path: '/$player'
-      fullPath: '/butler/teams/$sport/$player'
-      preLoaderRoute: typeof ButlerTeamsSportPlayerRouteImport
-      parentRoute: typeof ButlerTeamsSportRoute
+    '/cmn/st-johns/shop/': {
+      id: '/cmn/st-johns/shop/'
+      path: '/shop'
+      fullPath: '/cmn/st-johns/shop/'
+      preLoaderRoute: typeof CmnStJohnsShopIndexRouteImport
+      parentRoute: typeof CmnStJohnsRoute
     }
-    '/butler/sponsors/$slug/claim': {
-      id: '/butler/sponsors/$slug/claim'
-      path: '/claim'
-      fullPath: '/butler/sponsors/$slug/claim'
-      preLoaderRoute: typeof ButlerSponsorsSlugClaimRouteImport
-      parentRoute: typeof ButlerSponsorsSlugRoute
+    '/cmn/st-johns/shop/$category': {
+      id: '/cmn/st-johns/shop/$category'
+      path: '/shop/$category'
+      fullPath: '/cmn/st-johns/shop/$category'
+      preLoaderRoute: typeof CmnStJohnsShopCategoryRouteImport
+      parentRoute: typeof CmnStJohnsRoute
     }
-    '/assa/sponsors/$slug/claim': {
-      id: '/assa/sponsors/$slug/claim'
-      path: '/claim'
-      fullPath: '/assa/sponsors/$slug/claim'
-      preLoaderRoute: typeof AssaSponsorsSlugClaimRouteImport
-      parentRoute: typeof AssaSponsorsSlugRoute
+    '/cmn/st-johns/sponsors/': {
+      id: '/cmn/st-johns/sponsors/'
+      path: '/sponsors'
+      fullPath: '/cmn/st-johns/sponsors/'
+      preLoaderRoute: typeof CmnStJohnsSponsorsIndexRouteImport
+      parentRoute: typeof CmnStJohnsRoute
     }
-    '/assa/orgs/$org/$team': {
-      id: '/assa/orgs/$org/$team'
+    '/legacy/orgs/$org/$team': {
+      id: '/legacy/orgs/$org/$team'
       path: '/$team'
-      fullPath: '/assa/orgs/$org/$team'
-      preLoaderRoute: typeof AssaOrgsOrgTeamRouteImport
-      parentRoute: typeof AssaOrgsOrgRoute
+      fullPath: '/legacy/orgs/$org/$team'
+      preLoaderRoute: typeof LegacyOrgsOrgTeamRouteImport
+      parentRoute: typeof LegacyOrgsOrgRoute
     }
-    '/legacy/orgs/$org/$team/$player': {
-      id: '/legacy/orgs/$org/$team/$player'
+    '/legacy/sponsors/$slug/claim': {
+      id: '/legacy/sponsors/$slug/claim'
+      path: '/claim'
+      fullPath: '/legacy/sponsors/$slug/claim'
+      preLoaderRoute: typeof LegacySponsorsSlugClaimRouteImport
+      parentRoute: typeof LegacySponsorsSlugRoute
+    }
+    '/missouri/sponsors/$slug/claim': {
+      id: '/missouri/sponsors/$slug/claim'
+      path: '/claim'
+      fullPath: '/missouri/sponsors/$slug/claim'
+      preLoaderRoute: typeof MissouriSponsorsSlugClaimRouteImport
+      parentRoute: typeof MissouriSponsorsSlugRoute
+    }
+    '/missouri/teams/$sport/$player': {
+      id: '/missouri/teams/$sport/$player'
       path: '/$player'
-      fullPath: '/legacy/orgs/$org/$team/$player'
-      preLoaderRoute: typeof LegacyOrgsOrgTeamPlayerRouteImport
-      parentRoute: typeof LegacyOrgsOrgTeamRoute
+      fullPath: '/missouri/teams/$sport/$player'
+      preLoaderRoute: typeof MissouriTeamsSportPlayerRouteImport
+      parentRoute: typeof MissouriTeamsSportRoute
+    }
+    '/shamrocks/sponsors/$slug/claim': {
+      id: '/shamrocks/sponsors/$slug/claim'
+      path: '/claim'
+      fullPath: '/shamrocks/sponsors/$slug/claim'
+      preLoaderRoute: typeof ShamrocksSponsorsSlugClaimRouteImport
+      parentRoute: typeof ShamrocksSponsorsSlugRoute
+    }
+    '/assa/orgs/$org/$team/$player': {
+      id: '/assa/orgs/$org/$team/$player'
+      path: '/$player'
+      fullPath: '/assa/orgs/$org/$team/$player'
+      preLoaderRoute: typeof AssaOrgsOrgTeamPlayerRouteImport
+      parentRoute: typeof AssaOrgsOrgTeamRoute
     }
     '/center-grove/orgs/$org/$team/$player': {
       id: '/center-grove/orgs/$org/$team/$player'
@@ -2438,12 +2438,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveOrgsOrgTeamPlayerRouteImport
       parentRoute: typeof CenterGroveOrgsOrgTeamRoute
     }
-    '/assa/orgs/$org/$team/$player': {
-      id: '/assa/orgs/$org/$team/$player'
+    '/legacy/orgs/$org/$team/$player': {
+      id: '/legacy/orgs/$org/$team/$player'
       path: '/$player'
-      fullPath: '/assa/orgs/$org/$team/$player'
-      preLoaderRoute: typeof AssaOrgsOrgTeamPlayerRouteImport
-      parentRoute: typeof AssaOrgsOrgTeamRoute
+      fullPath: '/legacy/orgs/$org/$team/$player'
+      preLoaderRoute: typeof LegacyOrgsOrgTeamPlayerRouteImport
+      parentRoute: typeof LegacyOrgsOrgTeamRoute
     }
   }
 }

@@ -1,6 +1,6 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { getCGOrg, getCGTeam, type CGPlayer } from "@/data/center-grove-orgs";
+import { getCGOrg, getCGTeam } from "@/data/center-grove-orgs";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/center-grove/orgs/$org/$team")({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/center-grove/orgs/$org/$team")({
   }),
   errorComponent: () => <NotFoundView />,
   notFoundComponent: () => <NotFoundView />,
-  component: TeamRoster,
+  component: TeamDetail,
 });
 
 function NotFoundView() {
@@ -32,7 +32,7 @@ function NotFoundView() {
   );
 }
 
-function TeamRoster() {
+function TeamDetail() {
   const { org, team } = Route.useLoaderData();
   return (
     <main>
@@ -70,7 +70,7 @@ function TeamRoster() {
                   className="font-display text-6xl tracking-tight"
                   style={{ color: "var(--brand-accent)" }}
                 >
-                  {team.players.length}
+                  {team.playerCount}
                 </div>
                 <div className="text-xs uppercase tracking-widest opacity-70">Players</div>
               </div>
@@ -86,33 +86,21 @@ function TeamRoster() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {team.players.map((p: CGPlayer) => (
-            <Link
-              key={p.slug}
-              to="/center-grove/orgs/$org/$team/$player"
-              params={{ org: org.slug, team: team.slug, player: p.slug }}
-              className="group overflow-hidden rounded-xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:shadow-lg"
-            >
-              <div className="relative aspect-[3/4] w-full" style={{ background: p.swatch }}>
-                <div className="absolute left-3 top-3 font-display text-4xl text-white">
-                  {p.number}
-                </div>
-                <div className="absolute bottom-3 right-3 rounded-md bg-black/30 px-2 py-1 text-[10px] uppercase tracking-widest text-white backdrop-blur">
-                  {p.position}
-                </div>
-              </div>
-              <div className="p-3">
-                <div className="font-display text-base leading-tight group-hover:underline">
-                  {p.name}
-                </div>
-                <div className="mt-1 text-[11px] text-muted-foreground">
-                  {p.grade} · {p.hometown}
-                </div>
-              </div>
-            </Link>
-          ))}
+      <section className="mx-auto max-w-3xl px-4 py-12 lg:px-8">
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-display text-2xl tracking-tight">Support the whole team</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            To protect our kids, Center Grove does not publish the names of individual
+            members. Designate {team.name} and your contribution supports all{" "}
+            {team.playerCount} players.
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Supporting your own child?{" "}
+            {/* Plain anchor: the account page ships in a follow-up change. */}
+            <a href="/center-grove/account" className="font-semibold text-foreground underline">
+              Sign in and add them from your dashboard.
+            </a>
+          </p>
         </div>
       </section>
     </main>

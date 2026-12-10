@@ -72,7 +72,7 @@ function OrgDetail() {
         <div className="mb-8">
           <h2 className="font-display text-3xl tracking-tight">Teams & age groups</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Drill into a team to designate at the team level or pick an individual athlete.
+            Drill into a team to designate at the team level.
           </p>
         </div>
 
@@ -90,12 +90,12 @@ function OrgDetail() {
               <div className="mt-2 font-display text-2xl tracking-tight">{team.name}</div>
               <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{team.blurb}</p>
               <div className="mt-4 flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">{team.players.length} players</span>
+                <span className="text-muted-foreground">{team.playerCount} players</span>
                 <span
                   className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider"
                   style={{ color: "var(--brand-accent)" }}
                 >
-                  View roster <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  View team <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
               <div className="mt-3 font-mono text-[10px] text-muted-foreground/70">

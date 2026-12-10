@@ -9,6 +9,7 @@ import {
 import { useMyList } from "@/lib/my-list";
 import { Button } from "@/components/ui/button";
 import { DesignationModal } from "./DesignationModal";
+import { CGDesignationModal } from "./CGDesignationModal";
 import { StarterTileGrid } from "./StarterTileGrid";
 import { SuppressCheckbox } from "./SuppressCheckbox";
 import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
@@ -60,6 +61,8 @@ export function WelcomeModal({ store }: { store: StoreConfig }) {
 
   const isCollegiate = store.id === "butler" || store.id === "missouri";
 
+  // Center Grove uses its own teams-only picker (no individual people).
+  const PickerModal = store.id === "center-grove" ? CGDesignationModal : DesignationModal;
   return (
     <>
       {stage === "intro" && (
@@ -160,7 +163,7 @@ export function WelcomeModal({ store }: { store: StoreConfig }) {
         </div>
       )}
 
-      <DesignationModal
+      <PickerModal
         open={stage === "picker"}
         storeId={store.id}
         onClose={() => {
