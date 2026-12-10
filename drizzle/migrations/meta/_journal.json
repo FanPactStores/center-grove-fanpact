@@ -15,6 +15,13 @@
       "when": 1796936712966,
       "tag": "0001_center_grove_tighten_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796939604625,
+      "tag": "0002_restrict_center_grove_catalog_reads",
+      "breakpoints": true
     }
   ]
 }
