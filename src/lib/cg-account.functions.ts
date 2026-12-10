@@ -147,7 +147,12 @@ export const cgListPendingChildren = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<CGPendingListResult> => {
     const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: userId,
+      _role: "admin",
+    });
+    // A failed check is an error, never a "not admin" answer.
+    if (roleError) throw new Error("We couldn't check your access just now. Please try again.");
     if (isAdmin !== true) return { ok: false };
     const { data, error } = await supabase
       .from("cg_children")
@@ -180,10 +185,11 @@ export const cgDecideChild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => decisionInput.parse(d))
   .handler(async ({ data, context }): Promise<CGDecisionResult> => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
     });
+    if (roleError) throw new Error("We couldn't check your access just now. Please try again.");
     if (isAdmin !== true) return { ok: false };
     const updated = await decidePendingChild(
       data.childId,
