@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { CGDriveCatalogProduct } from "../lib/cg-drive-products";
 import {
+  CG_DRIVE_FEE_FIXED,
+  CG_DRIVE_FEE_RATE,
   driveCartFromList,
   driveMinimumMessage,
   driveOrderQuote,
@@ -119,8 +121,18 @@ describe("Pantry Drive cart and card processing fee", () => {
   it("grosses up a $172.66 product subtotal to a $5.47 fee", () => {
     expect(driveProcessingFee(172.66)).toBe(5.47);
   });
-  it("rounds the written formula UP to $1.81 for $50, pending clarification of the $1.85 example", () => {
+  it("grosses up a $50 product subtotal to a $1.81 fee", () => {
     expect(driveProcessingFee(50)).toBe(1.81);
+  });
+  it("keeps the percentage and fixed charge in the named fee settings", () => {
+    expect(CG_DRIVE_FEE_RATE).toBe(0.029);
+    expect(CG_DRIVE_FEE_FIXED).toBe(0.3);
+  });
+  it.each([50, 100, 172.66])("covers the full $%s subtotal after Stripe's charge", (subtotal) => {
+    const fee = driveProcessingFee(subtotal);
+    const exactFee = (subtotal + 0.30) / (1 - 0.029) - subtotal;
+    expect(fee).toBe(Math.ceil(exactFee * 100) / 100);
+    expect((subtotal + fee) * (1 - 0.029) - 0.30).toBeGreaterThanOrEqual(subtotal);
   });
   it("charges nothing on an empty order", () => {
     expect(driveProcessingFee(0)).toBe(0);

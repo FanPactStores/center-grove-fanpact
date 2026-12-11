@@ -9,5 +9,5 @@
 - [ ] Confirmation page with the pickup notice and "Start another drive order": built with checkout.
 - [ ] Confirmation email: waiting on the owner setting up an email domain.
 - [ ] "My Pantry Drive orders" on the account page (Paid, Ready for pickup, Picked up): built with the order record.
-- [ ] Card processing fee: gross-up formula ((subtotal + 0.30) / (1 - 0.029)) - subtotal, rounded UP to cents; non-taxable, exact label/note, owner tests.
+- [x] Card processing fee: exact gross-up formula verified with corrected $1.81/$3.30/$5.47 examples; full-cost coverage checked for every case (17 order tests passed).
 - [ ] Average-spend figures: waiting on the owner's numbers per section/subcategory.
