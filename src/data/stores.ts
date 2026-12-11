@@ -65,7 +65,7 @@ export const STORES: Record<StoreId, StoreConfig> = {
     heroHeadline: "Our families. Our fund. Our future.",
     heroBody:
       "60% of net earnings on every purchase flows to the Center Grove Education Foundation — or to the school, activity or student you designate. No extra cost. No fundraising ask.",
-    marks: { letter: "CG", word: "CENTER GROVE × FANPACT" },
+    marks: { letter: "CG", word: "CENTER GROVE" },
   },
   legacy: {
     id: "legacy",

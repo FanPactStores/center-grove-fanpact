@@ -202,7 +202,7 @@ export function CauseStoreFooter({ store }: { store: StoreConfig }) {
     >
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 lg:grid-cols-4 lg:px-8">
         <div className="lg:col-span-2">
-          <div className="font-display text-3xl tracking-tight">{store.marks.word}</div>
+          <div className="font-display text-3xl tracking-tight">{store.id === "center-grove" ? store.name : store.marks.word}</div>
           <Link
             to="/"
             className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.24em] opacity-90 hover:opacity-100"

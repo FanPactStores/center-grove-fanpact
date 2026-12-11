@@ -9,6 +9,7 @@ import { NavSearchBar } from "@/components/fanpact/SearchBar";
 import { CGDesignationBanner } from "./CGDesignationBanner";
 import { onCGAuthEvent, useCGSession } from "@/lib/cg-auth";
 import { CGCartMenu } from "./CGCartMenu";
+import { Button } from "@/components/ui/button";
 
 const NAV = [
   { label: "SHOP", to: "/center-grove/shop" },
@@ -73,7 +74,7 @@ export function CGStoreHeader() {
             className="group relative mr-3 hidden items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
           >
             <Home className="h-4 w-4 shrink-0" />
-            <span className="hidden font-medium lg:inline">FanPact</span>
+            <span className="hidden font-medium xl:inline">FanPact</span>
             <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 w-max -translate-x-1/2 rounded bg-black px-2 py-1 text-[11px] text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
               Back to FanPact Home
             </span>
@@ -99,12 +100,12 @@ export function CGStoreHeader() {
             </span>
           </Link>
 
-          <nav className="ml-6 hidden flex-1 items-center justify-center gap-6 lg:ml-12 lg:flex lg:gap-8">
+          <nav aria-label="Center Grove navigation" className="ml-4 hidden min-w-0 flex-1 items-center justify-center gap-4 lg:flex xl:ml-12 xl:gap-8">
             {NAV.map((n) => (
               <Link
                 key={n.label}
                 to={n.to}
-                className="text-xs font-bold tracking-widest transition-colors hover:opacity-80"
+                className="shrink-0 whitespace-nowrap text-xs font-bold tracking-widest transition-colors hover:opacity-80"
                 activeProps={{ style: { color: "var(--brand-accent)" } }}
                 style={{ color: "var(--muted-foreground)" }}
               >
@@ -116,21 +117,26 @@ export function CGStoreHeader() {
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <span className="hidden sm:inline-flex">{accountLink}</span>
             <CGCartMenu userId={session?.user.id ?? null} />
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
               aria-label="Menu"
+              aria-expanded={mobileOpen}
+              aria-controls="cg-mobile-navigation"
               onClick={() => setMobileOpen((v) => !v)}
               className="ml-1 rounded-md p-2 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* MOBILE MENU */}
       {mobileOpen && (
-        <div className="border-b border-border bg-[var(--surface)] lg:hidden">
-          <div className="mx-auto max-w-7xl px-4 py-3">
+        <div id="cg-mobile-navigation" className="border-b border-border bg-[var(--surface)] lg:hidden">
+          <nav aria-label="Center Grove mobile navigation" className="mx-auto max-h-[calc(100dvh-4rem)] max-w-7xl overflow-y-auto px-4 py-3">
             <Link
               to="/"
               onClick={() => setMobileOpen(false)}
@@ -155,7 +161,7 @@ export function CGStoreHeader() {
             >
               {signedIn ? "My account" : "Sign in"}
             </Link>
-          </div>
+          </nav>
         </div>
       )}
 
