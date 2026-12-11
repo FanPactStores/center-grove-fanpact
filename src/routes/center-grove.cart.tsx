@@ -6,7 +6,7 @@ import { STORES } from "@/data/stores";
 import { ContributionCallout } from "@/components/fanpact/ContributionCallout";
 import { Button } from "@/components/ui/button";
 import { usd } from "@/lib/format";
-import { useDesignation } from "@/lib/designation";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import { CGDesignationModal } from "@/components/fanpact/CGDesignationModal";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -21,7 +21,7 @@ function ButlerCart() {
     .map((s) => ({ product: PRODUCTS.find((p) => p.slug === s)!, qty: s === "nike-dri-fit-training-tee" ? 2 : 1 }))
     .filter((i) => i.product);
   const [items, setItems] = useState(initial);
-  const { designation, set: setDesignation } = useDesignation("center-grove");
+  const { designation, set: setDesignation } = useCGDesignation();
   const [pickerOpen, setPickerOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -128,7 +128,7 @@ function ButlerCart() {
         storeId="center-grove"
         onClose={() => setPickerOpen(false)}
         onConfirm={(d) => {
-          setDesignation(d);
+          void setDesignation(d);
           setPickerOpen(false);
         }}
         title="Edit cart designation"

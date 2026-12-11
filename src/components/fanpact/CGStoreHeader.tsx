@@ -6,7 +6,7 @@ import { STORES } from "@/data/stores";
 import { CATEGORIES } from "@/data/categories";
 import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
 import { NavSearchBar } from "@/components/fanpact/SearchBar";
-import { DesignationBanner } from "./DesignationBanner";
+import { CGDesignationBanner } from "./CGDesignationBanner";
 import { onCGAuthEvent, useCGSession } from "@/lib/cg-auth";
 import { CGCartMenu } from "./CGCartMenu";
 
@@ -184,7 +184,7 @@ export function CGStoreHeader() {
         </div>
       </div>
 
-      <DesignationBanner store={store} />
+      <CGDesignationBanner />
     </header>
   );
 }

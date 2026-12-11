@@ -8,9 +8,9 @@ import {
   ALLIANCE_FUND_NAME,
   cgCatalogQuery,
   cgMeQuery,
-  describeDesignation,
   childShareLabel,
 } from "@/lib/cg-account-queries";
+import { cgDesignationFromChoice } from "@/lib/cg-designation";
 import {
   applyHousehold,
   clampHousehold,
@@ -135,7 +135,8 @@ export function useDriveContribution(): { ready: boolean; contribution: CGDriveC
         designee: "",
       };
     }
-    return { child: null, designee: describeDesignation(me.designation, catalog, me.children) };
+    // Worded exactly like the green bar.
+    return { child: null, designee: cgDesignationFromChoice(me.designation, me.children).name };
   }, [meQuery.data, catalogQuery.data]);
   return { ready: meQuery.data !== undefined && catalogQuery.data !== undefined, contribution };
 }

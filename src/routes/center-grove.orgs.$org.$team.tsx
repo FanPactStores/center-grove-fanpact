@@ -1,7 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { Check } from "lucide-react";
 import { getCGOrg, getCGTeam } from "@/data/center-grove-orgs";
-import { Button } from "@/components/ui/button";
+import { CGDesignateButton } from "@/components/fanpact/CGSchoolUI";
+import { cgTeamDesignation } from "@/lib/cg-designation";
 
 export const Route = createFileRoute("/center-grove/orgs/$org/$team")({
   loader: ({ params }) => {
@@ -74,13 +74,7 @@ function TeamDetail() {
                 </div>
                 <div className="text-xs uppercase tracking-widest opacity-70">Players</div>
               </div>
-              <Button
-                size="lg"
-                style={{ background: "var(--brand-accent)", color: "var(--gold-foreground)" }}
-              >
-                <Check className="h-4 w-4" />
-                Designate this team
-              </Button>
+              <CGDesignateButton designation={cgTeamDesignation(org, team)} label="Designate this team" />
             </div>
           </div>
         </div>

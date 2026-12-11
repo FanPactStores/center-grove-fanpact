@@ -1,26 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
-import {
-  CG_SCHOOLS,
-  CG_SCHOOL_LEVEL_LABEL,
-  type CGActivity,
-  type CGSchool,
-} from "@/data/center-grove-schools";
+import { CG_SCHOOLS, CG_SCHOOL_LEVEL_LABEL } from "@/data/center-grove-schools";
 import { CG_ORGS } from "@/data/center-grove-orgs";
-import { useDesignation, type Designation } from "@/lib/designation";
+import type { Designation } from "@/lib/designation";
+import { cgChoiceFromDesignation, sameCGChoice } from "@/lib/cg-designation";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
 
-/** Everyday designation for a whole school. */
-export function cgSchoolDesignation(school: CGSchool): Designation {
-  return { kind: "team", name: school.name, subtitle: "School", code: school.designationCode };
-}
+export { cgActivityDesignation, cgSchoolDesignation } from "@/lib/cg-designation";
 
-/** Everyday designation for one activity of a school. */
-export function cgActivityDesignation(school: CGSchool, activity: CGActivity): Designation {
-  if (activity.slug === "general") return { ...cgSchoolDesignation(school), code: activity.designationCode };
-  return { kind: "team", name: `${school.shortName} · ${activity.name}`, subtitle: school.name, code: activity.designationCode };
-}
-
-/** Sets the shopper's everyday designation; shows a tick once this is their choice. */
+/** Sets the shopper's designation (account and everyday when signed in); shows a tick once this is their choice. */
 export function CGDesignateButton({
   designation,
   label,
@@ -30,13 +18,15 @@ export function CGDesignateButton({
   label: string;
   size?: "sm" | "lg";
 }) {
-  const { designation: current, set } = useDesignation("center-grove");
-  const active = current.code === designation.code;
+  const { designation: current, set, pending } = useCGDesignation();
+  const mine = cgChoiceFromDesignation(designation);
+  const active = mine ? sameCGChoice(cgChoiceFromDesignation(current), mine) : current.code === designation.code;
   const box = size === "lg" ? "px-5 py-3 text-sm" : "px-3 py-2 text-xs";
   return (
     <button
       type="button"
-      onClick={() => set(designation)}
+      onClick={() => void set(designation)}
+      disabled={pending}
       aria-pressed={active}
       className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold uppercase tracking-wider shadow-sm ${box}`}
       style={
@@ -46,7 +36,7 @@ export function CGDesignateButton({
       }
     >
       <Check className="h-4 w-4" />
-      {active ? "Designated" : label}
+      {pending ? "Saving…" : active ? "Designated" : label}
     </button>
   );
 }

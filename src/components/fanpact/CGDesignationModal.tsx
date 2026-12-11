@@ -4,8 +4,20 @@ import { GraduationCap, Search, X, Users } from "lucide-react";
 import type { StoreId } from "@/data/stores";
 import { CG_ORGS, type CGOrg, type CGTeam } from "@/data/center-grove-orgs";
 import { CG_SCHOOLS, type CGSchool } from "@/data/center-grove-schools";
-import { cgActivityDesignation } from "./CGSchoolUI";
-import { defaultDesignation, type Designation } from "@/lib/designation";
+import { useQuery } from "@tanstack/react-query";
+import { Heart } from "lucide-react";
+import { cgMeQuery } from "@/lib/cg-account-queries";
+import { useCGSession } from "@/lib/cg-auth";
+import {
+  CG_GENERAL_DESIGNATION,
+  cgActivityDesignation,
+  cgChildDesignation,
+  cgChildSupportLabel,
+  cgTeamDesignation,
+} from "@/lib/cg-designation";
+import type { Designation } from "@/lib/designation";
+
+export { cgTeamDesignation };
 import { Button } from "@/components/ui/button";
 import { SuppressCheckbox } from "./SuppressCheckbox";
 import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
@@ -35,10 +47,14 @@ export function CGDesignationModal({
   const [tab, setTab] = useState<string>(CG_ORGS[0]?.slug ?? "");
   const [schoolTab, setSchoolTab] = useState<string>(CG_SCHOOLS[0]?.slug ?? "");
   const [selected, setSelected] = useState<Designation | null>(null);
+  // A signed-in family's own verified children lead the list; nobody else's ever appear.
+  const { session } = useCGSession();
+  const meQuery = useQuery({ ...cgMeQuery, enabled: open && session !== null });
 
   if (!open) return null;
 
-  const general = defaultDesignation("center-grove");
+  const verifiedChildren = session ? (meQuery.data?.children ?? []).filter((c) => c.status === "verified") : [];
+  const general = CG_GENERAL_DESIGNATION;
   const q = query.trim().toLowerCase();
   const searchResults = q ? searchCGTeams(q) : [];
   const schoolResults = q ? searchCGActivities(q) : [];
@@ -189,6 +205,29 @@ export function CGDesignationModal({
             </div>
           ) : (
             <div className="flex h-full flex-col">
+              {verifiedChildren.length > 0 ? (
+                <ul className="shrink-0 space-y-2 border-b border-border p-3" data-testid="cg-designate-children">
+                  {verifiedChildren.map((child) => {
+                    const d = cgChildDesignation(child);
+                    const isActive = selected?.code === d.code;
+                    return (
+                      <li key={child.id}>
+                        <button
+                          type="button"
+                          onClick={() => setSelected(d)}
+                          aria-pressed={isActive}
+                          className={`flex w-full items-center gap-2 rounded-md border px-3 py-2.5 text-left text-sm font-semibold hover:bg-muted ${
+                            isActive ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10" : "border-border"
+                          }`}
+                        >
+                          <Heart className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--brand-accent)" }} />
+                          <span className="min-w-0">{cgChildSupportLabel(child.firstName)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
               <div role="tablist" aria-label="Designation type" className="grid shrink-0 grid-cols-2 border-b border-border">
                 {(
                   [
@@ -299,16 +338,6 @@ export function CGDesignationModal({
       </div>
     </div>
   );
-}
-
-/** Designation for a Center Grove team — the only level shoppers can pick here. */
-export function cgTeamDesignation(org: CGOrg, team: CGTeam): Designation {
-  return {
-    kind: "team",
-    name: `${team.name} (${team.ageGroup})`,
-    subtitle: org.shortName,
-    code: team.designationCode,
-  };
 }
 
 /** Search matches organization and team names only. */

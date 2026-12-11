@@ -25,3 +25,9 @@
 - [x] Admin remittance page with CSV per school.
 - [x] August reminder "Confirm your child's school and grade" on the family dashboard.
 - [ ] August reminder by email: waiting on the owner setting up an email domain.
+
+# Center Grove one designation
+
+- [x] Signed-in Designate (pages, dialog, green bar) saves the account and everyday designation together.
+- [x] Sign-in question when the browser and account differ; child option first in the dialog.
+- [x] Checklist bar and review screen worded like the green bar.
