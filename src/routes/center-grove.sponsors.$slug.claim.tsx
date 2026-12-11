@@ -72,7 +72,7 @@ function Confirmation() {
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}>
-            <Link to="/center-grove/orgs">Designate an athlete</Link>
+            <Link to="/center-grove/orgs">Choose who to support</Link>
           </Button>
           <Button asChild variant="outline" size="lg">
             <Link to="/center-grove/sponsors/$slug" params={{ slug: sponsor.slug }}>← Back to campaign</Link>

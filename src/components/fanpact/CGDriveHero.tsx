@@ -173,7 +173,7 @@ export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGD
             {phase === "open" ? (
               <>
               <p className="mt-4 max-w-xl text-base text-white/85 md:text-lg">
-                Buying together lets us buy by the case, so you pay less than retail and more goes to your athlete.
+                Buying together lets us buy by the case, so you pay less than retail and more goes to your student.
               </p>
               <HouseholdQuestion />
               <p className="mt-4 text-sm text-white/85">

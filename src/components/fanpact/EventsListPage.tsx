@@ -42,7 +42,7 @@ export function EventsListPage({ store }: { store: StoreConfig }) {
             Upcoming Events — {store.shortName}
           </h1>
           <p className="mt-4 max-w-2xl text-white/75">
-            Camps, community nights, partner activations, and FanPact enrollment events for {store.name} families and athletes.
+            Camps, community nights, partner activations, and FanPact enrollment events for {store.name} families and {store.id === "center-grove" ? "students" : "athletes"}.
           </p>
         </div>
       </section>

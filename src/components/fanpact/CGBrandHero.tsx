@@ -62,7 +62,7 @@ export function CGBrandHero() {
             </Link>
           </div>
           <p className="mt-8 max-w-xl text-[11px] text-white/70">
-            Center Grove Community Alliance is a community storefront. Demo experience; all products and contributions
+            Center Grove × FanPact is a community storefront. Demo experience; all products and contributions
             are illustrative.
           </p>
         </div>

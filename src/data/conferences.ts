@@ -81,7 +81,7 @@ export const YOUTH_LEAGUES: YouthLeague[] = [
     name: "Indiana Community Alliances",
     region: "Indiana",
     alliances: [
-      { name: "Center Grove Community Alliance", slug: "center-grove", href: "/center-grove" },
+      { name: "Center Grove × FanPact", slug: "center-grove", href: "/center-grove" },
       { name: "Carmel Youth Sports", slug: "carmel" },
       { name: "Fishers Athletic Alliance", slug: "fishers" },
       { name: "Zionsville Community Sports", slug: "zionsville" },

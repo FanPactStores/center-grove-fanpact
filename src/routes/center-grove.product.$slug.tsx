@@ -338,7 +338,7 @@ function ButlerProduct() {
                 <p className="text-muted-foreground">
                   Every purchase of {product.brand} {product.name} through the Center Grove
                   FanPact storefront contributes {usd(product.contribution)} to {store.fundName},
-                  helping fund NIL opportunities for Center Grove student-athletes.
+                  supporting Center Grove students and programs.
                 </p>
               </div>
             )}

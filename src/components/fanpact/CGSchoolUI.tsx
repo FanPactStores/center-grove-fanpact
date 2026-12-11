@@ -100,7 +100,7 @@ export function CGLeaguesSection() {
       <div className="mx-auto max-w-7xl px-4 py-20 lg:px-8">
         <div className="mb-10 text-center">
           <div className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            {CG_ORGS.length} community organizations · {totalPlayers}+ athletes & members
+            {CG_ORGS.length} community organizations · {totalPlayers}+ students & members
           </div>
           <h2
             className="mt-3 font-display text-4xl tracking-tight md:text-5xl"
@@ -109,8 +109,8 @@ export function CGLeaguesSection() {
             Choose where your contributions go
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Pick an organization — then drill into the specific team, age group, or athlete you
-            want to support. Your designation is attached to every purchase automatically.
+            Pick an organization — then drill into the specific team or group you want to support.
+            Your designation is attached to every purchase automatically.
           </p>
         </div>
 

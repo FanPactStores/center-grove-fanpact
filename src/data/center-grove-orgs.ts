@@ -1,5 +1,5 @@
 /**
- * Center Grove Community Alliance — orgs and teams (no public rosters).
+ * Center Grove × FanPact — orgs and teams (no public rosters).
  *
  * Hierarchy: Organization → Team (division / squad / ensemble).
  * Teams carry only a `playerCount`; individual people are never listed here.
@@ -248,10 +248,10 @@ export const CG_ORGS: CGOrg[] = [
     blurb:
       "One of Central Indiana's largest player bases — rec, TOPSoccer, Youth Academy, and tier-ranked SCSA Eleven travel teams.",
     about:
-      "SCSA centralizes Center Grove soccer from U4 to U19, including a free TOPSoccer program for athletes with disabilities and the tier-ranked SCSA Eleven travel academy competing in the Indiana Soccer League.",
+      "SCSA centralizes Center Grove soccer from U4 to U19, including a free TOPSoccer program for participants with disabilities and the tier-ranked SCSA Eleven travel academy competing in the Indiana Soccer League.",
     teams: [
       t(SOC, { slug: "rec-soccer", name: "SCSA Rec Soccer", ageGroup: "U4–U19", coach: "Coach Faulkner", blurb: "Community division for all skill levels — teams named for global pro clubs.", positions: ["F", "M", "D", "GK"], grade: "Pre-K–12th", gender: "mixed", count: 14, startIdx: 0 }),
-      t(SOC, { slug: "topsoccer", name: "TOPSoccer", ageGroup: "All ages", coach: "Coach Calloway", blurb: "Free recreational program for athletes with intellectual, emotional, or physical disabilities.", positions: ["Player", "Buddy"], grade: "All", gender: "mixed", count: 12, startIdx: 4 }),
+      t(SOC, { slug: "topsoccer", name: "TOPSoccer", ageGroup: "All ages", coach: "Coach Calloway", blurb: "Free recreational program for participants with intellectual, emotional, or physical disabilities.", positions: ["Player", "Buddy"], grade: "All", gender: "mixed", count: 12, startIdx: 4 }),
       t(SOC, { slug: "youth-academy", name: "SCSA Youth Academy (U8–U10)", ageGroup: "U8–U10", coach: "Coach Whitaker", blurb: "Bridge program — technical footwork over outcomes.", positions: ["F", "M", "D", "GK"], grade: "K–4th", gender: "mixed", count: 14, startIdx: 8 }),
       t(SOC, { slug: "scsa-red", name: "SCSA Eleven — Red (Premier Travel)", ageGroup: "U11–U19", coach: "Coach Sutton", blurb: "Top-tier premier travel — ISL & Midwest Conference.", positions: ["F", "M", "D", "GK"], grade: "5th–12th", count: 16, startIdx: 12 }),
       t(SOC, { slug: "scsa-white", name: "SCSA Eleven — White (Competitive Travel)", ageGroup: "U11–U19", coach: "Coach Pritchard", blurb: "Secondary competitive travel.", positions: ["F", "M", "D", "GK"], grade: "5th–12th", count: 16, startIdx: 16 }),
@@ -273,13 +273,13 @@ export const CG_ORGS: CGOrg[] = [
     blurb:
       "Multi-tier swim program out of the high school natatorium — Lessons through Senior/Elite.",
     about:
-      "CGAC operates year-round, ranking swimmers from entry-level stroke school through national-qualifying high school varsity athletes.",
+      "CGAC operates year-round, ranking swimmers from entry-level stroke school through national-qualifying high school varsity swimmers.",
     teams: [
       t(AQ, { slug: "lessons-stroke-school", name: "Lessons / Stroke School", ageGroup: "Ages 4–8", coach: "Coach Crane", blurb: "Entry-level technical instruction on the four strokes.", positions: ["Freestyle", "Backstroke", "Breaststroke", "Butterfly"], grade: "Pre-K–2nd", gender: "mixed", count: 14, startIdx: 0 }),
       t(AQ, { slug: "white-group", name: "White Group", ageGroup: "Ages 7–10", coach: "Coach Tilford", blurb: "Introductory competitive group — endurance and legal turns.", positions: ["Freestyle", "Backstroke", "Breaststroke", "Butterfly", "IM"], grade: "1st–4th", gender: "mixed", count: 16, startIdx: 4 }),
-      t(AQ, { slug: "red-group", name: "Red Group", ageGroup: "Ages 9–12", coach: "Coach Quinlan", blurb: "Intermediate age-group competitive swimming.", positions: ["Freestyle", "Backstroke", "Breaststroke", "Butterfly", "IM", "Relay"], grade: "3rd–6th", gender: "mixed", count: 16, startIdx: 8 }),
-      t(AQ, { slug: "black-group", name: "Black Group", ageGroup: "Ages 11–14", coach: "Coach Yates", blurb: "Advanced age-group swimmers — sectional and state prep.", positions: ["Freestyle", "Backstroke", "Breaststroke", "Butterfly", "IM", "Distance"], grade: "5th–8th", gender: "mixed", count: 16, startIdx: 12 }),
-      t(AQ, { slug: "senior-elite", name: "Senior / Elite Group", ageGroup: "Ages 14–18", coach: "Coach Sheffield", blurb: "Highest tier — national-qualifying and varsity athletes at elite training volume.", positions: ["Sprint", "Mid-Distance", "Distance", "IM", "Relay"], grade: "9th–12th", gender: "mixed", count: 18, startIdx: 16 }),
+      t(AQ, { slug: "red-group", name: "Red Group", ageGroup: "Ages 9–12", coach: "Coach Quinlan", blurb: "Intermediate competitive swimming for ages 9–12.", positions: ["Freestyle", "Backstroke", "Breaststroke", "Butterfly", "IM", "Relay"], grade: "3rd–6th", gender: "mixed", count: 16, startIdx: 8 }),
+      t(AQ, { slug: "black-group", name: "Black Group", ageGroup: "Ages 11–14", coach: "Coach Yates", blurb: "Advanced swimmers — sectional and state prep.", positions: ["Freestyle", "Backstroke", "Breaststroke", "Butterfly", "IM", "Distance"], grade: "5th–8th", gender: "mixed", count: 16, startIdx: 12 }),
+      t(AQ, { slug: "senior-elite", name: "Senior / Elite Group", ageGroup: "Ages 14–18", coach: "Coach Sheffield", blurb: "Highest tier — national-qualifying and varsity swimmers at elite training volume.", positions: ["Sprint", "Mid-Distance", "Distance", "IM", "Relay"], grade: "9th–12th", gender: "mixed", count: 18, startIdx: 16 }),
     ],
   },
 ];

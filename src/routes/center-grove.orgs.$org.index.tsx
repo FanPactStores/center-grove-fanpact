@@ -65,7 +65,7 @@ function OrgDetail() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
         <div className="mb-8">
-          <h2 className="font-display text-3xl tracking-tight">Teams & age groups</h2>
+          <h2 className="font-display text-3xl tracking-tight">Teams & groups</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Drill into a team to designate at the team level.
           </p>

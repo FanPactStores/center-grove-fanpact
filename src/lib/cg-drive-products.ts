@@ -235,7 +235,7 @@ type ContributionAmounts = Pick<
 
 /**
  * Where one unit's contribution goes. A designated child gets the child share
- * and their team the team share; a designated team, program or the Alliance
+ * and their team the team share; a designated team, program or the foundation
  * gets the full contribution.
  */
 export function driveContributionPerUnit(

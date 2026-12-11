@@ -6,7 +6,7 @@ export const Route = createFileRoute("/center-grove/events/")({
   head: () => ({
     meta: [
       { title: "Upcoming Events — Center Grove × FanPact" },
-      { name: "description", content: "Camps, community nights, and partner activations for Center Grove families and athletes." },
+      { name: "description", content: "Camps, community nights, and partner activations for Center Grove families and students." },
     ],
   }),
   component: () => <EventsListPage store={STORES["center-grove"]} />,

@@ -102,7 +102,7 @@ export function CGDriveOrderDetails({ order, confirmation = false }: { order: CG
           {order.designeeType === "child" ? (
             <>
               <p className="mt-1">{usd(order.childContribution)} to {order.childFirstName ?? order.designeeName}</p>
-              <p>{usd(order.teamContribution)} to {order.childTeamName ?? "Center Grove Community Alliance Fund"}</p>
+              <p>{usd(order.teamContribution)} to {order.childTeamName ?? "Center Grove Education Foundation"}</p>
             </>
           ) : (
             <p className="mt-1">{usd(order.designeeContribution)} to {order.designeeName}</p>

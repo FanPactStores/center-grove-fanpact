@@ -99,7 +99,7 @@ export function CGStoreHeader() {
             </span>
           </Link>
 
-          <nav className="ml-6 hidden flex-1 items-center justify-center gap-6 md:flex lg:ml-12 lg:gap-8">
+          <nav className="ml-6 hidden flex-1 items-center justify-center gap-6 lg:ml-12 lg:flex lg:gap-8">
             {NAV.map((n) => (
               <Link
                 key={n.label}
@@ -119,7 +119,7 @@ export function CGStoreHeader() {
             <button
               aria-label="Menu"
               onClick={() => setMobileOpen((v) => !v)}
-              className="ml-1 rounded-md p-2 md:hidden"
+              className="ml-1 rounded-md p-2 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -129,7 +129,7 @@ export function CGStoreHeader() {
 
       {/* MOBILE MENU */}
       {mobileOpen && (
-        <div className="border-b border-border bg-[var(--surface)] md:hidden">
+        <div className="border-b border-border bg-[var(--surface)] lg:hidden">
           <div className="mx-auto max-w-7xl px-4 py-3">
             <Link
               to="/"

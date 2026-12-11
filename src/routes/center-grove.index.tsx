@@ -14,9 +14,9 @@ import { EnterprisePartnerBanner } from "@/components/EnterprisePartnerBanner";
 export const Route = createFileRoute("/center-grove/")({
   head: () => ({
     meta: [
-      { title: "Center Grove's Community Commerce Fundraiser × FanPact" },
+      { title: "Center Grove × FanPact" },
       { name: "description", content: "Your everyday household purchases support Center Grove youth programs: athletics, performing arts, school clubs and summer youth leagues. 60% of net earnings flows to the school or activity you choose." },
-      { property: "og:title", content: "Center Grove's Community Commerce Fundraiser × FanPact" },
+      { property: "og:title", content: "Center Grove × FanPact" },
       { property: "og:description", content: "Where your everyday household purchases support Center Grove youth programs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -6,7 +6,7 @@ export const Route = createFileRoute("/center-grove/orgs/")({
   head: () => ({
     meta: [
       { title: "Organizations — Center Grove × FanPact" },
-      { name: "description", content: "Browse Center Grove Community Alliance organizations. Designate where your contributions go." },
+      { name: "description", content: "Browse Center Grove × FanPact organizations. Designate where your contributions go." },
     ],
   }),
   component: OrgsIndex,
@@ -19,7 +19,7 @@ function OrgsIndex() {
         <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Organizations</div>
         <h1 className="mt-2 font-display text-5xl tracking-tight">Designate your community.</h1>
         <p className="mt-4 text-muted-foreground">
-          Center Grove Community Alliance partners with {CG_ORGS.length} community organizations.
+          Center Grove × FanPact partners with {CG_ORGS.length} community organizations.
           Pick one, then drill in to the team you want your contributions to support.
         </p>
       </div>
