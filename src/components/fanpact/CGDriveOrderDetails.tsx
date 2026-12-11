@@ -84,9 +84,9 @@ export function CGDriveOrderDetails({ order, confirmation = false }: { order: CG
 
       <CGCard title="Order total">
         <dl className="space-y-2 text-base">
-          <div className={row}><dt>Subtotal</dt><dd className="tabular-nums">{usd(order.subtotal)}</dd></div>
-          <div className={row}><dt>Card processing fee</dt><dd className="tabular-nums">{usd(order.fee)}</dd></div>
-          <div className={row}><dt>Tax</dt><dd className="tabular-nums">{usd(order.tax)}</dd></div>
+          <div className={row}><dt>Subtotal</dt><dd className="tabular-nums" data-testid="cg-drive-order-subtotal">{usd(order.subtotal)}</dd></div>
+          <div className={row}><dt>Card processing fee</dt><dd className="tabular-nums" data-testid="cg-drive-order-fee">{usd(order.fee)}</dd></div>
+          <div className={row}><dt>Tax</dt><dd className="tabular-nums" data-testid="cg-drive-order-tax">{usd(order.tax)}</dd></div>
           <div className={`${row} border-t border-border pt-3 text-lg font-semibold`}>
             <dt>Total paid</dt><dd className="tabular-nums" data-testid="cg-drive-order-total">{usd(order.total)}</dd>
           </div>

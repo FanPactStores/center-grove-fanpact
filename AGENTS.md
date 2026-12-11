@@ -22,3 +22,4 @@
 
 - Pantry Drive checkout and purchase snapshots are created only by authenticated server functions; Stripe verification must match the owner, order, session and amount before marking paid. Why: browser success URLs and cart prices are untrusted.
 - Pantry Drive order and item writes and Stripe price caching stay server-only; expose explicit order fields through owner-scoped reads, never payout account details. Why: families must not alter payment state or inspect private payout identifiers.
+- A paid Pantry Drive order's subtotal, fee, tax and total are written from Stripe's session line items via `driveReceiptFromStripe` (`src/lib/cg-drive-order.ts`, tested), the fee line identified by its `card-fee:` price key; never recompute them for display. Why: every screen must show exactly what Stripe charged.

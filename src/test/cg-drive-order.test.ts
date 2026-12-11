@@ -7,6 +7,7 @@ import {
   driveMinimumMessage,
   driveOrderQuote,
   driveProcessingFee,
+  driveReceiptFromStripe,
   driveSavings,
   groupDriveLines,
   isDriveUnreviewed,
@@ -175,5 +176,26 @@ describe("Pantry Drive cart and card processing fee", () => {
     expect(
       parseDriveCart([{ product_id: "A", qty: 2 }, { product_id: "A", qty: 9 }, { qty: 1 }, "x", { product_id: "B" }]),
     ).toEqual([{ product_id: "A", qty: 2 }]);
+  });
+});
+
+describe("Pantry Drive receipt as Stripe charged it", () => {
+  it("splits products, card processing fee, tax and total from Stripe's cents", () => {
+    const receipt = driveReceiptFromStripe(
+      [
+        { amountSubtotal: 10000, amountTax: 700, isFee: false },
+        { amountSubtotal: 5863, amountTax: 410, isFee: false },
+        { amountSubtotal: 505, amountTax: 0, isFee: true },
+      ],
+      { amountTax: 1110, amountTotal: 17478 },
+    );
+    expect(receipt).toEqual({ subtotal: 158.63, fee: 5.05, tax: 11.1, total: 174.78, feeTax: 0 });
+  });
+  it("reports any tax Stripe put on the card processing fee", () => {
+    const receipt = driveReceiptFromStripe(
+      [{ amountSubtotal: 505, amountTax: 35, isFee: true }],
+      { amountTax: 35, amountTotal: 540 },
+    );
+    expect(receipt.feeTax).toBe(0.35);
   });
 });

@@ -10,8 +10,8 @@ import { driveTotals, CG_DRIVE_MINIMUM } from "./cg-drive-list";
 import {
   driveCartAsItems,
   driveOrderQuote,
+  driveReceiptFromStripe,
   parseDriveCart,
-  stripeCentsToDollars,
   type CGDriveCartLine,
 } from "./cg-drive-order";
 import type { CGDriveCatalogProduct } from "./cg-drive-products";
@@ -515,13 +515,41 @@ export async function verifyDriveCheckout(
   }
 
   if (own.data.status === "pending") {
-    const tax = stripeCentsToDollars(session.total_details?.amount_tax ?? 0);
-    const total = stripeCentsToDollars(session.amount_total ?? 0);
+    // Record the receipt from Stripe's own line items, so the order shows what was charged.
+    let receipt;
+    try {
+      const lineItems = await stripe.checkout.sessions
+        .listLineItems(sessionId, { limit: 100, expand: ["data.taxes"] })
+        .autoPagingToArray({ limit: 1000 });
+      receipt = driveReceiptFromStripe(
+        lineItems.map((line) => ({
+          amountSubtotal: line.amount_subtotal,
+          amountTax: line.amount_tax,
+          isFee: (line.price?.metadata?.["price_key"] ?? "").startsWith("card-fee:"),
+        })),
+        { amountTax: session.total_details?.amount_tax ?? 0, amountTotal: session.amount_total ?? 0 },
+      );
+    } catch {
+      throw new Error("Stripe couldn't confirm this payment yet. Please try again.");
+    }
+    if (
+      cents(receipt.subtotal) !== cents(own.data.subtotal) ||
+      cents(receipt.fee) !== cents(own.data.fee) ||
+      cents(receipt.subtotal) + cents(receipt.fee) + cents(receipt.tax) !== cents(receipt.total)
+    ) {
+      throw new Error("Stripe's payment total does not match your order. Please contact info@fanpact.net.");
+    }
+    if (receipt.feeTax !== 0) {
+      console.error(`[cg-drive-checkout] Stripe taxed the card processing fee on order ${orderId}`);
+    }
+    const { subtotal, fee, tax, total } = receipt;
     const paymentIntent = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
     const paid = await supabaseAdmin
       .from("cg_drive_orders")
       .update({
         status: "paid",
+        subtotal,
+        fee,
         tax,
         total,
         stripe_payment_intent_id: paymentIntent ?? null,

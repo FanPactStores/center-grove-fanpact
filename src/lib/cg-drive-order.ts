@@ -23,6 +23,38 @@ export function stripeCentsToDollars(amount: number): number {
   return amount / 100;
 }
 
+export type StripeReceiptLine = { amountSubtotal: number; amountTax: number; isFee: boolean };
+export type CGDriveReceipt = { subtotal: number; fee: number; tax: number; total: number; feeTax: number };
+
+/**
+ * The four receipt amounts exactly as Stripe charged them (Stripe amounts are in cents).
+ * Subtotal is the product lines only; the card processing fee is its own line and
+ * `feeTax` reports any tax Stripe put on it (it must be 0).
+ */
+export function driveReceiptFromStripe(
+  lines: StripeReceiptLine[],
+  session: { amountTax: number; amountTotal: number },
+): CGDriveReceipt {
+  let subtotal = 0;
+  let fee = 0;
+  let feeTax = 0;
+  for (const line of lines) {
+    if (line.isFee) {
+      fee += line.amountSubtotal;
+      feeTax += line.amountTax;
+    } else {
+      subtotal += line.amountSubtotal;
+    }
+  }
+  return {
+    subtotal: stripeCentsToDollars(subtotal),
+    fee: stripeCentsToDollars(fee),
+    tax: stripeCentsToDollars(session.amountTax),
+    total: stripeCentsToDollars(session.amountTotal),
+    feeTax: stripeCentsToDollars(feeTax),
+  };
+}
+
 /**
  * Gross up the items subtotal so the remaining amount covers Stripe's whole charge.
  * Round UP to the cent; an empty order has no fee. Stripe marks this line non-taxable.

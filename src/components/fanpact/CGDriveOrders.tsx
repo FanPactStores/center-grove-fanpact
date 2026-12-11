@@ -37,6 +37,12 @@ export function CGDriveOrders({ userId }: { userId: string }) {
                   <p className="mt-1 text-xs font-semibold">{CG_DRIVE_STATUS_LABELS[order.status]}</p>
                 </div>
               </div>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-4" data-testid="cg-drive-order-amounts">
+                <div><dt>Subtotal</dt><dd className="font-semibold tabular-nums text-foreground">{usd(order.subtotal)}</dd></div>
+                <div><dt>Card processing fee</dt><dd className="font-semibold tabular-nums text-foreground">{usd(order.fee)}</dd></div>
+                <div><dt>Tax</dt><dd className="font-semibold tabular-nums text-foreground">{usd(order.tax)}</dd></div>
+                <div><dt>Total paid</dt><dd className="font-semibold tabular-nums text-foreground">{usd(order.total)}</dd></div>
+              </dl>
             </li>
           ))}
         </ul>

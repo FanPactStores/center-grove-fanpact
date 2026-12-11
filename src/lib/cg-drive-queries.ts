@@ -123,6 +123,9 @@ export type CGDriveOrderSummary = {
   orderNumber: string;
   status: "paid" | "ready_for_pickup" | "picked_up";
   driveQuarter: string;
+  subtotal: number;
+  fee: number;
+  tax: number;
   total: number;
   createdAt: string;
 };
@@ -135,7 +138,7 @@ export const cgDriveOrdersQuery = (userId: string) =>
     queryFn: async (): Promise<CGDriveOrderSummary[]> => {
       const { data, error } = await supabase
         .from("cg_drive_orders")
-        .select("id, order_number, status, drive_quarter, total, created_at")
+        .select("id, order_number, status, drive_quarter, subtotal, fee, tax, total, created_at")
         .eq("user_id", userId)
         .in("status", ["paid", "ready_for_pickup", "picked_up"])
         .order("created_at", { ascending: false })
@@ -146,6 +149,9 @@ export const cgDriveOrdersQuery = (userId: string) =>
         orderNumber: order.order_number,
         status: order.status as CGDriveOrderSummary["status"],
         driveQuarter: order.drive_quarter,
+        subtotal: order.subtotal,
+        fee: order.fee,
+        tax: order.tax,
         total: order.total,
         createdAt: order.created_at,
       }));
