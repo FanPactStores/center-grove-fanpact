@@ -14,6 +14,7 @@ import {
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
 import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
+import { CGDriveOrders } from "@/components/fanpact/CGDriveOrders";
 import { CGTeamSelect } from "@/components/fanpact/CGTeamSelect";
 import { cgSetChildTeam } from "@/lib/cg-account.functions";
 import {
@@ -172,6 +173,8 @@ function AccountPage() {
           )}
         </div>
       </CGCard>
+
+      <CGDriveOrders userId={me.userId} />
 
       <CGCard title="Payouts">
         <div className="space-y-3">

@@ -105,3 +105,49 @@ export async function saveDriveCart(userId: string, lines: CGDriveCartLine[]) {
     .select("user_id");
   if (error || data.length === 0) throw new Error("We couldn't save your Pantry Drive cart.");
 }
+
+/** Starts another order with no products and no cart; household answers stay filled in. */
+export async function resetDriveList() {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Please sign in again.");
+  const { data, error } = await supabase
+    .from("cg_drive_lists")
+    .update({ items: [], cart: [] })
+    .eq("user_id", auth.user.id)
+    .select("user_id");
+  if (error || data.length === 0) throw new Error("We couldn't start a fresh Pantry Drive list.");
+}
+
+export type CGDriveOrderSummary = {
+  id: string;
+  orderNumber: string;
+  status: "paid" | "ready_for_pickup" | "picked_up";
+  driveQuarter: string;
+  total: number;
+  createdAt: string;
+};
+
+/** Paid orders only, newest first; pending or cancelled checkouts are not family order history. */
+export const cgDriveOrdersQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["cg", "drive-orders", userId],
+    staleTime: 0,
+    queryFn: async (): Promise<CGDriveOrderSummary[]> => {
+      const { data, error } = await supabase
+        .from("cg_drive_orders")
+        .select("id, order_number, status, drive_quarter, total, created_at")
+        .eq("user_id", userId)
+        .in("status", ["paid", "ready_for_pickup", "picked_up"])
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw new Error("We couldn't load your Pantry Drive orders.");
+      return data.map((order) => ({
+        id: order.id,
+        orderNumber: order.order_number,
+        status: order.status as CGDriveOrderSummary["status"],
+        driveQuarter: order.drive_quarter,
+        total: order.total,
+        createdAt: order.created_at,
+      }));
+    },
+  });

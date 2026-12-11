@@ -12,7 +12,7 @@ import {
   groupDriveLines,
   type CGDriveCartLine,
 } from "@/lib/cg-drive-order";
-import { cgDriveFeeQuote } from "@/lib/cg-drive-order.functions";
+import { cgCreateDriveCheckout, cgDriveFeeQuote } from "@/lib/cg-drive-order.functions";
 import { cgDriveCartKey, cgDriveCartQuery, cgDriveProductsQuery, saveDriveCart } from "@/lib/cg-drive-queries";
 import { CGCard, CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { useDriveContribution } from "./CGDriveChecklist";
@@ -26,7 +26,10 @@ export function CGDriveCart({ userId }: { userId: string }) {
   const cartQuery = useQuery(cgDriveCartQuery(userId));
   const { contribution, ready: contributionReady } = useDriveContribution();
   const quote = useServerFn(cgDriveFeeQuote);
+  const createCheckout = useServerFn(cgCreateDriveCheckout);
   const [saveError, setSaveError] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const products = useMemo(() => (productsQuery.data ?? []).filter((p) => p.active), [productsQuery.data]);
   const lines = useMemo(() => cartQuery.data ?? [], [cartQuery.data]);
@@ -85,6 +88,18 @@ export function CGDriveCart({ userId }: { userId: string }) {
 
   const totals = driveTotals(driveCartAsItems(lines), products, contribution.child ? "child" : "alliance");
   const minimumMessage = driveMinimumMessage(totals.subtotal);
+
+  const checkout = async () => {
+    setCheckingOut(true);
+    setCheckoutError(null);
+    try {
+      const { url } = await createCheckout({});
+      window.location.assign(url);
+    } catch (error) {
+      setCheckoutError(error instanceof Error && error.message ? error.message : "We couldn't open Stripe checkout. Please try again.");
+      setCheckingOut(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -149,12 +164,23 @@ export function CGDriveCart({ userId }: { userId: string }) {
         />
         <p className="mt-4 text-sm text-muted-foreground">Pickup at Center Grove High School - $0</p>
         <div className="mt-4">
-          <Button size="lg" style={cgButtonStyle} className="w-full" disabled>
-            Pantry Drive checkout
+          <Button
+            size="lg"
+            style={cgButtonStyle}
+            className="w-full"
+            disabled={minimumMessage !== null || checkingOut || !feeQuery.data || feeQuery.isError}
+            onClick={() => void checkout()}
+          >
+            {checkingOut ? "Opening Stripe checkout…" : "Pantry Drive checkout"}
           </Button>
           <p className="mt-2 text-center text-sm text-muted-foreground" data-testid="cg-drive-checkout-note">
-            {minimumMessage ?? "Card payment for Pantry Drive orders is being set up. Your cart is saved."}
+            {minimumMessage ?? "Secure test checkout with Stripe. Use Stripe test cards only; no real money moves."}
           </p>
+          {checkoutError ? (
+            <div className="mt-3">
+              <CGNotice tone="error">{checkoutError}</CGNotice>
+            </div>
+          ) : null}
         </div>
       </CGCard>
     </div>

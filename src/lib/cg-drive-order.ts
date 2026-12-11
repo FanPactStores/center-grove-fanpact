@@ -12,17 +12,27 @@ import type { CGDriveCatalogProduct } from "./cg-drive-products";
 /** The name of the drive cart everywhere it shows. */
 export const CG_DRIVE_CART_LABEL = "Pantry Drive order - pickup around February 15";
 
-/** Processing fee: a share of the items subtotal plus a fixed amount per order. */
+/** Stripe's share and fixed charge: the only inputs to the card-fee gross-up. */
 export const CG_DRIVE_FEE_RATE = 0.029;
 export const CG_DRIVE_FEE_FIXED = 0.3;
 
 const cents = (amount: number) => Math.round(amount * 100);
 
-/** The "Processing fee" line for an items subtotal; nothing is charged on an empty order. */
+/** Stripe returns money as integer cents; order records and screens use dollars. */
+export function stripeCentsToDollars(amount: number): number {
+  return amount / 100;
+}
+
+/**
+ * Gross up the items subtotal so the remaining amount covers Stripe's whole charge.
+ * Round UP to the cent; an empty order has no fee. Stripe marks this line non-taxable.
+ */
 export function driveProcessingFee(subtotal: number): number {
   const base = cents(subtotal);
   if (base <= 0) return 0;
-  return (Math.round(base * CG_DRIVE_FEE_RATE) + cents(CG_DRIVE_FEE_FIXED)) / 100;
+  const feeCents = (base + cents(CG_DRIVE_FEE_FIXED)) / (1 - CG_DRIVE_FEE_RATE) - base;
+  // The tiny tolerance prevents a mathematically exact cent from rounding up on floating-point error.
+  return Math.ceil(feeCents - 1e-9) / 100;
 }
 
 /** A product and quantity in the drive cart. */

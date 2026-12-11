@@ -4,10 +4,10 @@
 - [x] Catalog: min quantity, case size and price, extra photos; admin editor and image upload.
 - [x] Review screen at /center-grove/pantry-drive/review: sections, editable quantities, Remove, "Suggested - not reviewed", totals, $50 gate.
 - [x] Separate Pantry Drive cart (/center-grove/pantry-drive/cart) and header cart menu with two sections.
-- [ ] Stripe test-mode checkout for the drive order (pickup $0, automatic tax, processing fee line): waiting on the owner's choice between built-in Stripe and their own Stripe key.
+- [ ] Stripe test-mode checkout for the drive order using the owner's Stripe account (pickup $0, automatic tax, non-taxable card processing fee line).
 - [ ] Order record (cg_drive_orders + cg_drive_order_items with the designee/child/team snapshot, order_type "drive", drive_quarter "2027-Q1"): built with checkout.
 - [ ] Confirmation page with the pickup notice and "Start another drive order": built with checkout.
 - [ ] Confirmation email: waiting on the owner setting up an email domain.
 - [ ] "My Pantry Drive orders" on the account page (Paid, Ready for pickup, Picked up): built with the order record.
-- [ ] Processing fee formula: using 2.9% + $0.30 until the owner confirms.
+- [ ] Card processing fee: gross-up formula ((subtotal + 0.30) / (1 - 0.029)) - subtotal, rounded UP to cents; non-taxable, exact label/note, owner tests.
 - [ ] Average-spend figures: waiting on the owner's numbers per section/subcategory.

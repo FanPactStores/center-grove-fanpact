@@ -67,11 +67,14 @@ export function CGDriveOrderTotals({
         </dd>
       </div>
       <div className={row}>
-        <dt>Processing fee</dt>
+        <dt>Card processing fee</dt>
         <dd className="font-semibold tabular-nums" data-testid="cg-drive-fee">
           {fee !== null ? usd(fee) : feeFailed ? "Unavailable" : "…"}
         </dd>
       </div>
+      <p className="-mt-1 text-xs text-muted-foreground">
+        Covers the card company's charge for this order. FanPact keeps none of it.
+      </p>
       <div className={`${row} text-sm text-muted-foreground`}>
         <dt>Tax</dt>
         <dd>Calculated at checkout</dd>

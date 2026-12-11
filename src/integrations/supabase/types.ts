@@ -101,6 +101,169 @@ export type Database = {
         }
         Relationships: []
       }
+      cg_drive_order_items: {
+        Row: {
+          brand: string
+          child_share_per_unit: number
+          contribution_per_unit: number
+          contribution_total: number
+          created_at: string
+          drive_section: string
+          id: string
+          image_url: string | null
+          line_subtotal: number
+          order_id: string
+          product_id: string
+          product_name: string
+          qty: number
+          team_share_per_unit: number
+          unit_price: number
+          unit_size: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand: string
+          child_share_per_unit: number
+          contribution_per_unit: number
+          contribution_total: number
+          created_at?: string
+          drive_section: string
+          id?: string
+          image_url?: string | null
+          line_subtotal: number
+          order_id: string
+          product_id: string
+          product_name: string
+          qty: number
+          team_share_per_unit: number
+          unit_price: number
+          unit_size?: string
+        }
+        Update: {
+          brand?: string
+          child_share_per_unit?: number
+          contribution_per_unit?: number
+          contribution_total?: number
+          created_at?: string
+          drive_section?: string
+          id?: string
+          image_url?: string | null
+          line_subtotal?: number
+          order_id?: string
+          product_id?: string
+          product_name?: string
+          qty?: number
+          team_share_per_unit?: number
+          unit_price?: number
+          unit_size?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_drive_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "cg_drive_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cg_drive_orders: {
+        Row: {
+          child_contribution: number
+          child_first_name: string | null
+          child_id: string | null
+          child_program_slug: string | null
+          child_team_name: string | null
+          child_team_slug: string | null
+          contribution_total: number
+          created_at: string
+          customer_email: string
+          designee_contribution: number
+          designee_id: string | null
+          designee_name: string
+          designee_type: string
+          drive_quarter: string
+          fee: number
+          id: string
+          order_number: string
+          order_type: string
+          paid_at: string | null
+          status: string
+          stripe_checkout_session_id: string | null
+          stripe_payment_intent_id: string | null
+          subtotal: number
+          tax: number
+          team_contribution: number
+          team_stripe_account_id: string | null
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_contribution?: number
+          child_first_name?: string | null
+          child_id?: string | null
+          child_program_slug?: string | null
+          child_team_name?: string | null
+          child_team_slug?: string | null
+          contribution_total: number
+          created_at?: string
+          customer_email: string
+          designee_contribution?: number
+          designee_id?: string | null
+          designee_name: string
+          designee_type: string
+          drive_quarter?: string
+          fee: number
+          id?: string
+          order_number?: string
+          order_type?: string
+          paid_at?: string | null
+          status?: string
+          stripe_checkout_session_id?: string | null
+          stripe_payment_intent_id?: string | null
+          subtotal: number
+          tax?: number
+          team_contribution?: number
+          team_stripe_account_id?: string | null
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          child_contribution?: number
+          child_first_name?: string | null
+          child_id?: string | null
+          child_program_slug?: string | null
+          child_team_name?: string | null
+          child_team_slug?: string | null
+          contribution_total?: number
+          created_at?: string
+          customer_email?: string
+          designee_contribution?: number
+          designee_id?: string | null
+          designee_name?: string
+          designee_type?: string
+          drive_quarter?: string
+          fee?: number
+          id?: string
+          order_number?: string
+          order_type?: string
+          paid_at?: string | null
+          status?: string
+          stripe_checkout_session_id?: string | null
+          stripe_payment_intent_id?: string | null
+          subtotal?: number
+          tax?: number
+          team_contribution?: number
+          team_stripe_account_id?: string | null
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cg_drive_products: {
         Row: {
           active: boolean
@@ -219,6 +382,28 @@ export type Database = {
           unit_size?: string
           units_per_case?: number | null
           upc?: string
+        }
+        Relationships: []
+      }
+      cg_drive_stripe_prices: {
+        Row: {
+          created_at: string
+          price_key: string
+          stripe_price_id: string
+          stripe_product_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          price_key: string
+          stripe_price_id: string
+          stripe_product_id: string
+        }
+        Update: {
+          created_at?: string
+          price_key?: string
+          stripe_price_id?: string
+          stripe_product_id?: string
         }
         Relationships: []
       }

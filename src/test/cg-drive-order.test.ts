@@ -9,6 +9,7 @@ import {
   groupDriveLines,
   isDriveUnreviewed,
   parseDriveCart,
+  stripeCentsToDollars,
 } from "../lib/cg-drive-order";
 
 function product(over: Partial<CGDriveCatalogProduct>): CGDriveCatalogProduct {
@@ -106,10 +107,17 @@ describe("Pantry Drive $50 minimum on the review screen", () => {
   });
 });
 
-describe("Pantry Drive cart and processing fee", () => {
-  it("the fee is 2.9% of the subtotal plus 30 cents, and nothing on an empty order", () => {
-    expect(driveProcessingFee(100)).toBe(3.2);
-    expect(driveProcessingFee(50)).toBe(1.75);
+describe("Pantry Drive cart and card processing fee", () => {
+  it("converts Stripe's integer cents to dollars exactly once", () => {
+    expect(stripeCentsToDollars(16368)).toBe(163.68);
+    expect(stripeCentsToDollars(0)).toBe(0);
+  });
+
+  it("grosses up Stripe's 2.9% + 30 cents and rounds UP, with no fee on an empty order", () => {
+    expect(driveProcessingFee(100)).toBe(3.3);
+    expect(driveProcessingFee(172.66)).toBe(5.47);
+    // The owner's written formula gives $1.81 for this subtotal.
+    expect(driveProcessingFee(50)).toBe(1.81);
     expect(driveProcessingFee(0)).toBe(0);
   });
 
@@ -127,7 +135,7 @@ describe("Pantry Drive cart and processing fee", () => {
       products,
     );
     expect(quote.subtotal).toBe(65.6);
-    expect(quote.fee).toBe(2.2);
+    expect(quote.fee).toBe(2.27);
   });
 
   it("the cart takes the list's offered products and never goes below a minimum", () => {
