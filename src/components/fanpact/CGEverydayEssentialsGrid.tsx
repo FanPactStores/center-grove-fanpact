@@ -1,20 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { PRODUCTS, type Product } from "@/data/products";
+import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { CG_ESSENTIALS_TILES, essentialsTileCells } from "@/lib/cg-essentials";
-
-// The real product photos (the same files the product pages use), keyed by product slug.
-const PHOTOS = import.meta.glob<string>("../../assets/products/*.jpg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const photoOf = (product: Product) => PHOTOS[`../../assets/products/${product.slug}.jpg`];
-
-const TILES = CG_ESSENTIALS_TILES.map((tile) => ({ tile, cells: essentialsTileCells(tile, PRODUCTS, photoOf) }));
+import { cgEssentialsPhotosQuery } from "@/lib/cg-essentials-queries";
 
 /** Center Grove's Everyday Essentials: each tile is four real product photos with its name below, one link. */
 export function CGEverydayEssentialsGrid({ id }: { id?: string }) {
+  const { data: products } = useSuspenseQuery(cgEssentialsPhotosQuery);
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  const tiles = CG_ESSENTIALS_TILES.map((tile) => ({
+    tile,
+    cells: essentialsTileCells(tile, products, (p) =>
+      p.image_url && !failedImages.has(p.image_url) ? p.image_url : undefined),
+  }));
   return (
     <section id={id} className="border-y border-border bg-[var(--surface-2)]">
       <div className="mx-auto max-w-7xl px-4 py-20 lg:px-8">
@@ -28,25 +27,29 @@ export function CGEverydayEssentialsGrid({ id }: { id?: string }) {
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-          {TILES.map(({ tile, cells }) => (
+          {tiles.map(({ tile, cells }) => (
             <Link
               key={tile.label}
               to="/center-grove/shop/$category"
               params={{ category: tile.category }}
+              aria-label={tile.label}
               data-testid="cg-essentials-tile"
               className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card p-3 transition-all duration-200 hover:border-[var(--brand-accent)] hover:shadow-lg sm:p-4"
             >
               <div className="grid grid-cols-2 gap-2">
                 {cells.map((cell, i) =>
                   cell ? (
-                    <div key={cell.product.slug} className="aspect-square overflow-hidden rounded-md bg-white">
+                    <div key={cell.product.product_id} className="aspect-square overflow-hidden rounded-md bg-card">
                       <img
                         src={cell.image}
-                        alt=""
+                        alt={`${cell.product.brand} ${cell.product.product_name}`}
+                        data-product-id={cell.product.product_id}
                         loading="lazy"
+                        decoding="async"
                         width={300}
                         height={300}
-                        className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
+                        onError={() => setFailedImages((previous) => new Set([...previous, cell.image]))}
+                        className="h-full w-full object-contain object-center p-1"
                       />
                     </div>
                   ) : (

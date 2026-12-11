@@ -99,6 +99,13 @@
       "when": 1797021950322,
       "tag": "0013_cg_orders_hide_school_detail",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797024241564,
+      "tag": "0014_cg_essentials_public_photo_metadata",
+      "breakpoints": true
     }
   ]
 }

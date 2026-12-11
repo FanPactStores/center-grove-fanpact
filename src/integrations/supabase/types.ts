@@ -794,6 +794,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cg_essentials_photo_metadata: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          best_value_rank: number
+          brand: string
+          drive_section: string
+          drive_segment: string
+          drive_subcategory: string
+          image_url: string
+          is_recommended_pick: boolean
+          product_id: string
+          product_name: string
+        }[]
+      }
       cg_is_demo_email: { Args: { _email: string }; Returns: boolean }
       cg_new_support_code: { Args: Record<PropertyKey, never>; Returns: string }
       cg_replace_drive_products: { Args: { _rows: Json }; Returns: number }

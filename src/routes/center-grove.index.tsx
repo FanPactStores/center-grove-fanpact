@@ -10,8 +10,10 @@ import { STORES } from "@/data/stores";
 import { CATEGORIES } from "@/data/categories";
 import { YourRegulars } from "@/components/fanpact/YourRegulars";
 import { EnterprisePartnerBanner } from "@/components/EnterprisePartnerBanner";
+import { cgEssentialsPhotosQuery } from "@/lib/cg-essentials-queries";
 
 export const Route = createFileRoute("/center-grove/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(cgEssentialsPhotosQuery),
   head: () => ({
     meta: [
       { title: "Center Grove × FanPact" },
