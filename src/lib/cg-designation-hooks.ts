@@ -1,12 +1,13 @@
 import { useCallback, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { cgSaveDesignation } from "./cg-account.functions";
-import { cgMeQuery, type CGMe } from "./cg-account-queries";
+import { cgCatalogQuery, cgMeQuery, mePeople, type CGMe } from "./cg-account-queries";
 import type { CGDesignationDTO } from "./cg-account-shared";
 import { useCGSession } from "./cg-auth";
-import { cgCurrentDesignation, designateCG } from "./cg-designation";
+import { cgChoiceFromDesignation, cgCurrentDesignation, cgSupportCodeOf, designateCG } from "./cg-designation";
+import { cgResolveSupportCode } from "./cg-students.functions";
 import { setDesignation, useDesignation, type Designation } from "./designation";
 
 const SAVE_FAILED = "We couldn't save your choice right now. Please try again.";
@@ -39,8 +40,28 @@ export function useSaveCGAccountChoice() {
  */
 export function useCGDesignation() {
   const { designation: stored, isCustom } = useDesignation("center-grove");
-  const designation = cgCurrentDesignation(stored);
   const { session } = useCGSession();
+  const userId = session?.user.id ?? null;
+  const me = useQuery({ ...cgMeQuery, enabled: userId !== null });
+  const catalog = useQuery({ ...cgCatalogQuery, enabled: userId !== null });
+  const people = me.data?.userId === userId ? mePeople(me.data) : [];
+  const supportCode = cgSupportCodeOf(stored);
+  const choice = cgChoiceFromDesignation(stored);
+  const resolveCode = useServerFn(cgResolveSupportCode);
+  const linkedStudent = useQuery({
+    queryKey: ["cg", "designation-student", userId, choice?.targetId, supportCode],
+    enabled: userId === null && supportCode !== null,
+    staleTime: 0,
+    refetchOnMount: "always",
+    retry: false,
+    queryFn: async () => {
+      if (!supportCode) return null;
+      const result = await resolveCode({ data: { code: supportCode } });
+      return result.ok && result.student.id === choice?.targetId ? result.student : null;
+    },
+  });
+  if (userId === null && linkedStudent.data) people.push({ ...linkedStudent.data, status: "verified" });
+  const designation = cgCurrentDesignation(stored, people, userId !== null ? catalog.data : undefined);
   const queryClient = useQueryClient();
   const saveAccount = useSaveCGAccountChoice();
   const [pending, setPending] = useState(false);

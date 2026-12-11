@@ -191,19 +191,43 @@ export function cgDesignationFromChoice(choice: CGDesignationDTO | null, childre
   return org && team ? cgTeamDesignation(org, team) : CG_GENERAL_DESIGNATION;
 }
 
-/**
- * A designation as it should be shown today: a choice saved in a browser before a
- * rename keeps its code, so its name is rebuilt from the current list. A family's
- * child and anything unknown are returned untouched.
- */
-export function cgCurrentDesignation(d: Designation): Designation {
-  // The default fund was renamed: an older browser still holds the old name.
+/** Only current, authorized data may supply a display name; browser names are never a fallback. */
+export function cgCurrentDesignation(
+  d: Designation,
+  people: CGPersonLike[] = [],
+  catalog?: {
+    programs: Array<{ slug: string; name: string; shortName: string; kind: "school" | "league" }>;
+    teams: Array<{ programSlug: string; slug: string; name: string; ageGroup: string }>;
+  },
+): Designation {
   if (d.kind === "general") return CG_GENERAL_DESIGNATION;
-  if (isCGChildDesignation(d) || isCGStudentDesignation(d)) return d;
   const choice = cgChoiceFromDesignation(d);
-  if (!choice) return d;
+  if (!choice) return CG_GENERAL_DESIGNATION;
+  if (choice.type === "child") {
+    const person = people.find((p) => p.id === choice.targetId && p.status !== "rejected");
+    if (!person) return CG_GENERAL_DESIGNATION;
+    const fresh = isCGStudentDesignation(d)
+      ? person.label ? cgStudentDesignation({ ...person, label: person.label }) : null
+      : cgChildDesignation(person);
+    return fresh ? { ...fresh, code: d.code } : CG_GENERAL_DESIGNATION;
+  }
+  if (choice.targetId === CGEF_SLUG) return { ...CG_CGEF_DESIGNATION, code: d.code };
+  if (catalog) {
+    const parts = choice.type === "team" && choice.targetId ? splitTeamKey(choice.targetId) : null;
+    const program = catalog.programs.find((p) => p.slug === (parts?.programSlug ?? choice.targetId));
+    if (!program) return CG_GENERAL_DESIGNATION;
+    const team = parts ? catalog.teams.find((t) => t.programSlug === program.slug && t.slug === parts.teamSlug) : null;
+    if (parts && !team) return CG_GENERAL_DESIGNATION;
+    const name = program.kind === "school"
+      ? !team || team.slug === GENERAL_SLUG ? cgGeneralFundName(program.slug) : `${program.shortName} · ${team.name}`
+      : team ? `${team.name} (${team.ageGroup})` : program.name;
+    return {
+      kind: "team", name, code: d.code,
+      subtitle: program.kind === "school" ? program.name : team ? program.shortName : "Summer youth league",
+    };
+  }
   const fresh = cgDesignationFromChoice(choice, []);
-  return fresh.kind === "general" ? d : { ...fresh, code: d.code };
+  return { ...fresh, code: fresh.kind === "general" ? fresh.code : d.code };
 }
 
 /** No saved choice and "no designation" are the same choice. */

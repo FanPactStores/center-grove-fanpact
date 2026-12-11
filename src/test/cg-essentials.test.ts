@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CG_ESSENTIALS_TILES, essentialsTileCells } from "../lib/cg-essentials";
 import { PRODUCTS } from "../data/products";
 import { CG_SCHOOLS, cgActivityDisplayName, cgGeneralFundName } from "../data/center-grove-schools";
-import { cgCurrentDesignation, cgSchoolDesignation } from "../lib/cg-designation";
+import { CG_GENERAL_DESIGNATION, cgCurrentDesignation, cgSchoolDesignation } from "../lib/cg-designation";
 
 const tile = CG_ESSENTIALS_TILES[0]!;
 const p = (slug: string, subcategory = "laundry", name = slug) => ({ slug, name, category: "home-living", subcategory });
@@ -57,7 +57,7 @@ describe("Center Grove school General Funds", () => {
     const cghs = CG_SCHOOLS[0]!;
     const old = { kind: "team" as const, name: "Center Grove High School", subtitle: "School", code: cghs.designationCode };
     expect(cgCurrentDesignation(old)).toEqual(cgSchoolDesignation(cghs));
-    expect(cgCurrentDesignation({ ...old, code: "CGCA-CHILD:abc" }).name).toBe("Center Grove High School");
-    expect(cgCurrentDesignation({ ...old, code: "UNKNOWN" }).name).toBe("Center Grove High School");
+    expect(cgCurrentDesignation({ ...old, code: "CGCA-CHILD:abc" })).toEqual(CG_GENERAL_DESIGNATION);
+    expect(cgCurrentDesignation({ ...old, code: "UNKNOWN" })).toEqual(CG_GENERAL_DESIGNATION);
   });
 });
