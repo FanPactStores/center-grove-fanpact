@@ -34,7 +34,10 @@ function DriveConfirmationPage() {
     queryKey: ["cg", "drive-order-verify", order, sessionId],
     enabled: Boolean(order && sessionId),
     retry: false,
-    queryFn: () => verify({ data: { orderId: order!, sessionId: sessionId! } }),
+    queryFn: () => {
+      if (!order || !sessionId) throw new Error("This confirmation link is incomplete.");
+      return verify({ data: { orderId: order, sessionId } });
+    },
   });
 
   return (

@@ -35,6 +35,10 @@ export const Route = createFileRoute("/center-grove/_authed/account")({
       { title: "My account — Center Grove × FanPact" },
       { name: "description", content: "Your Center Grove guardian dashboard: children, teams and designation." },
       { name: "robots", content: "noindex" },
+      { property: "og:title", content: "My account — Center Grove × FanPact" },
+      { property: "og:description", content: "Your Center Grove guardian dashboard and Pantry Drive order history." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   loader: async ({ context }) => {

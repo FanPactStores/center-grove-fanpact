@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import { splitTeamKey, type CGDesignationType } from "./cg-account-shared";
-import { ALLIANCE_FUND_NAME } from "./cg-account-queries";
+const ALLIANCE_FUND_NAME = "Center Grove Community Alliance Fund";
 import { driveTotals, CG_DRIVE_MINIMUM } from "./cg-drive-list";
 import {
   driveCartAsItems,
@@ -90,6 +90,13 @@ type Snapshot = {
   teamStripeAccountId: string | null;
 };
 
+async function teamPayoutAccount(programSlug: string, teamSlug: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from("cg_teams")
+    .select("stripe_account_id").eq("program_slug", programSlug).eq("slug", teamSlug).maybeSingle();
+  if (error) throw new Error("We couldn't confirm the team's contribution details. Please try again.");
+  return data?.stripe_account_id ?? null;
+}
+
 async function designationSnapshot(supabase: Client, userId: string): Promise<Snapshot> {
   const fallback: Snapshot = {
     designation: "alliance",
@@ -128,7 +135,7 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
     if (!parts) return fallback;
     const { data: team } = await supabase
       .from("cg_teams")
-      .select("name, stripe_account_id")
+      .select("name, slug")
       .eq("program_slug", parts.programSlug)
       .eq("slug", parts.teamSlug)
       .eq("active", true)
@@ -139,7 +146,7 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
           designation: "team",
           designeeId: designation.target_id,
           designeeName: team.name,
-          teamStripeAccountId: team.stripe_account_id,
+          teamStripeAccountId: await teamPayoutAccount(parts.programSlug, parts.teamSlug),
         }
       : fallback;
   }
@@ -169,7 +176,7 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
   }
   const { data: team } = await supabase
     .from("cg_teams")
-    .select("name, stripe_account_id")
+    .select("name, slug")
     .eq("program_slug", child.program_slug)
     .eq("slug", child.team_slug)
     .eq("active", true)
@@ -178,7 +185,7 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
     ...snapshot,
     childTeamSlug: child.team_slug,
     childTeamName: team?.name ?? ALLIANCE_FUND_NAME,
-    teamStripeAccountId: team?.stripe_account_id ?? null,
+    teamStripeAccountId: team ? await teamPayoutAccount(child.program_slug, child.team_slug) : null,
   };
 }
 
@@ -213,6 +220,7 @@ async function ensureStripePrice({
   const price = await stripe.prices.create({
     product: product.id,
     currency: "usd",
+    tax_behavior: "exclusive",
     unit_amount: amountCents,
     metadata: { source: "center-grove-pantry-drive", price_key: priceKey.slice(0, 450) },
   });
@@ -305,7 +313,8 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
   const byId = new Map(products.map((product) => [product.product_id, product]));
 
   const itemRows = lines.map((line) => {
-    const product = byId.get(line.product_id)!;
+    const product = byId.get(line.product_id);
+    if (!product) throw new Error("An order item is no longer available. Please review your cart.");
     return {
       order_id: orderId,
       product_id: product.product_id,
@@ -333,7 +342,8 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
   try {
     const priceIds = new Map<string, string>();
     for (const line of lines) {
-      const product = byId.get(line.product_id)!;
+      const product = byId.get(line.product_id);
+    if (!product) throw new Error("An order item is no longer available. Please review your cart.");
       const amount = cents(product.fanpact_price);
       const priceKey = `product:${product.product_id}:${amount}`;
       priceIds.set(
@@ -359,10 +369,15 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
     const session = await stripe.checkout.sessions.create(
       {
         mode: "payment",
+        allowed_payment_method_types: ["card"],
         customer_email: auth.user.email,
         client_reference_id: orderId,
         line_items: [
-          ...lines.map((line) => ({ price: priceIds.get(line.product_id)!, quantity: line.qty })),
+          ...lines.map((line) => {
+            const price = priceIds.get(line.product_id);
+            if (!price) throw new Error("A Stripe price is unavailable. Please try again.");
+            return { price, quantity: line.qty };
+          }),
           { price: feePrice, quantity: 1 },
         ],
         billing_address_collection: "required",
@@ -517,7 +532,9 @@ export async function verifyDriveCheckout(
       .eq("status", "pending");
     if (paid.error) throw new Error("Payment was confirmed, but we couldn't update your order. Please contact info@fanpact.net.");
   }
-  // The paid order is now its own immutable snapshot; the drive cart can be reused.
-  await supabaseAdmin.from("cg_drive_lists").update({ cart: [] }).eq("user_id", userId);
+  // Clearing only the first confirmation avoids an old receipt wiping a later cart.
+  if (own.data.status === "pending") {
+    await supabaseAdmin.from("cg_drive_lists").update({ cart: [] }).eq("user_id", userId);
+  }
   return readDriveOrder(supabase, userId, orderId);
 }

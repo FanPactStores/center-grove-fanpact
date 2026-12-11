@@ -113,11 +113,16 @@ describe("Pantry Drive cart and card processing fee", () => {
     expect(stripeCentsToDollars(0)).toBe(0);
   });
 
-  it("grosses up Stripe's 2.9% + 30 cents and rounds UP, with no fee on an empty order", () => {
+  it("grosses up a $100 product subtotal to a $3.30 fee", () => {
     expect(driveProcessingFee(100)).toBe(3.3);
+  });
+  it("grosses up a $172.66 product subtotal to a $5.47 fee", () => {
     expect(driveProcessingFee(172.66)).toBe(5.47);
-    // The owner's written formula gives $1.81 for this subtotal.
+  });
+  it("rounds the written formula UP to $1.81 for $50, pending clarification of the $1.85 example", () => {
     expect(driveProcessingFee(50)).toBe(1.81);
+  });
+  it("charges nothing on an empty order", () => {
     expect(driveProcessingFee(0)).toBe(0);
   });
 
