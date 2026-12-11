@@ -21,6 +21,7 @@ export type Database = {
           guardian_email: string
           guardian_user_id: string
           id: string
+          is_demo: boolean | null
           last_name: string
           program_slug: string | null
           status: string
@@ -33,6 +34,7 @@ export type Database = {
           guardian_email?: string
           guardian_user_id: string
           id?: string
+          is_demo?: never
           last_name: string
           program_slug?: string | null
           status?: string
@@ -44,6 +46,7 @@ export type Database = {
           guardian_email?: string
           guardian_user_id?: string
           id?: string
+          is_demo?: never
           last_name?: string
           program_slug?: string | null
           status?: string
@@ -204,6 +207,7 @@ export type Database = {
           drive_quarter: string
           fee: number
           id: string
+          is_demo: boolean | null
           order_number: string
           order_type: string
           paid_at: string | null
@@ -236,6 +240,7 @@ export type Database = {
           drive_quarter?: string
           fee: number
           id?: string
+          is_demo?: never
           order_number?: string
           order_type?: string
           paid_at?: string | null
@@ -267,6 +272,7 @@ export type Database = {
           drive_quarter?: string
           fee?: number
           id?: string
+          is_demo?: never
           order_number?: string
           order_type?: string
           paid_at?: string | null
@@ -472,6 +478,7 @@ export type Database = {
           first_norm: string | null
           guardian_email: string
           id: string
+          is_demo: boolean | null
           last_norm: string | null
           program_slug: string | null
         }
@@ -484,6 +491,7 @@ export type Database = {
           first_norm?: never
           guardian_email: string
           id?: string
+          is_demo?: never
           last_norm?: never
           program_slug?: string | null
         }
@@ -495,6 +503,7 @@ export type Database = {
           first_norm?: never
           guardian_email?: string
           id?: string
+          is_demo?: never
           last_norm?: never
           program_slug?: string | null
         }
@@ -652,6 +661,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cg_is_demo_email: { Args: { _email: string }; Returns: boolean }
       cg_replace_drive_products: { Args: { _rows: Json }; Returns: number }
       has_role: {
         Args: {
