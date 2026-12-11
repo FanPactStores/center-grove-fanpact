@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { usd } from "@/lib/format";
 import type { CGDriveOrderDTO } from "@/lib/cg-drive-checkout.server";
 import { resetDriveList } from "@/lib/cg-drive-queries";
+import { useCGDrive } from "@/lib/cg-drive-status";
 import { CGCard, CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { CGDriveProductImage } from "./CGDriveProductImage";
 
@@ -25,9 +26,11 @@ export function CGDriveOrderDetails({ order, confirmation = false }: { order: CG
   const queryClient = useQueryClient();
   const [starting, setStarting] = useState(false);
   const [resetError, setResetError] = useState(false);
+  const { ordering } = useCGDrive();
   const row = "grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3";
 
   const startAnother = async () => {
+    if (!ordering.canOrder) return;
     setStarting(true);
     setResetError(false);
     try {
@@ -113,10 +116,14 @@ export function CGDriveOrderDetails({ order, confirmation = false }: { order: CG
 
       {confirmation ? (
         <div>
-          <Button size="lg" style={cgButtonStyle} className="w-full sm:w-auto" disabled={starting} onClick={() => void startAnother()}>
+          <Button size="lg" style={cgButtonStyle} className="w-full sm:w-auto" disabled={starting || !ordering.canOrder} onClick={() => void startAnother()}>
             {starting ? "Opening a fresh list…" : "Start another drive order"}
           </Button>
-          <p className="mt-2 text-sm text-muted-foreground">Your new list starts empty and has its own $50 minimum.</p>
+          {ordering.canOrder ? (
+            <p className="mt-2 text-sm text-muted-foreground">Your new list starts empty and has its own $50 minimum.</p>
+          ) : (
+            <p className="mt-2 text-sm font-semibold" data-testid="cg-drive-ordering-locked">{ordering.message}</p>
+          )}
           {resetError ? <div className="mt-3"><CGNotice tone="error">We couldn't open a fresh list. Please try again.</CGNotice></div> : null}
         </div>
       ) : null}

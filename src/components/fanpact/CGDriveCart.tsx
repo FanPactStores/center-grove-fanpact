@@ -14,6 +14,7 @@ import {
 } from "@/lib/cg-drive-order";
 import { cgCreateDriveCheckout, cgDriveFeeQuote } from "@/lib/cg-drive-order.functions";
 import { cgDriveCartKey, cgDriveCartQuery, cgDriveProductsQuery, saveDriveCart } from "@/lib/cg-drive-queries";
+import { useCGDrive } from "@/lib/cg-drive-status";
 import { CGCard, CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { useDriveContribution } from "./CGDriveChecklist";
 import { CGDriveProductImage } from "./CGDriveProductImage";
@@ -30,6 +31,7 @@ export function CGDriveCart({ userId }: { userId: string }) {
   const [saveError, setSaveError] = useState(false);
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const { ordering } = useCGDrive();
 
   const products = useMemo(() => (productsQuery.data ?? []).filter((p) => p.active), [productsQuery.data]);
   const lines = useMemo(() => cartQuery.data ?? [], [cartQuery.data]);
@@ -65,7 +67,9 @@ export function CGDriveCart({ userId }: { userId: string }) {
     return (
       <CGCard title="Your Pantry Drive cart is empty">
         <p className="text-sm text-muted-foreground">
-          Review your list and choose "List complete? Add to cart" to start your order.
+          {ordering.canOrder
+            ? 'Review your list and choose "List complete? Add to cart" to start your order.'
+            : ordering.message}
         </p>
         <Button asChild className="mt-4" style={cgButtonStyle}>
           <Link to="/center-grove/pantry-drive/review">Review my list</Link>
@@ -75,6 +79,7 @@ export function CGDriveCart({ userId }: { userId: string }) {
   }
 
   const remove = async (productId: string) => {
+    if (!ordering.canEditList) return;
     const next: CGDriveCartLine[] = lines.filter((l) => l.product_id !== productId);
     setSaveError(false);
     queryClient.setQueryData(cgDriveCartKey(userId), next);
@@ -90,6 +95,7 @@ export function CGDriveCart({ userId }: { userId: string }) {
   const minimumMessage = driveMinimumMessage(totals.subtotal);
 
   const checkout = async () => {
+    if (!ordering.canOrder) return;
     setCheckingOut(true);
     setCheckoutError(null);
     try {
@@ -105,11 +111,24 @@ export function CGDriveCart({ userId }: { userId: string }) {
     <div className="space-y-8">
       {saveError ? <CGNotice tone="error">We couldn't save that change. Please try again.</CGNotice> : null}
 
+      {!ordering.canOrder && ordering.message ? (
+        <div className="space-y-3" data-testid="cg-drive-ordering-locked">
+          <CGNotice>{ordering.message}</CGNotice>
+          {ordering.phase === "closed" ? (
+            <Button asChild style={cgButtonStyle}>
+              <Link to="/center-grove/shop">Shop everyday products</Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
       <p className="text-sm text-muted-foreground">
         These items are ordered and picked up separately from anything in your everyday cart.{" "}
-        <Link to="/center-grove/pantry-drive/review" className="font-semibold underline">
-          Change my list
-        </Link>
+        {ordering.canEditList ? (
+          <Link to="/center-grove/pantry-drive/review" className="font-semibold underline">
+            Change my list
+          </Link>
+        ) : null}
       </p>
 
       {groups.map((group) => (
@@ -131,14 +150,16 @@ export function CGDriveCart({ userId }: { userId: string }) {
                     <p className="text-xs text-muted-foreground">
                       {line.qty} x {usd(product.fanpact_price)}
                     </p>
-                    <button
-                      type="button"
-                      className="mt-1 text-sm font-semibold underline"
-                      aria-label={`Remove ${name}`}
-                      onClick={() => void remove(product.product_id)}
-                    >
-                      Remove
-                    </button>
+                    {ordering.canEditList ? (
+                      <button
+                        type="button"
+                        className="mt-1 text-sm font-semibold underline"
+                        aria-label={`Remove ${name}`}
+                        onClick={() => void remove(product.product_id)}
+                      >
+                        Remove
+                      </button>
+                    ) : null}
                   </div>
                   <span className="text-base font-semibold tabular-nums">
                     {usd((Math.round(product.fanpact_price * 100) * line.qty) / 100)}
@@ -168,13 +189,13 @@ export function CGDriveCart({ userId }: { userId: string }) {
             size="lg"
             style={cgButtonStyle}
             className="w-full"
-            disabled={minimumMessage !== null || checkingOut || !feeQuery.data || feeQuery.isError}
+            disabled={!ordering.canOrder || minimumMessage !== null || checkingOut || !feeQuery.data || feeQuery.isError}
             onClick={() => void checkout()}
           >
             {checkingOut ? "Opening Stripe checkout…" : "Pantry Drive checkout"}
           </Button>
           <p className="mt-2 text-center text-sm text-muted-foreground" data-testid="cg-drive-checkout-note">
-            {minimumMessage ?? "Secure test checkout with Stripe. Use Stripe test cards only; no real money moves."}
+            {(ordering.canOrder ? null : ordering.message) ?? minimumMessage ?? "Secure test checkout with Stripe. Use Stripe test cards only; no real money moves."}
           </p>
           {checkoutError ? (
             <div className="mt-3">

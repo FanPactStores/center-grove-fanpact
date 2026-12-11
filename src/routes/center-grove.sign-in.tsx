@@ -196,7 +196,11 @@ function SignInPage() {
         </form>
         <p className="mt-4 text-sm text-muted-foreground">
           New here?{" "}
-          <Link to="/center-grove/register" className="font-semibold text-foreground underline">
+          <Link
+            to="/center-grove/register"
+            search={{ ...(adults !== undefined ? { adults } : {}), ...(children !== undefined ? { children } : {}) }}
+            className="font-semibold text-foreground underline"
+          >
             Create an account
           </Link>
         </p>

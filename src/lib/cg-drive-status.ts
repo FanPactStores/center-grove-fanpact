@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { cgDriveStatus } from "./cg-drive-phase.functions";
-import { drivePhase, type CGDrivePhase } from "./cg-drive-phase";
+import { driveOrdering } from "./cg-drive-phase";
 
 export const cgDriveStatusKey = ["cg", "drive-status"] as const;
 
@@ -30,6 +30,6 @@ export function useCGDrive() {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(timer);
   }, []);
-  const phase: CGDrivePhase = data ? drivePhase(data.drive, now) : "closed";
-  return { status: data, phase, now };
+  const ordering = driveOrdering(data?.drive ?? null, now);
+  return { status: data, phase: ordering.phase, ordering, now };
 }

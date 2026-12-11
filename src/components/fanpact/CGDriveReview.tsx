@@ -20,7 +20,9 @@ import {
 } from "@/lib/cg-drive-order";
 import { cgDriveFeeQuote } from "@/lib/cg-drive-order.functions";
 import { cgDriveCartKey, cgDriveProductsQuery, saveDriveCart } from "@/lib/cg-drive-queries";
+import { useCGDrive } from "@/lib/cg-drive-status";
 import { CGCard, CGNotice, cgButtonStyle } from "./CGAccountUI";
+import { CGDriveClosedList } from "./CGDriveClosed";
 import { useDriveContribution, useDriveList, type CGDriveContribution } from "./CGDriveChecklist";
 import { CGDriveProductImage } from "./CGDriveProductImage";
 import { CGDriveStepper } from "./CGDriveSegment";
@@ -117,6 +119,7 @@ export function CGDriveReview({ userId }: { userId: string }) {
   const quote = useServerFn(cgDriveFeeQuote);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState(false);
+  const { ordering } = useCGDrive();
 
   const products = useMemo(() => (productsQuery.data ?? []).filter((p) => p.active), [productsQuery.data]);
   const items = useMemo(() => list?.items ?? [], [list]);
@@ -153,6 +156,11 @@ export function CGDriveReview({ userId }: { userId: string }) {
   }
   if (!list || !productsQuery.data) return <p className="text-sm text-muted-foreground">Loading your list…</p>;
 
+  // Closed: the list can be read, not changed or ordered.
+  if (!ordering.canEditList) {
+    return <CGDriveClosedList message={ordering.message ?? ""} items={items} products={products} />;
+  }
+
   if (!list.household || groups.length === 0) {
     return (
       <CGCard title="Your list is empty">
@@ -177,6 +185,7 @@ export function CGDriveReview({ userId }: { userId: string }) {
   const feeFresh = !feeQuery.isError && signature === liveSignature;
 
   const addToCart = async () => {
+    if (!ordering.canOrder) return;
     setAdding(true);
     setAddError(false);
     try {
@@ -286,11 +295,16 @@ export function CGDriveReview({ userId }: { userId: string }) {
             size="lg"
             style={cgButtonStyle}
             className="w-full"
-            disabled={minimumMessage !== null || adding}
+            disabled={!ordering.canOrder || minimumMessage !== null || adding}
             onClick={() => void addToCart()}
           >
             List complete? Add to cart
           </Button>
+          {!ordering.canOrder && ordering.message ? (
+            <p className="mt-2 text-center text-sm font-semibold" data-testid="cg-drive-ordering-locked">
+              {ordering.message}
+            </p>
+          ) : null}
           {minimumMessage ? (
             <p className="mt-2 text-center text-sm text-muted-foreground" data-testid="cg-drive-minimum-message">
               {minimumMessage}

@@ -7,9 +7,14 @@ import { CGCard, CGNotice, CGPageShell, cgButtonStyle } from "@/components/fanpa
 import { supabase } from "@/integrations/supabase/client";
 import { useCGSession } from "@/lib/cg-auth";
 import { tidyName } from "@/lib/cg-account-shared";
+import { parseHouseholdHint } from "@/lib/cg-drive-list";
 import { CG_EMAIL_CONFIRMATION_URL } from "@/lib/cg-email-confirmation";
 
+type RegisterSearch = { adults?: number; children?: number };
+
 export const Route = createFileRoute("/center-grove/register")({
+  // adults/children arrive from "Build my list"; they are kept with the new account.
+  validateSearch: (search: Record<string, unknown>): RegisterSearch => parseHouseholdHint(search) ?? {},
   head: () => ({
     meta: [
       { title: "Create an account — Center Grove × FanPact" },
@@ -26,6 +31,10 @@ export const Route = createFileRoute("/center-grove/register")({
 function RegisterPage() {
   const navigate = useNavigate();
   const { ready, session } = useCGSession();
+  const hint = Route.useSearch();
+  const hasHint = hint.adults !== undefined || hint.children !== undefined;
+  // Back to the list that sent them here, with the same numbers.
+  const signInSearch = hasHint ? { next: "pantry-drive" as const, ...hint } : {};
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,7 +62,7 @@ function RegisterPage() {
       password,
       options: {
         emailRedirectTo: CG_EMAIL_CONFIRMATION_URL,
-        data: { first_name: first, last_name: last },
+        data: { first_name: first, last_name: last, ...(hasHint ? { cg_household: hint } : {}) },
       },
     });
     setBusy(false);
@@ -93,7 +102,7 @@ function RegisterPage() {
             </p>
             <p className="text-sm text-muted-foreground">
               Already confirmed?{" "}
-              <Link to="/center-grove/sign-in" className="font-semibold text-foreground underline">
+              <Link to="/center-grove/sign-in" search={signInSearch} className="font-semibold text-foreground underline">
                 Sign in
               </Link>
             </p>
@@ -158,7 +167,7 @@ function RegisterPage() {
             </form>
             <p className="mt-4 text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link to="/center-grove/sign-in" className="font-semibold text-foreground underline">
+              <Link to="/center-grove/sign-in" search={signInSearch} className="font-semibold text-foreground underline">
                 Sign in
               </Link>
             </p>

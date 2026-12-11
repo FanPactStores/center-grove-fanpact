@@ -5,6 +5,7 @@ import {
   driveCountdown,
   driveDateLabel,
   driveDayLabel,
+  driveOrdering,
   drivePhase,
   driveStrip,
   type CGDrive,
@@ -74,5 +75,49 @@ describe("everyday contribution badge name", () => {
     expect(cgDesigneeShortName("Center Grove Community Alliance Fund")).toBe("Alliance Fund");
     expect(cgDesigneeShortName("Center Grove Baseball 10U")).toBe("Baseball 10U");
     expect(cgDesigneeShortName("Trojans Football")).toBe("Trojans Football");
+  });
+});
+
+describe("Pantry Drive ordering lock by phase", () => {
+  it("before: the list can be built and edited, ordering waits for January 7", () => {
+    const o = driveOrdering(drive, at("2026-12-11T00:00:00Z"));
+    expect(o).toEqual({ phase: "before", canEditList: true, canOrder: false, message: "Ordering opens January 7." });
+  });
+  it("open: the list can be edited and ordered, with no lock message", () => {
+    const o = driveOrdering(drive, at("2027-01-20T18:00:00Z"));
+    expect(o).toEqual({ phase: "open", canEditList: true, canOrder: true, message: null });
+  });
+  it("closed: the list is read-only and ordering is off, with the closing and next dates", () => {
+    const o = driveOrdering(drive, at("2027-02-01T06:00:00Z"));
+    expect(o).toEqual({
+      phase: "closed",
+      canEditList: false,
+      canOrder: false,
+      message: "The Pantry Drive closed on January 31. Next drive opens April 7.",
+    });
+  });
+  it("locks and unlocks exactly at the opening and closing minutes", () => {
+    expect(driveOrdering(drive, at("2027-01-07T05:59:59Z")).canOrder).toBe(false);
+    expect(driveOrdering(drive, at("2027-01-07T06:00:00Z")).canOrder).toBe(true);
+    expect(driveOrdering(drive, at("2027-02-01T05:59:00Z")).canOrder).toBe(true);
+    expect(driveOrdering(drive, at("2027-02-01T06:00:00Z")).canOrder).toBe(false);
+  });
+  it("follows the admin demo phase instead of the calendar", () => {
+    const december = at("2026-12-11T00:00:00Z");
+    expect(driveOrdering({ ...drive, demoPhase: "open" }, december).canOrder).toBe(true);
+    expect(driveOrdering({ ...drive, demoPhase: "closed" }, december).canEditList).toBe(false);
+    const january = at("2027-01-20T18:00:00Z");
+    expect(driveOrdering({ ...drive, demoPhase: "before" }, january)).toMatchObject({
+      canEditList: true,
+      canOrder: false,
+      message: "Ordering opens January 7.",
+    });
+    expect(driveOrdering({ ...drive, demoPhase: "closed" }, january).canOrder).toBe(false);
+  });
+  it("leaves out the next date when none is set, and treats an unknown drive as closed", () => {
+    expect(driveOrdering({ ...drive, nextOpens: null }, at("2027-03-01T00:00:00Z")).message).toBe(
+      "The Pantry Drive closed on January 31.",
+    );
+    expect(driveOrdering(null, at("2027-01-20T18:00:00Z"))).toMatchObject({ canEditList: false, canOrder: false });
   });
 });

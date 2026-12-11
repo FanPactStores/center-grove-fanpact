@@ -37,7 +37,9 @@ import {
   saveDriveList,
   type CGDriveList,
 } from "@/lib/cg-drive-queries";
+import { useCGDrive } from "@/lib/cg-drive-status";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
+import { CGDriveClosedList } from "./CGDriveClosed";
 import { CGDriveSegmentBlock, CGDriveStepper } from "./CGDriveSegment";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
@@ -306,10 +308,13 @@ function BottomBar({
   products,
   userReady,
   contribution,
+  lockedMessage,
 }: {
   items: CGDriveItem[];
   products: CGDriveCatalogProduct[];
   userReady: boolean;
+  /** "Ordering opens January 7." before the drive opens. */
+  lockedMessage: string | null;
   contribution: { child: { firstName: string; team: string } | null; designee: string };
 }) {
   const totals = driveTotals(items, products, contribution.child ? "child" : "alliance");
@@ -351,6 +356,11 @@ function BottomBar({
             {progress.reached ? "Minimum reached" : `${usd(progress.remaining)} to go`}
           </span>
         </div>
+        {lockedMessage ? (
+          <p className="text-xs font-semibold" data-testid="cg-drive-bar-locked">
+            {lockedMessage}
+          </p>
+        ) : null}
         {userReady ? (
           <p className="text-xs text-muted-foreground" data-testid="cg-drive-bar-contribution">
             {contribution.child
@@ -368,12 +378,15 @@ export function CGDriveChecklist({
   step,
   onStep,
   householdHint,
+  firstTimeHint,
 }: {
   userId: string;
   step: number;
   onStep: (step: number) => void;
   /** Adults and kids chosen on the home page; they prefill the household step. */
   householdHint?: { adults?: number; children?: number };
+  /** The same numbers kept with a new account; used only until the family has saved a household. */
+  firstTimeHint?: { adults?: number; children?: number };
 }) {
   const navigate = useNavigate();
   const productsQuery = useQuery(cgDriveProductsQuery);
@@ -393,6 +406,7 @@ export function CGDriveChecklist({
   }, [sectionIndex]);
 
   const { contribution, ready: contributionReady } = useDriveContribution();
+  const { ordering } = useCGDrive();
 
   if (loadError || productsQuery.isError) {
     return (
@@ -412,6 +426,11 @@ export function CGDriveChecklist({
   }
   if (!list || !productsQuery.data) {
     return <p className="text-sm text-muted-foreground">Loading your list…</p>;
+  }
+
+  // Closed: the list can be read, not changed.
+  if (!ordering.canEditList) {
+    return <CGDriveClosedList message={ordering.message ?? ""} items={list.items} products={products} />;
   }
 
   const update = (change: (items: CGDriveItem[]) => CGDriveItem[]) => {
@@ -440,7 +459,10 @@ export function CGDriveChecklist({
 
       {!household || !section ? (
         <HouseholdStep
-          initial={clampHousehold({ ...(household ?? CG_DRIVE_DEFAULT_HOUSEHOLD), ...householdHint })}
+          initial={clampHousehold({
+            ...(household ?? { ...CG_DRIVE_DEFAULT_HOUSEHOLD, ...firstTimeHint }),
+            ...householdHint,
+          })}
           benchmarks={benchmarks}
           isFirstTime={!household}
           onSubmit={(next) => {
@@ -530,6 +552,7 @@ export function CGDriveChecklist({
         products={products}
         userReady={contributionReady}
         contribution={contribution}
+        lockedMessage={ordering.canOrder ? null : ordering.message}
       />
     </div>
   );

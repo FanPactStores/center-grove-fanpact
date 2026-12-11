@@ -62,6 +62,36 @@ export function driveDateLabel(date: string): string {
   );
 }
 
+export type CGDriveOrdering = {
+  phase: CGDrivePhase;
+  /** Before and open: the family can build and edit the list. Closed: read-only. */
+  canEditList: boolean;
+  /** Only while open: add to cart, drive checkout, start another order. */
+  canOrder: boolean;
+  /** Why ordering is locked, in the family's words; null while open. */
+  message: string | null;
+};
+
+/**
+ * What a family may do with the Pantry Drive right now. Shared by the screens and by the
+ * server before it opens Stripe checkout. An unknown drive (a failed read) counts as closed.
+ */
+export function driveOrdering(drive: CGDrive | null, nowMs: number): CGDriveOrdering {
+  if (!drive) return { phase: "closed", canEditList: false, canOrder: false, message: "The Pantry Drive is closed." };
+  const phase = drivePhase(drive, nowMs);
+  if (phase === "open") return { phase, canEditList: true, canOrder: true, message: null };
+  if (phase === "before") {
+    return { phase, canEditList: true, canOrder: false, message: `Ordering opens ${driveDayLabel(drive.opensAt)}.` };
+  }
+  const next = drive.nextOpens ? ` Next drive opens ${driveDateLabel(drive.nextOpens)}.` : "";
+  return {
+    phase,
+    canEditList: false,
+    canOrder: false,
+    message: `The Pantry Drive closed on ${driveDayLabel(drive.closesAt)}.${next}`,
+  };
+}
+
 export type CGDriveStrip = { lead: string; middle: string | null; action: string; to: "drive" | "register"; urgent: boolean };
 
 /** The strip above every Center Grove page; null while closed (the events banner returns). */

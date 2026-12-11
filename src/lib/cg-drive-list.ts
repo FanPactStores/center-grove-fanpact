@@ -98,6 +98,26 @@ export function clampHousehold(h: CGDriveHousehold): CGDriveHousehold {
   };
 }
 
+export type CGDriveHouseholdHint = { adults?: number; children?: number };
+
+/**
+ * The adults and kids chosen with "Build my list", read back from a link or from the
+ * account created on the way. Anything that is not a sensible whole number is dropped.
+ */
+export function parseHouseholdHint(raw: unknown): CGDriveHouseholdHint | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const source = raw as Record<string, unknown>;
+  const read = (key: string, min: number) => {
+    const value = source[key];
+    const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+    return typeof n === "number" && Number.isInteger(n) && n >= min && n <= MAX_PEOPLE ? n : undefined;
+  };
+  const adults = read("adults", 1);
+  const children = read("children", 0);
+  if (adults === undefined && children === undefined) return null;
+  return { ...(adults !== undefined ? { adults } : {}), ...(children !== undefined ? { children } : {}) };
+}
+
 type Skippable = Pick<CGDriveCatalogProduct, "drive_section" | "drive_subcategory">;
 
 /** True when the family chose to skip the product's section or subcategory. */

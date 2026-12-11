@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { CGCard, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
 import { CGDriveChecklist } from "@/components/fanpact/CGDriveChecklist";
 import { useCGSession } from "@/lib/cg-auth";
+import { parseHouseholdHint } from "@/lib/cg-drive-list";
 
 type DriveSearch = { step?: number; adults?: number; children?: number };
 
@@ -47,6 +48,8 @@ function PantryDrivePage() {
   const { ready, session } = useCGSession();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  // Numbers chosen with "Build my list" before the account existed, kept with the account.
+  const signupHint = parseHouseholdHint(session?.user.user_metadata["cg_household"]);
 
   return (
     <CGPageShell
@@ -77,7 +80,15 @@ function PantryDrivePage() {
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/center-grove/register">Create account</Link>
+              <Link
+                to="/center-grove/register"
+                search={{
+                  ...(search.adults !== undefined ? { adults: search.adults } : {}),
+                  ...(search.children !== undefined ? { children: search.children } : {}),
+                }}
+              >
+                Create account
+              </Link>
             </Button>
           </div>
         </CGCard>
@@ -89,6 +100,7 @@ function PantryDrivePage() {
           {...(search.adults !== undefined || search.children !== undefined
             ? { householdHint: { ...(search.adults !== undefined ? { adults: search.adults } : {}), ...(search.children !== undefined ? { children: search.children } : {}) } }
             : {})}
+          {...(signupHint ? { firstTimeHint: signupHint } : {})}
           onStep={(step) => void navigate({ to: ".", search: step > 0 ? { step } : {} })}
         />
       )}

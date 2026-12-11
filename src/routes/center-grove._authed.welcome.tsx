@@ -14,6 +14,8 @@ import {
 import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
 import { cgSaveDesignation } from "@/lib/cg-account.functions";
 import { cgCatalogQuery, cgMeQuery } from "@/lib/cg-account-queries";
+import { useCGSession } from "@/lib/cg-auth";
+import { parseHouseholdHint } from "@/lib/cg-drive-list";
 
 export const Route = createFileRoute("/center-grove/_authed/welcome")({
   head: () => ({
@@ -61,7 +63,13 @@ function WelcomePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cg", "me"] }),
   });
 
-  const toDashboard = () => void navigate({ to: "/center-grove/account" });
+  // Came from "Build my list": finish on the list's household step with the same numbers.
+  const { session } = useCGSession();
+  const householdHint = parseHouseholdHint(session?.user.user_metadata["cg_household"]);
+  const toDashboard = () =>
+    void (householdHint
+      ? navigate({ to: "/center-grove/pantry-drive", search: householdHint })
+      : navigate({ to: "/center-grove/account" }));
 
   if (step === "supporting") {
     return (
@@ -103,7 +111,7 @@ function WelcomePage() {
       </CGCard>
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={toDashboard} style={cgButtonStyle}>
-          {added > 0 ? "Go to my dashboard" : "Skip for now"}
+          {householdHint ? "Continue to my list" : added > 0 ? "Go to my dashboard" : "Skip for now"}
         </Button>
         <p className="text-xs text-muted-foreground">
           You can add another child from your dashboard at any time.

@@ -13,6 +13,7 @@ import {
   driveTotals,
   groupDriveCatalog,
   parseHousehold,
+  parseHouseholdHint,
   recommendedQty,
   setDriveItemQty,
   starterQty,
@@ -285,5 +286,20 @@ describe("Pantry Drive sections", () => {
       teen: false,
       skip: ["Baby"],
     });
+  });
+});
+
+describe("household numbers carried from Build my list", () => {
+  it("reads adults and kids from a link or from the new account", () => {
+    expect(parseHouseholdHint({ adults: 3, children: 4 })).toEqual({ adults: 3, children: 4 });
+    expect(parseHouseholdHint({ adults: "2", children: "0" })).toEqual({ adults: 2, children: 0 });
+    expect(parseHouseholdHint({ children: 1 })).toEqual({ children: 1 });
+  });
+  it("drops anything that is not a sensible number", () => {
+    expect(parseHouseholdHint({ adults: 0, children: -1 })).toBeNull();
+    expect(parseHouseholdHint({ adults: 99, children: 2.5 })).toBeNull();
+    expect(parseHouseholdHint({ adults: "" })).toBeNull();
+    expect(parseHouseholdHint(undefined)).toBeNull();
+    expect(parseHouseholdHint("2")).toBeNull();
   });
 });

@@ -1,5 +1,7 @@
 // Server-only Pantry Drive checkout. Every price and contribution is rebuilt
 // from the catalog and the family's own designation before Stripe is called.
+import { driveOrdering } from "./cg-drive-phase";
+import { readDriveStatus } from "./cg-drive-phase.server";
 import Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -246,6 +248,11 @@ async function ensureStripePrice({
 export async function createDriveCheckout({ supabase, userId, origin }: CheckoutInput): Promise<string> {
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user?.email) throw new Error("Please sign in again before checkout.");
+
+  // Ordering is only possible while the drive is open (the admin demo phase counts); nothing is created otherwise.
+  const status = await readDriveStatus();
+  const ordering = driveOrdering(status?.drive ?? null, Date.now());
+  if (!ordering.canOrder) throw new Error(ordering.message ?? "The Pantry Drive is closed.");
 
   const saved = await supabase.from("cg_drive_lists").select("cart").eq("user_id", userId).maybeSingle();
   if (saved.error) throw new Error("We couldn't load your Pantry Drive cart. Please try again.");

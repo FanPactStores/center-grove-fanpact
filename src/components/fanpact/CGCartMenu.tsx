@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { usd } from "@/lib/format";
 import { CG_DRIVE_CART_LABEL, driveOrderQuote } from "@/lib/cg-drive-order";
 import { cgDriveCartQuery, cgDriveProductsQuery } from "@/lib/cg-drive-queries";
+import { useCGDrive } from "@/lib/cg-drive-status";
 import { cgButtonStyle } from "./CGAccountUI";
 
 /**
@@ -16,6 +17,7 @@ import { cgButtonStyle } from "./CGAccountUI";
 export function CGCartMenu({ userId }: { userId: string | null }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { ordering } = useCGDrive();
   // Only read the drive cart once the menu is opened.
   const cartQuery = useQuery({ ...cgDriveCartQuery(userId ?? ""), enabled: open && userId !== null });
   const productsQuery = useQuery({ ...cgDriveProductsQuery, enabled: open && userId !== null });
@@ -81,11 +83,25 @@ export function CGCartMenu({ userId }: { userId: string | null }) {
               <p className="text-xs text-muted-foreground" data-testid="cg-cart-menu-drive">
                 {drive.count} {drive.count === 1 ? "item" : "items"} · {usd(drive.subtotal)}
               </p>
-              <Button asChild size="sm" className="w-full" style={cgButtonStyle}>
-                <Link to="/center-grove/pantry-drive/cart" onClick={close}>
-                  Pantry Drive checkout
-                </Link>
-              </Button>
+              {ordering.canOrder ? (
+                <Button asChild size="sm" className="w-full" style={cgButtonStyle}>
+                  <Link to="/center-grove/pantry-drive/cart" onClick={close}>
+                    Pantry Drive checkout
+                  </Link>
+                </Button>
+              ) : (
+                <>
+                  <Button size="sm" className="w-full" style={cgButtonStyle} disabled>
+                    Pantry Drive checkout
+                  </Button>
+                  <p className="text-xs font-semibold" data-testid="cg-cart-menu-locked">
+                    {ordering.message}
+                  </p>
+                  <Link to="/center-grove/pantry-drive/cart" onClick={close} className="text-xs font-semibold underline">
+                    View my Pantry Drive cart
+                  </Link>
+                </>
+              )}
             </>
           )}
         </section>
