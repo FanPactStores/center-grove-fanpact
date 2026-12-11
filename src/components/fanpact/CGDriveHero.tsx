@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCGSession } from "@/lib/cg-auth";
-import { driveDateLabel, driveDayLabel, type CGDrive, type CGDrivePhase } from "@/lib/cg-drive-phase";
+import { driveDateLabel, driveDateRangeLabel, driveDayLabel, type CGDrive, type CGDrivePhase } from "@/lib/cg-drive-phase";
 import { cgDriveNotifyMe } from "@/lib/cg-drive-phase.functions";
 
 const primary =
@@ -12,6 +12,11 @@ const primary =
 const primaryStyle = { background: "var(--brand-accent)", color: "var(--gold-foreground)" };
 const ghost =
   "inline-flex items-center justify-center gap-2 rounded-md border border-white/30 bg-white/5 px-5 py-3 text-sm font-semibold uppercase tracking-wider text-white backdrop-blur hover:bg-white/10";
+
+const DRIVE_INTRO_HEADING = "What is the Pantry Drive?";
+const DRIVE_INTRO_SHORT =
+  "Four times a year, Center Grove families stock up together. Because FanPact buys by the case, Pantry Drive prices come in below typical store prices, and the bigger margin means more goes to your student and their school.";
+const DRIVE_INTRO_FULL = `${DRIVE_INTRO_SHORT} Build your list once, pay at checkout, and pick everything up in one trip.`;
 
 function Stepper({ label, value, min, onChange }: { label: string; value: number; min: number; onChange: (n: number) => void }) {
   const clamp = (n: number) => Math.min(12, Math.max(min, n));
@@ -120,17 +125,53 @@ export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGD
       aria-labelledby="cg-drive-panel-title"
     >
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8 lg:py-14">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-white/75">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--brand-accent)" }} />
-            Quarterly Pantry Drive
+        {phase === "before" ? (
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-white/75">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--brand-accent)" }} />
+                Quarterly Pantry Drive
+              </div>
+              <h2 id="cg-drive-panel-title" className="mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[0.98] tracking-tight">
+                {headline}
+              </h2>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link to="/center-grove/register" className={primary} style={primaryStyle}>
+                  Create your account
+                </Link>
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/15 bg-white/5 p-5 sm:p-6" data-testid="cg-drive-explainer">
+              <h3 className="font-display text-xl tracking-tight text-white sm:text-2xl">{DRIVE_INTRO_HEADING}</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-white/85 sm:text-base">{DRIVE_INTRO_FULL}</p>
+              <p className="mt-3 border-t border-white/15 pt-3 text-sm font-semibold text-white">
+                Next drive: {driveDateRangeLabel(drive.opensAt, drive.closesAt)}. Create your account now so your list is ready on day one.
+              </p>
+            </div>
           </div>
-          <h2 id="cg-drive-panel-title" className="mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[0.98] tracking-tight">
-            {headline}
-          </h2>
+        ) : (
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-white/75">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--brand-accent)" }} />
+              Quarterly Pantry Drive
+            </div>
 
-          {phase === "open" ? (
-            <>
+            {phase === "closed" ? (
+              <div className="mt-4 max-w-2xl" data-testid="cg-drive-explainer">
+                <h3 className="font-display text-xl tracking-tight text-white sm:text-2xl">{DRIVE_INTRO_HEADING}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/85 sm:text-base">{DRIVE_INTRO_SHORT}</p>
+              </div>
+            ) : null}
+
+            <h2
+              id="cg-drive-panel-title"
+              className={`${phase === "closed" ? "mt-5" : "mt-3"} font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[0.98] tracking-tight`}
+            >
+              {headline}
+            </h2>
+
+            {phase === "open" ? (
+              <>
               <p className="mt-4 max-w-xl text-base text-white/85 md:text-lg">
                 Buying together lets us buy by the case, so you pay less than retail and more goes to your athlete.
               </p>
@@ -141,25 +182,18 @@ export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGD
                   Shop everyday products anytime
                 </Link>
               </p>
-            </>
-          ) : (
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              {phase === "before" ? (
-                <Link to="/center-grove/register" className={primary} style={primaryStyle}>
-                  Create your account
+              </>
+            ) : (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link to="/center-grove/shop" className={primary} style={primaryStyle}>
+                  <ShoppingBag className="h-4 w-4" />
+                  Shop everyday products
                 </Link>
-              ) : (
-                <>
-                  <Link to="/center-grove/shop" className={primary} style={primaryStyle}>
-                    <ShoppingBag className="h-4 w-4" />
-                    Shop everyday products
-                  </Link>
-                  <NotifyMe />
-                </>
-              )}
-            </div>
-          )}
-        </div>
+                <NotifyMe />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

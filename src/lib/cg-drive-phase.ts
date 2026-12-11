@@ -62,6 +62,27 @@ export function driveDateLabel(date: string): string {
   );
 }
 
+/** "January 7-31" (or "January 25-February 10" across months) in Central time. */
+export function driveDateRangeLabel(opensAt: string, closesAt: string): string {
+  const parts = (iso: string) => {
+    const list = new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      day: "numeric",
+      timeZone: CG_DRIVE_TIME_ZONE,
+    }).formatToParts(new Date(iso));
+    return {
+      month: list.find((p) => p.type === "month")?.value ?? "",
+      day: list.find((p) => p.type === "day")?.value ?? "",
+    };
+  };
+  const open = parts(opensAt);
+  const close = parts(closesAt);
+  if (open.month === close.month) {
+    return open.day === close.day ? `${open.month} ${open.day}` : `${open.month} ${open.day}-${close.day}`;
+  }
+  return `${open.month} ${open.day}-${close.month} ${close.day}`;
+}
+
 export type CGDriveOrdering = {
   phase: CGDrivePhase;
   /** Before and open: the family can build and edit the list. Closed: read-only. */

@@ -4,6 +4,7 @@ import {
   driveCalendarPhase,
   driveCountdown,
   driveDateLabel,
+  driveDateRangeLabel,
   driveDayLabel,
   driveOrdering,
   drivePhase,
@@ -67,6 +68,8 @@ describe("Pantry Drive countdown strip", () => {
   it("names the opening days in Central time", () => {
     expect(driveDayLabel(drive.opensAt)).toBe("January 7");
     expect(driveDateLabel("2027-04-07")).toBe("April 7");
+    expect(driveDateRangeLabel(drive.opensAt, drive.closesAt)).toBe("January 7-31");
+    expect(driveDateRangeLabel("2027-01-25T06:00:00Z", "2027-02-11T05:59:00Z")).toBe("January 25-February 10");
   });
 });
 

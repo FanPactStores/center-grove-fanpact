@@ -90,7 +90,14 @@ function RegisterPage() {
     <CGPageShell
       eyebrow="Center Grove account"
       title="Create your account"
-      intro="Accounts are only needed for the Pantry Drive. Everyday shopping stays open to everyone."
+      intro={
+        <>
+          Your account also lets you join our quarterly Pantry Drive, where buying by the case means lower prices and bigger contributions to your student and school.
+          <span className="mt-2 block opacity-80">
+            Accounts are only needed for the Pantry Drive. Everyday shopping stays open to everyone.
+          </span>
+        </>
+      }
     >
       <CGCard>
         {sentTo ? (
