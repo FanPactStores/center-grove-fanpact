@@ -10,6 +10,7 @@ import {
 } from "./cg-account-shared";
 import { cgAdminRoleQuery } from "./cg-admin-role";
 import { CG_GENERAL_SLUG, gradeLabel, schoolShareLabel } from "./cg-schools";
+import { cgActivityDisplayName } from "../data/center-grove-schools";
 
 export { ALLIANCE_FUND_NAME };
 
@@ -39,6 +40,7 @@ export const cgCatalogQuery = queryOptions({
     if (programs.error) throw new Error(programs.error.message);
     if (teams.error) throw new Error(teams.error.message);
     const activePrograms = new Set(programs.data.map((p) => p.slug));
+    const schoolSlugs = new Set(programs.data.filter((p) => p.kind === "school").map((p) => p.slug));
     return {
       programs: programs.data
         .map((p) => ({
@@ -54,7 +56,7 @@ export const cgCatalogQuery = queryOptions({
         .map((t) => ({
           programSlug: t.program_slug,
           slug: t.slug,
-          name: t.name,
+          name: schoolSlugs.has(t.program_slug) ? cgActivityDisplayName(t.program_slug, t.slug, t.name) : t.name,
           ageGroup: t.age_group,
           category: t.category,
         }))
@@ -166,7 +168,9 @@ export function describeDesignation(
 ): string {
   if (!designation || designation.type === "alliance" || !designation.targetId) return ALLIANCE_FUND_NAME;
   if (designation.type === "program") {
-    return catalog.programs.find((p) => p.slug === designation.targetId)?.name ?? ALLIANCE_FUND_NAME;
+    const program = catalog.programs.find((p) => p.slug === designation.targetId);
+    if (!program) return ALLIANCE_FUND_NAME;
+    return program.kind === "school" ? schoolShareLabel(program, null) : program.name;
   }
   if (designation.type === "team") {
     const parts = splitTeamKey(designation.targetId);

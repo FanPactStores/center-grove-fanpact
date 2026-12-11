@@ -1,3 +1,4 @@
+import { cgCurrentDesignation } from "@/lib/cg-designation";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { STORES } from "@/data/stores";
@@ -24,7 +25,7 @@ function Confirmation() {
   const { count: listCount } = useMyList("center-grove");
   // Cart items aren't passed through search params; show count from the user's list as a proxy
   const listMatches = listCount;
-  const { designation } = useDesignation("center-grove");
+  const designation = cgCurrentDesignation(useDesignation("center-grove").designation);
 
   const isGeneral = designation.kind === "general";
   const message = isGeneral

@@ -36,3 +36,5 @@
 - Remittance reads orders with the admin client only after an admin check, filtering `is_demo = false` in the query and in `remittanceReport`. Why: demo activity must never reach a treasurer's CSV.
 - A route with child routes renders `<Outlet />` or is an `.index.tsx` file. Why: the team page showed the league page.
 - One CG designation: Designate calls `useCGDesignation().set`, never `useDesignation("center-grove").set`; rules live in `src/lib/cg-designation.ts` (tested). Why: bar and orders agree.
+- A school's General activity keeps slug `general` and is named through `cgGeneralFundName` / `cgActivityDisplayName` (`src/data/center-grove-schools.ts`); never print a stored activity name for it. Browser-saved designations are shown through `cgCurrentDesignation`. Why: a rename must reach old snapshots and saved choices.
+- Center Grove home essentials tiles are `CGEverydayEssentialsGrid`; which products and photos a tile shows is `essentialsTileCells` (`src/lib/cg-essentials.ts`, tested). Why: `EverydayEssentialsGrid` is shared by other stores.

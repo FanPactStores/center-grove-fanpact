@@ -8,7 +8,7 @@
  * signed-in Designate change both. No database or browser APIs in here.
  */
 import { CG_ORGS, type CGOrg, type CGTeam } from "../data/center-grove-orgs";
-import { CG_SCHOOLS, type CGActivity, type CGSchool } from "../data/center-grove-schools";
+import { CG_SCHOOLS, cgGeneralFundName, type CGActivity, type CGSchool } from "../data/center-grove-schools";
 import { ALLIANCE_FUND_NAME, splitTeamKey, teamKey, type CGDesignationDTO } from "./cg-account-shared";
 import type { Designation } from "./designation";
 
@@ -21,9 +21,9 @@ export const CG_GENERAL_DESIGNATION: Designation = {
   code: "CENTER-GROVE-GENERAL",
 };
 
-/** Everyday designation for a whole school. */
+/** Everyday designation for a whole school: its General Fund. */
 export function cgSchoolDesignation(school: CGSchool): Designation {
-  return { kind: "team", name: school.name, subtitle: "School", code: school.designationCode };
+  return { kind: "team", name: cgGeneralFundName(school.slug), subtitle: school.name, code: school.designationCode };
 }
 
 /** Everyday designation for one activity of a school. */
@@ -124,6 +124,19 @@ export function cgDesignationFromChoice(choice: CGDesignationDTO | null, childre
   const org = CG_ORGS.find((o) => o.slug === parts.programSlug);
   const team = org?.teams.find((t) => t.slug === parts.teamSlug);
   return org && team ? cgTeamDesignation(org, team) : CG_GENERAL_DESIGNATION;
+}
+
+/**
+ * A designation as it should be shown today: a choice saved in a browser before a
+ * rename keeps its code, so its name is rebuilt from the current list. A family's
+ * child and anything unknown are returned untouched.
+ */
+export function cgCurrentDesignation(d: Designation): Designation {
+  if (d.kind === "general" || isCGChildDesignation(d)) return d;
+  const choice = cgChoiceFromDesignation(d);
+  if (!choice) return d;
+  const fresh = cgDesignationFromChoice(choice, []);
+  return fresh.kind === "general" ? d : { ...fresh, code: d.code };
 }
 
 /** No saved choice and the Alliance fund are the same choice. */

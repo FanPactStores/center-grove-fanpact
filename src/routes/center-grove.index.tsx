@@ -1,4 +1,4 @@
-import { EverydayEssentialsGrid } from "@/components/fanpact/EverydayEssentialsGrid";
+import { CGEverydayEssentialsGrid } from "@/components/fanpact/CGEverydayEssentialsGrid";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CGBrandHero } from "@/components/fanpact/CGBrandHero";
@@ -67,6 +67,9 @@ function CenterGroveHome() {
 
       <EnterprisePartnerBanner store="center-grove" />
 
+      {/* EVERYDAY ESSENTIALS */}
+      <CGEverydayEssentialsGrid id="everyday-essentials" />
+
       {/* CATEGORIES */}
       <section id="categories" className="mx-auto max-w-7xl px-4 py-24 lg:px-8">
         <div className="mb-3 text-center">
@@ -115,9 +118,6 @@ function CenterGroveHome() {
       {/* YOUR REGULARS — appears when list has 3+ items */}
       <YourRegulars store={store} />
 
-      {/* FEATURED PRODUCTS */}
-      <EverydayEssentialsGrid id="everyday-essentials" basePath={store.basePath} supportsName="Center Grove" />
-
       {/* HOW IT WORKS */}
       <section className="mx-auto max-w-7xl px-4 py-24 lg:px-8">
         <div className="mb-12 text-center">
@@ -132,7 +132,7 @@ function CenterGroveHome() {
         <div className="grid gap-6 md:grid-cols-3">
           {[
             { n: "1", t: "Pick Your School",
-              d: "Choose a school, then drill into the specific activity you want to support." },
+              d: "Choose a school, then drill into the specific activity and/or youth participant you want to support." },
             { n: "2", t: "Shop Everyday Products",
               d: "Browse the Center Grove storefront for the brands you already buy." },
             { n: "3", t: "Contributions Flow Automatically",

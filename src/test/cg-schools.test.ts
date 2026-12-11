@@ -64,8 +64,8 @@ describe("Center Grove schools: the list", () => {
       expect(s.activities[0]?.slug).toBe("general");
     }
     expect(getCGSchool("cghs")?.activities).toHaveLength(17);
-    expect(getCGSchool("cgmsn")?.activities.map((a) => a.name)).toEqual(["General", "Athletics", "Band", "Choir", "Clubs"]);
-    expect(getCGSchool("wge")?.activities.map((a) => a.name)).toEqual(["General", "Student Activities"]);
+    expect(getCGSchool("cgmsn")?.activities.map((a) => a.name)).toEqual(["CGMSN General Fund", "Athletics", "Band", "Choir", "Clubs"]);
+    expect(getCGSchool("wge")?.activities.map((a) => a.name)).toEqual(["WGE General Fund", "Student Activities"]);
   });
 });
 
@@ -169,8 +169,8 @@ describe("Center Grove schools: the order snapshot", () => {
   it("credits General by default, and when the chosen activity no longer exists", () => {
     for (const share of ["general", "", null, "gone"]) {
       const s = snap({ type: "child", target_id: "child-1" }, { ...CHILD, share_activity_slug: share });
-      expect(s.school).toMatchObject({ slug: "cghs", activitySlug: "general", activityName: "General" });
-      expect(s.childShareName).toBe("Center Grove High School");
+      expect(s.school).toMatchObject({ slug: "cghs", activitySlug: "general", activityName: "CGHS General Fund" });
+      expect(s.childShareName).toBe("CGHS General Fund");
     }
   });
 
@@ -190,8 +190,8 @@ describe("Center Grove schools: the order snapshot", () => {
   it("a school on its own is credited to General; an activity to itself", () => {
     expect(snap({ type: "program", target_id: "mge" })).toMatchObject({
       designation: "program",
-      designeeName: "Maple Grove Elementary",
-      school: { slug: "mge", payeeName: "Maple Grove Elementary Extracurricular Account", activitySlug: "general" },
+      designeeName: "MGE General Fund",
+      school: { slug: "mge", payeeName: "Maple Grove Elementary Extracurricular Account", activitySlug: "general", activityName: "MGE General Fund" },
     });
     expect(snap({ type: "team", target_id: "cgmsc/choir" })).toMatchObject({
       designation: "team",
@@ -257,8 +257,8 @@ describe("Center Grove schools: remittance totals", () => {
     expect(cghs).toMatchObject({ total: 15.45, orders: 4, payeeName: "Center Grove High School Extracurricular Account" });
     expect(cghs?.activities).toEqual([
       { slug: "band", name: "Band", total: 10.05, orders: 1 },
+      { slug: "general", name: "CGHS General Fund", total: 0.1, orders: 1 },
       { slug: "football", name: "Football", total: 5.3, orders: 2 },
-      { slug: "general", name: "General", total: 0.1, orders: 1 },
     ]);
     expect(report.find((g) => g.schoolSlug === "mge")?.total).toBe(7);
   });
@@ -287,8 +287,8 @@ describe("Center Grove schools: remittance totals", () => {
     expect(cghs && remittanceCsv(cghs).split("\r\n")).toEqual([
       "School,Payee,Drive quarter,Activity,Orders,School share",
       "Center Grove High School,Center Grove High School Extracurricular Account,2027-Q1,Band,1,10.05",
+      "Center Grove High School,Center Grove High School Extracurricular Account,2027-Q1,CGHS General Fund,1,0.10",
       "Center Grove High School,Center Grove High School Extracurricular Account,2027-Q1,Football,2,5.30",
-      "Center Grove High School,Center Grove High School Extracurricular Account,2027-Q1,General,1,0.10",
       "Center Grove High School,Center Grove High School Extracurricular Account,2027-Q1,Total,4,15.45",
       "",
     ]);

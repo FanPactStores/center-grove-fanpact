@@ -42,7 +42,7 @@ export const CG_SCHOOL_LEVEL_LABEL: Record<CGSchoolLevel, string> = {
 export const CG_ACTIVITY_CATEGORIES: CGActivityCategory[] = ["general", "athletics", "performing_arts", "club", "class"];
 
 export const CG_ACTIVITY_CATEGORY_LABEL: Record<CGActivityCategory, string> = {
-  general: "General",
+  general: "General Fund",
   athletics: "Athletics",
   performing_arts: "Performing Arts",
   club: "Clubs & Activities",
@@ -50,6 +50,13 @@ export const CG_ACTIVITY_CATEGORY_LABEL: Record<CGActivityCategory, string> = {
 };
 
 export const CG_GENERAL_ACTIVITY = "general";
+
+/** A school's General activity is shown as its General Fund: "CGHS General Fund". The slug stays "general". */
+export const cgGeneralFundName = (schoolSlug: string) => `${schoolSlug.toUpperCase()} General Fund`;
+
+/** The name to show for a school activity, whatever name was stored with it. */
+export const cgActivityDisplayName = (schoolSlug: string, activitySlug: string, storedName: string) =>
+  activitySlug === CG_GENERAL_ACTIVITY ? cgGeneralFundName(schoolSlug) : storedName;
 
 type Seed = [name: string, category: CGActivityCategory];
 
@@ -96,7 +103,7 @@ const school = (slug: string, name: string, shortName: string, level: CGSchoolLe
       const activitySlug = slugify(activityName);
       return {
         slug: activitySlug,
-        name: activityName,
+        name: cgActivityDisplayName(slug, activitySlug, activityName),
         category,
         designationCode: `${code}-${activitySlug.toUpperCase().replace(/-/g, "")}`,
       };

@@ -5,6 +5,7 @@
  * No database or browser APIs in here.
  */
 import { ALLIANCE_FUND_NAME, splitTeamKey, type CGDesignationType } from "./cg-account-shared";
+import { cgActivityDisplayName, cgGeneralFundName } from "../data/center-grove-schools";
 
 export const CG_GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
 export type CGGrade = (typeof CG_GRADES)[number];
@@ -71,12 +72,12 @@ export function validateSchoolChoice(
   };
 }
 
-/** "CGHS · Football", or the school's full name for its General activity. */
+/** "CGHS · Football", or "CGHS General Fund" for the school's General activity (the whole school). */
 export function schoolShareLabel(
-  school: { name: string; shortName: string },
+  school: { slug: string; shortName: string },
   activity: { slug: string; name: string } | null,
 ): string {
-  if (!activity || activity.slug === CG_GENERAL_SLUG) return school.name;
+  if (!activity || activity.slug === CG_GENERAL_SLUG) return cgGeneralFundName(school.slug);
   return `${school.shortName} · ${activity.name}`;
 }
 
@@ -155,23 +156,23 @@ function schoolSnapshot(
   const own = teams.filter((t) => t.program_slug === school.slug);
   const activity =
     own.find((t) => t.slug === (activitySlug || CG_GENERAL_SLUG)) ??
-    own.find((t) => t.slug === CG_GENERAL_SLUG) ?? { slug: CG_GENERAL_SLUG, name: "General" };
+    own.find((t) => t.slug === CG_GENERAL_SLUG) ?? { slug: CG_GENERAL_SLUG, name: cgGeneralFundName(school.slug) };
   return {
     snapshot: {
       slug: school.slug,
       name: school.name,
       payeeName: school.payee_name ?? `${school.name} Extracurricular Account`,
       activitySlug: activity.slug,
-      activityName: activity.name,
+      activityName: cgActivityDisplayName(school.slug, activity.slug, activity.name),
     },
-    label: schoolShareLabel({ name: school.name, shortName: school.short_name }, activity),
+    label: schoolShareLabel({ slug: school.slug, shortName: school.short_name }, activity),
   };
 }
 
 /**
  * Builds the designee snapshot for an order from the family's saved choice.
  * - Child: 80% to the guardian, 20% to the child's school, credited to the chosen activity.
- * - School or school activity: 100% there (a school on its own is credited to General).
+ * - School or school activity: 100% there (a school on its own is credited to its General Fund).
  * - League or league team: 100% there. Anything unknown falls back to the Alliance fund.
  */
 export function driveDesigneeSnapshot(input: {
@@ -198,7 +199,10 @@ export function driveDesigneeSnapshot(input: {
     const program = programs.find((p) => p.slug === designation.target_id);
     if (!program) return fallback;
     const base = { ...fallback, designation: "program" as const, designeeId: program.slug, designeeName: program.name };
-    return program.kind === "school" ? { ...base, school: schoolSnapshot(program, teams, null).snapshot } : base;
+    if (program.kind !== "school") return base;
+    // A school on its own is its General Fund.
+    const { snapshot, label } = schoolSnapshot(program, teams, null);
+    return { ...base, designeeName: label, school: snapshot };
   }
 
   if (designation.type === "team") {
@@ -298,7 +302,7 @@ export function remittanceReport(
       const byActivity = new Map<string, { name: string; cents: number; orders: number }>();
       for (const o of own) {
         const slug = o.activitySlug || CG_GENERAL_SLUG;
-        const entry = byActivity.get(slug) ?? { name: o.activityName || "General", cents: 0, orders: 0 };
+        const entry = byActivity.get(slug) ?? { name: cgActivityDisplayName(school.slug, slug, o.activityName || slug), cents: 0, orders: 0 };
         entry.cents += toCents(o.schoolContribution);
         entry.orders += 1;
         byActivity.set(slug, entry);

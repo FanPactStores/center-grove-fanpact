@@ -76,7 +76,7 @@ export function CGDesignationModal({
           <GraduationCap className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0">
             <span className="block truncate font-semibold">
-              {activity.slug === "general" ? "General (whole school)" : activity.name}
+              {activity.name}
             </span>
             {showSchool && <span className="block truncate text-xs text-muted-foreground">{school.name}</span>}
           </span>

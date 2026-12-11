@@ -6,7 +6,7 @@ import { cgSaveDesignation } from "./cg-account.functions";
 import { cgMeQuery, type CGMe } from "./cg-account-queries";
 import type { CGDesignationDTO } from "./cg-account-shared";
 import { useCGSession } from "./cg-auth";
-import { designateCG } from "./cg-designation";
+import { cgCurrentDesignation, designateCG } from "./cg-designation";
 import { setDesignation, useDesignation, type Designation } from "./designation";
 
 const SAVE_FAILED = "We couldn't save your choice right now. Please try again.";
@@ -33,7 +33,8 @@ export function useSaveCGAccountChoice() {
  * browser only. Resolves to whether the choice was saved.
  */
 export function useCGDesignation() {
-  const { designation, isCustom } = useDesignation("center-grove");
+  const { designation: stored, isCustom } = useDesignation("center-grove");
+  const designation = cgCurrentDesignation(stored);
   const { session } = useCGSession();
   const queryClient = useQueryClient();
   const saveAccount = useSaveCGAccountChoice();

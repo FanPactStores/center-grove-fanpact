@@ -18,6 +18,7 @@ import {
   type CGDesignationType,
 } from "@/lib/cg-account-shared";
 import { CG_GENERAL_SLUG } from "@/lib/cg-schools";
+import { cgGeneralFundName } from "@/data/center-grove-schools";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { cgSelectClass } from "./CGChildSchoolForm";
 
@@ -151,7 +152,7 @@ export function CGDesignationForm({
                     ))}
                   </select>
                   <select aria-label="School activity" value={activity} onChange={(e) => setActivity(e.target.value)} className={cgSelectClass}>
-                    <option value="">The whole school (General)</option>
+                    <option value="">{cgGeneralFundName(school)}</option>
                     {programTeams(catalog, school)
                       .filter((t) => t.slug !== CG_GENERAL_SLUG)
                       .map((t) => (

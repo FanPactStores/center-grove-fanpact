@@ -195,7 +195,7 @@ describe("Pantry Drive order snapshots use the account designation", () => {
     const { state, deps } = places({ account: { type: "program", targetId: "cgmsc" } });
     await designateCG(cgActivityDesignation(cghs, football), deps(false));
     const snapshot = orderSnapshot(state.account);
-    expect(snapshot.designeeName).toBe("Center Grove Middle School Central");
+    expect(snapshot.designeeName).toBe("CGMSC General Fund");
     expect(snapshot.school?.slug).toBe("cgmsc");
   });
 
