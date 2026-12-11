@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,12 +16,13 @@ import {
   reconcileCGDesignation,
 } from "@/lib/cg-designation";
 import { useCGDesignation, useSaveCGAccountChoice } from "@/lib/cg-designation-hooks";
-import { CG_THANKS_FLASH_MS, CG_THANKS_NOTICE_MS, changeNoticeText } from "@/lib/cg-thanks";
+import { CG_THANKS_FLASH_MS } from "@/lib/cg-thanks";
 import { announceCGThanks, clearCGThanks, rememberShoppingPage, useCGThanksPending } from "@/lib/cg-thanks-store";
 import { clearDesignation, setDesignation, useDesignation, type Designation } from "@/lib/designation";
 import { cgButtonStyle } from "./CGAccountUI";
 import { CGDesignationModal } from "./CGDesignationModal";
 import { StarterModal } from "./StarterModal";
+import { CGThanksNotice } from "./CGThanksNotice";
 import { CGThanksPanel } from "./CGThanksPanel";
 
 /** Which login this browser's designation was last settled with. */
@@ -170,26 +170,15 @@ export function CGDesignationBanner() {
   const href = useLocation({ select: (location) => location.href });
   useEffect(() => rememberShoppingPage(href), [href]);
 
-  // A later change: a small notice with Undo, and the bar lights up to show where the choice lives.
-  const setRef = useRef(set);
-  setRef.current = set;
+  // A later change: a small notice, and the bar lights up to show where the choice lives.
+  const noticeId = pending?.kind === "notice" ? pending.id : null;
   useEffect(() => {
-    if (!pending || pending.kind !== "notice") return;
-    const { previous } = pending;
-    toast(changeNoticeText(pending.designation), {
-      id: "cg-designation-notice",
-      duration: CG_THANKS_NOTICE_MS,
-      action: {
-        label: "Undo",
-        onClick: () =>
-          void setRef.current(previous, { quiet: true }).then((restored) => {
-            if (restored) highlight();
-          }),
-      },
-    });
-    clearCGThanks(pending.id);
-    highlight();
-  }, [pending]);
+    if (noticeId !== null) highlight();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noticeId]);
+  const closeNotice = useCallback(() => {
+    if (noticeId !== null) clearCGThanks(noticeId);
+  }, [noticeId]);
 
   return (
     <>
@@ -231,7 +220,7 @@ export function CGDesignationBanner() {
         onClose={() => setOpen(false)}
         onConfirm={(d) => {
           setOpen(false);
-          // The thank-you panel or the Undo notice follows; no second pop-up.
+          // The thank-you panel or the small notice follows; no second pop-up.
           void set(d);
         }}
         title="Choose your Center Grove designation"
@@ -244,6 +233,20 @@ export function CGDesignationBanner() {
             highlight();
           }}
           onBuildList={() => setStarterOpen(true)}
+        />
+      ) : null}
+      {pending?.kind === "notice" && !ask ? (
+        <CGThanksNotice
+          key={pending.id}
+          designation={pending.designation}
+          onClose={closeNotice}
+          onUndo={() => {
+            const { previous } = pending;
+            closeNotice();
+            void set(previous, { quiet: true }).then((restored) => {
+              if (restored) highlight();
+            });
+          }}
         />
       ) : null}
       <StarterModal open={starterOpen} storeId="center-grove" onClose={() => setStarterOpen(false)} />

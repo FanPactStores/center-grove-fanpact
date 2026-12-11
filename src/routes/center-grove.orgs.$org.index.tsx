@@ -2,7 +2,8 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { getCGOrg, type CGTeam } from "@/data/center-grove-orgs";
 import { CGDesignateButton } from "@/components/fanpact/CGSchoolUI";
-import { cgLeagueDesignation } from "@/lib/cg-designation";
+import { CGSupportingBar } from "@/components/fanpact/CGThanksNotice";
+import { cgLeagueDesignation, cgTeamDesignation } from "@/lib/cg-designation";
 
 export const Route = createFileRoute("/center-grove/orgs/$org/")({
   loader: ({ params }) => {
@@ -100,6 +101,7 @@ function OrgDetail() {
           ))}
         </div>
       </section>
+      <CGSupportingBar designations={[cgLeagueDesignation(org), ...org.teams.map((team) => cgTeamDesignation(org, team))]} />
     </main>
   );
 }

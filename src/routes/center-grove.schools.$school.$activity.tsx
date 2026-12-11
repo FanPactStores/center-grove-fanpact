@@ -1,5 +1,6 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { CGDesignateButton, cgActivityDesignation } from "@/components/fanpact/CGSchoolUI";
+import { CGSupportingBar } from "@/components/fanpact/CGThanksNotice";
 import { CG_ACTIVITY_CATEGORY_LABEL, getCGActivity, getCGSchool } from "@/data/center-grove-schools";
 
 export const Route = createFileRoute("/center-grove/schools/$school/$activity")({
@@ -98,6 +99,7 @@ function ActivityDetail() {
           </p>
         </div>
       </section>
+      <CGSupportingBar designations={[cgActivityDesignation(school, activity)]} />
     </main>
   );
 }

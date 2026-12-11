@@ -1,8 +1,10 @@
 /**
  * Center Grove: what a shopper sees after choosing who to support.
  *
- * The first choice gets a thank-you panel; every later change gets a small
- * "Now supporting ... - Undo" notice. Pure rules, shared by the screens and tests.
+ * The first choice, and every Designate button on a school, activity or league
+ * page, gets the thank-you panel; any other later change gets a small "Now
+ * supporting ... - Start shopping - Undo" notice. Pure rules, shared by the
+ * screens and tests.
  */
 import { getCGSchool } from "../data/center-grove-schools";
 import { CGEF_NAME, type CGDesignationDTO } from "./cg-account-shared";
@@ -11,13 +13,15 @@ import {
   isCGChildDesignation,
   isCGStudentDesignation,
   cgChoiceFromDesignation,
+  sameCGChoice,
   type CGDesignateResult,
 } from "./cg-designation";
 import { CG_STUDENT_ONLY_SLUG, schoolShareLabel } from "./cg-schools";
 import type { Designation } from "./designation";
 
-/** How long the "Now supporting ... - Undo" notice stays up. */
-export const CG_THANKS_NOTICE_MS = 6000;
+/** How long the "Now supporting ..." notice stays up when nobody points at or focuses it. */
+export const CG_THANKS_NOTICE_MS = 10000;
+export const START_SHOPPING_LABEL = "Start shopping";
 /** How long the green bar stays highlighted afterwards. */
 export const CG_THANKS_FLASH_MS = 2500;
 export const CG_SHOP_PATH = "/center-grove/shop";
@@ -85,6 +89,25 @@ export function startShoppingLabel(designee: CGThanksDesignee): string {
 
 export function changeNoticeText(designation: Designation): string {
   return `Now supporting ${designation.name}`;
+}
+
+/** The bar at the bottom of a school, activity or league page. */
+export function supportingBarText(designation: Designation): string {
+  return `Supporting ${designation.name}`;
+}
+
+/** Is `designation` the one the shopper supports now? Matched by what it points at, never by its name. */
+export function isCGDesignee(current: Designation, designation: Designation): boolean {
+  const mine = cgChoiceFromDesignation(designation);
+  return mine ? sameCGChoice(cgChoiceFromDesignation(current), mine) : current.code === designation.code;
+}
+
+/**
+ * The bottom bar shows once the shopper has made a choice and that choice is
+ * one of the designees offered on this page.
+ */
+export function supportingOnPage(input: { current: Designation; chosen: boolean; page: Designation[] }): boolean {
+  return input.chosen && input.page.some((d) => isCGDesignee(input.current, d));
 }
 
 export type CGThanksAction = "shop" | "drive" | "list" | "share";
@@ -163,7 +186,7 @@ export function thanksKind(input: { first: boolean; changed: boolean; celebrate?
 }
 
 export type CGThanksOptions = {
-  /** The end of registration: always the panel. */
+  /** The end of registration, and Designate on a school, activity or league page: always the panel. */
   celebrate?: boolean;
   /** Undo: restore without another notice. */
   quiet?: boolean;

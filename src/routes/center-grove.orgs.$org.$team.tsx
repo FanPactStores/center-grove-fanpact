@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { getCGOrg, getCGTeam } from "@/data/center-grove-orgs";
 import { CGDesignateButton } from "@/components/fanpact/CGSchoolUI";
+import { CGSupportingBar } from "@/components/fanpact/CGThanksNotice";
 import { cgTeamDesignation } from "@/lib/cg-designation";
 
 export const Route = createFileRoute("/center-grove/orgs/$org/$team")({
@@ -96,6 +97,7 @@ function TeamDetail() {
           </p>
         </div>
       </section>
+      <CGSupportingBar designations={[cgTeamDesignation(org, team)]} />
     </main>
   );
 }

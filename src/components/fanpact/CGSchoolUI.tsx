@@ -3,12 +3,15 @@ import { ArrowRight, Check } from "lucide-react";
 import { CG_SCHOOLS, CG_SCHOOL_LEVEL_LABEL } from "@/data/center-grove-schools";
 import { CG_ORGS } from "@/data/center-grove-orgs";
 import type { Designation } from "@/lib/designation";
-import { cgChoiceFromDesignation, sameCGChoice } from "@/lib/cg-designation";
 import { useCGDesignation } from "@/lib/cg-designation-hooks";
+import { isCGDesignee } from "@/lib/cg-thanks";
 
 export { cgActivityDesignation, cgSchoolDesignation } from "@/lib/cg-designation";
 
-/** Sets the shopper's designation (account and everyday when signed in); shows a tick once this is their choice. */
+/**
+ * Sets the shopper's designation (account and everyday when signed in); shows a tick once this is their choice.
+ * Used on school, activity and league pages, where every click ends with the full thank-you panel.
+ */
 export function CGDesignateButton({
   designation,
   label,
@@ -19,13 +22,12 @@ export function CGDesignateButton({
   size?: "sm" | "lg";
 }) {
   const { designation: current, set, pending } = useCGDesignation();
-  const mine = cgChoiceFromDesignation(designation);
-  const active = mine ? sameCGChoice(cgChoiceFromDesignation(current), mine) : current.code === designation.code;
+  const active = isCGDesignee(current, designation);
   const box = size === "lg" ? "px-5 py-3 text-sm" : "px-3 py-2 text-xs";
   return (
     <button
       type="button"
-      onClick={() => void set(designation)}
+      onClick={() => void set(designation, { celebrate: true })}
       disabled={pending}
       aria-pressed={active}
       className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold uppercase tracking-wider shadow-sm ${box}`}

@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CGDesignateButton, cgActivityDesignation, cgSchoolDesignation } from "@/components/fanpact/CGSchoolUI";
+import { CGSupportingBar } from "@/components/fanpact/CGThanksNotice";
 import { CGEF_NAME, CGEF_TAGLINE } from "@/lib/cg-account-shared";
 import { CG_CGEF_DESIGNATION } from "@/lib/cg-designation";
 import {
@@ -141,6 +142,13 @@ function SchoolDetail() {
           Family or a friend of a student? Ask the family for their personal link.
         </p>
       </section>
+      <CGSupportingBar
+        designations={[
+          cgSchoolDesignation(school),
+          ...school.activities.map((activity) => cgActivityDesignation(school, activity)),
+          CG_CGEF_DESIGNATION,
+        ]}
+      />
     </main>
   );
 }

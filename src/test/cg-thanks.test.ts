@@ -11,6 +11,9 @@ import {
 } from "../lib/cg-designation";
 import {
   CG_SHOP_PATH,
+  CG_THANKS_NOTICE_MS,
+  supportingBarText,
+  supportingOnPage,
   cgChildShareName,
   cgThanksDesignee,
   changeNoticeText,
@@ -140,6 +143,55 @@ describe("thank-you after choosing who to support", () => {
     await designate(alex, { celebrate: true });
     expect(state.shown.map((e) => e.kind)).toEqual(["panel"]);
     expect(state.account).toEqual({ type: "child", targetId: ALEX_ID });
+  });
+});
+
+describe("Designate on a school, activity or league page", () => {
+  it("shows the full panel the first time and again on a change", async () => {
+    const { state, designate } = world({ signedIn: false });
+    await designate(activity, { celebrate: true });
+    await designate(school, { celebrate: true });
+    await designate(activity, { celebrate: true });
+    expect(state.shown.map((e) => e.kind)).toEqual(["panel", "panel", "panel"]);
+    expect(state.shown.map((e) => e.designation.code)).toEqual([activity.code, school.code, activity.code]);
+  });
+
+  it("shows the panel again when the page's designee is already the choice", async () => {
+    const { state, designate } = world({ signedIn: true, account: { type: "program", targetId: "cghs" }, browser: school });
+    await designate(school, { celebrate: true });
+    expect(state.shown.map((e) => e.kind)).toEqual(["panel"]);
+  });
+
+  it("keeps the small notice for changes made elsewhere", async () => {
+    const { state, designate } = world({ signedIn: true, account: { type: "program", targetId: "cghs" }, browser: school });
+    await designate(activity);
+    expect(state.shown.map((e) => e.kind)).toEqual(["notice"]);
+    expect(CG_THANKS_NOTICE_MS).toBe(10000);
+  });
+});
+
+describe("the bottom bar on school, activity and league pages", () => {
+  it("shows once the current designee is one offered on the page", () => {
+    expect(supportingOnPage({ current: activity, chosen: true, page: [school, activity] })).toBe(true);
+    expect(supportingBarText(activity)).toBe(`Supporting ${activity.name}`);
+  });
+
+  it("matches the designee by what it points at, not by a saved name", () => {
+    expect(supportingOnPage({ current: { ...activity, name: "Old name" }, chosen: true, page: [activity] })).toBe(true);
+  });
+
+  it("stays away when the designee is elsewhere or nothing was chosen", () => {
+    expect(supportingOnPage({ current: activity, chosen: true, page: [school] })).toBe(false);
+    expect(supportingOnPage({ current: CG_GENERAL_DESIGNATION, chosen: false, page: [CG_GENERAL_DESIGNATION] })).toBe(false);
+  });
+});
+
+describe("Start shopping", () => {
+  it("goes to the shop when this tab has no earlier shopping page", () => {
+    expect(startShoppingTarget({ current: "/center-grove/schools/cghs", lastShopping: null })).toEqual({
+      stay: false,
+      href: "/center-grove/shop",
+    });
   });
 });
 
