@@ -131,6 +131,7 @@ import { Route as CauseWestSideChristianChurchShopIndexRouteImport } from './rou
 import { Route as CauseWestSideChristianChurchShopCategoryRouteImport } from './routes/cause.west-side-christian-church.shop.$category'
 import { Route as CauseWestSideChristianChurchSponsorsIndexRouteImport } from './routes/cause.west-side-christian-church.sponsors.index'
 import { Route as CenterGroveAuthedAdminApprovalsRouteImport } from './routes/center-grove._authed.admin.approvals'
+import { Route as CenterGroveAuthedAdminDriveRouteImport } from './routes/center-grove._authed.admin.drive'
 import { Route as CenterGroveAuthedAdminDriveProductsRouteImport } from './routes/center-grove._authed.admin.drive-products'
 import { Route as CenterGroveAuthedPantryDriveConfirmationRouteImport } from './routes/center-grove._authed.pantry-drive.confirmation'
 import { Route as CenterGroveOrgsOrgTeamRouteImport } from './routes/center-grove.orgs.$org.$team'
@@ -782,6 +783,12 @@ const CenterGroveAuthedAdminApprovalsRoute =
     path: '/admin/approvals',
     getParentRoute: () => CenterGroveAuthedRoute,
   } as any)
+const CenterGroveAuthedAdminDriveRoute =
+  CenterGroveAuthedAdminDriveRouteImport.update({
+    id: '/admin/drive',
+    path: '/admin/drive',
+    getParentRoute: () => CenterGroveAuthedRoute,
+  } as any)
 const CenterGroveAuthedAdminDriveProductsRoute =
   CenterGroveAuthedAdminDriveProductsRouteImport.update({
     id: '/admin/drive-products',
@@ -996,6 +1003,7 @@ export interface FileRoutesByFullPath {
   '/cause/west-side-christian-church/product/$slug': typeof CauseWestSideChristianChurchProductSlugRoute
   '/cause/west-side-christian-church/shop/$category': typeof CauseWestSideChristianChurchShopCategoryRoute
   '/center-grove/admin/approvals': typeof CenterGroveAuthedAdminApprovalsRoute
+  '/center-grove/admin/drive': typeof CenterGroveAuthedAdminDriveRoute
   '/center-grove/admin/drive-products': typeof CenterGroveAuthedAdminDriveProductsRoute
   '/center-grove/pantry-drive/confirmation': typeof CenterGroveAuthedPantryDriveConfirmationRoute
   '/center-grove/orgs/$org/$team': typeof CenterGroveOrgsOrgTeamRouteWithChildren
@@ -1128,6 +1136,7 @@ export interface FileRoutesByTo {
   '/cause/west-side-christian-church/product/$slug': typeof CauseWestSideChristianChurchProductSlugRoute
   '/cause/west-side-christian-church/shop/$category': typeof CauseWestSideChristianChurchShopCategoryRoute
   '/center-grove/admin/approvals': typeof CenterGroveAuthedAdminApprovalsRoute
+  '/center-grove/admin/drive': typeof CenterGroveAuthedAdminDriveRoute
   '/center-grove/admin/drive-products': typeof CenterGroveAuthedAdminDriveProductsRoute
   '/center-grove/pantry-drive/confirmation': typeof CenterGroveAuthedPantryDriveConfirmationRoute
   '/center-grove/orgs/$org/$team': typeof CenterGroveOrgsOrgTeamRouteWithChildren
@@ -1270,6 +1279,7 @@ export interface FileRoutesById {
   '/cause/west-side-christian-church/product/$slug': typeof CauseWestSideChristianChurchProductSlugRoute
   '/cause/west-side-christian-church/shop/$category': typeof CauseWestSideChristianChurchShopCategoryRoute
   '/center-grove/_authed/admin/approvals': typeof CenterGroveAuthedAdminApprovalsRoute
+  '/center-grove/_authed/admin/drive': typeof CenterGroveAuthedAdminDriveRoute
   '/center-grove/_authed/admin/drive-products': typeof CenterGroveAuthedAdminDriveProductsRoute
   '/center-grove/_authed/pantry-drive/confirmation': typeof CenterGroveAuthedPantryDriveConfirmationRoute
   '/center-grove/orgs/$org/$team': typeof CenterGroveOrgsOrgTeamRouteWithChildren
@@ -1412,6 +1422,7 @@ export interface FileRouteTypes {
     | '/cause/west-side-christian-church/product/$slug'
     | '/cause/west-side-christian-church/shop/$category'
     | '/center-grove/admin/approvals'
+    | '/center-grove/admin/drive'
     | '/center-grove/admin/drive-products'
     | '/center-grove/pantry-drive/confirmation'
     | '/center-grove/orgs/$org/$team'
@@ -1544,6 +1555,7 @@ export interface FileRouteTypes {
     | '/cause/west-side-christian-church/product/$slug'
     | '/cause/west-side-christian-church/shop/$category'
     | '/center-grove/admin/approvals'
+    | '/center-grove/admin/drive'
     | '/center-grove/admin/drive-products'
     | '/center-grove/pantry-drive/confirmation'
     | '/center-grove/orgs/$org/$team'
@@ -1685,6 +1697,7 @@ export interface FileRouteTypes {
     | '/cause/west-side-christian-church/product/$slug'
     | '/cause/west-side-christian-church/shop/$category'
     | '/center-grove/_authed/admin/approvals'
+    | '/center-grove/_authed/admin/drive'
     | '/center-grove/_authed/admin/drive-products'
     | '/center-grove/_authed/pantry-drive/confirmation'
     | '/center-grove/orgs/$org/$team'
@@ -2579,6 +2592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveAuthedAdminApprovalsRouteImport
       parentRoute: typeof CenterGroveAuthedRoute
     }
+    '/center-grove/_authed/admin/drive': {
+      id: '/center-grove/_authed/admin/drive'
+      path: '/admin/drive'
+      fullPath: '/center-grove/admin/drive'
+      preLoaderRoute: typeof CenterGroveAuthedAdminDriveRouteImport
+      parentRoute: typeof CenterGroveAuthedRoute
+    }
     '/center-grove/_authed/admin/drive-products': {
       id: '/center-grove/_authed/admin/drive-products'
       path: '/admin/drive-products'
@@ -2835,6 +2855,7 @@ interface CenterGroveAuthedRouteChildren {
   CenterGroveAuthedAccountRoute: typeof CenterGroveAuthedAccountRoute
   CenterGroveAuthedWelcomeRoute: typeof CenterGroveAuthedWelcomeRoute
   CenterGroveAuthedAdminApprovalsRoute: typeof CenterGroveAuthedAdminApprovalsRoute
+  CenterGroveAuthedAdminDriveRoute: typeof CenterGroveAuthedAdminDriveRoute
   CenterGroveAuthedAdminDriveProductsRoute: typeof CenterGroveAuthedAdminDriveProductsRoute
   CenterGroveAuthedPantryDriveConfirmationRoute: typeof CenterGroveAuthedPantryDriveConfirmationRoute
   CenterGroveAuthedPantryDriveOrdersOrderIdRoute: typeof CenterGroveAuthedPantryDriveOrdersOrderIdRoute
@@ -2844,6 +2865,7 @@ const CenterGroveAuthedRouteChildren: CenterGroveAuthedRouteChildren = {
   CenterGroveAuthedAccountRoute: CenterGroveAuthedAccountRoute,
   CenterGroveAuthedWelcomeRoute: CenterGroveAuthedWelcomeRoute,
   CenterGroveAuthedAdminApprovalsRoute: CenterGroveAuthedAdminApprovalsRoute,
+  CenterGroveAuthedAdminDriveRoute: CenterGroveAuthedAdminDriveRoute,
   CenterGroveAuthedAdminDriveProductsRoute:
     CenterGroveAuthedAdminDriveProductsRoute,
   CenterGroveAuthedPantryDriveConfirmationRoute:

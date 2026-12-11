@@ -12,13 +12,25 @@ import {
   isCGEmailNotConfirmedError,
 } from "@/lib/cg-email-confirmation";
 
-type SignInSearch = { confirmation?: "invalid" };
+type SignInSearch = { confirmation?: "invalid"; next?: "pantry-drive"; adults?: number; children?: number };
+
+const count = (raw: unknown, min: number) => {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= min && n <= 12 ? n : undefined;
+};
 
 export const Route = createFileRoute("/center-grove/sign-in")({
-  validateSearch: (search: Record<string, unknown>): SignInSearch =>
-    search.confirmation === "invalid" || hasCGConfirmationLinkError(search)
-      ? { confirmation: "invalid" }
-      : {},
+  validateSearch: (search: Record<string, unknown>): SignInSearch => {
+    const adults = count(search["adults"], 1);
+    const children = count(search["children"], 0);
+    return {
+      ...(search["confirmation"] === "invalid" || hasCGConfirmationLinkError(search) ? { confirmation: "invalid" as const } : {}),
+      // "Build my list" on the home page: sign in, then land on the household step with the numbers.
+      ...(search["next"] === "pantry-drive" ? { next: "pantry-drive" as const } : {}),
+      ...(adults !== undefined ? { adults } : {}),
+      ...(children !== undefined ? { children } : {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Sign in — Center Grove × FanPact" },
@@ -44,10 +56,23 @@ function SignInPage() {
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
 
-  // Already signed in: go straight to the dashboard.
+  const { next, adults, children } = search;
+  const goOn = () => {
+    if (next === "pantry-drive") {
+      return navigate({
+        to: "/center-grove/pantry-drive",
+        search: { ...(adults !== undefined ? { adults } : {}), ...(children !== undefined ? { children } : {}) },
+        replace: true,
+      });
+    }
+    return navigate({ to: "/center-grove/account", replace: true });
+  };
+
+  // Already signed in: go straight on (the dashboard, or the list that sent them here).
   useEffect(() => {
-    if (ready && session) void navigate({ to: "/center-grove/account", replace: true });
-  }, [ready, session, navigate]);
+    if (ready && session) void goOn();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, session, next, adults, children]);
 
   // Auth errors in a hash are client-only; replace them with a readable sign-in state.
   useEffect(() => {
@@ -80,7 +105,7 @@ function SignInPage() {
       }
       return;
     }
-    void navigate({ to: "/center-grove/account", replace: true });
+    void goOn();
   };
 
   const resendConfirmation = async () => {

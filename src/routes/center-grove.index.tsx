@@ -1,7 +1,8 @@
 import { EverydayEssentialsGrid } from "@/components/fanpact/EverydayEssentialsGrid";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ShoppingBag, LayoutGrid, Users } from "lucide-react";
-import cgHero from "@/assets/cg-community.jpg";
+import { ArrowRight } from "lucide-react";
+import { CGDriveHero, CGDriveHowItWorks } from "@/components/fanpact/CGDriveHero";
+import { useCGDrive } from "@/lib/cg-drive-status";
 import { STORES } from "@/data/stores";
 import { CATEGORIES } from "@/data/categories";
 import { CG_ORGS } from "@/data/center-grove-orgs";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/center-grove/")({
 
 function CenterGroveHome() {
   const store = STORES["center-grove"];
+  const { status, phase } = useCGDrive();
   const totalPlayers = CG_ORGS.reduce(
     (s, o) => s + o.teams.reduce((ss, t) => ss + t.playerCount, 0),
     0,
@@ -30,67 +32,9 @@ function CenterGroveHome() {
 
   return (
     <main className="bg-background">
-      {/* HERO */}
-      <section className="relative isolate overflow-hidden">
-        <img
-          src={cgHero}
-          alt="Youth athletes from Center Grove community sports at golden hour"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          width={1920}
-          height={1080}
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-black/45" />
+      <CGDriveHero phase={phase} drive={status?.drive ?? null} eyebrow={store.heroEyebrow} />
 
-        <div className="mx-auto max-w-7xl px-4 pb-28 pt-24 lg:px-8 lg:pt-32">
-          <div className="max-w-3xl text-white">
-            <div className="text-xs uppercase tracking-[0.22em] text-white/70">
-              {store.heroEyebrow}
-            </div>
-            <h1
-              className="mt-5 font-display text-[clamp(3rem,8vw,7rem)] leading-[0.92] tracking-tight"
-              style={{ color: "var(--brand-accent)" }}
-            >
-              Our families.<br />Our future.
-            </h1>
-            <p className="mt-6 max-w-xl text-base text-white/85 md:text-lg">
-              Shop the everyday products you already buy. 60% of net earnings flows directly to the
-              Center Grove team, club, or athlete you designate — no extra cost, no fundraising ask.
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a
-                href="#everyday-essentials"
-                className="inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold uppercase tracking-wider shadow-lg"
-                style={{ background: "var(--brand-accent)", color: "var(--gold-foreground)" }}
-              >
-                <ShoppingBag className="h-4 w-4" />
-                Shop Now
-              </a>
-              <Link
-                to="/center-grove/orgs"
-                className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white/5 px-5 py-3 text-sm font-semibold uppercase tracking-wider text-white backdrop-blur hover:bg-white/10"
-              >
-                <Users className="h-4 w-4" />
-                Designate a Team
-              </Link>
-              <a
-                href="#categories"
-                className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white/5 px-5 py-3 text-sm font-semibold uppercase tracking-wider text-white backdrop-blur hover:bg-white/10"
-              >
-                <LayoutGrid className="h-4 w-4" />
-                Shop Categories
-              </a>
-            </div>
-
-            <p className="mt-5 max-w-xl text-[11px] text-white/55">
-              Center Grove Community Alliance is a community storefront. Demo experience; all
-              products and contributions are illustrative.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <EnterprisePartnerBanner store="center-grove" />
+      {status && phase === "open" ? <CGDriveHowItWorks pickupEstimate={status.drive.pickupEstimate} /> : null}
 
       {/* ORG SELECTOR */}
       <section id="orgs" className="border-y border-border bg-[var(--surface-2)]">
@@ -147,6 +91,8 @@ function CenterGroveHome() {
           </div>
         </div>
       </section>
+
+      <EnterprisePartnerBanner store="center-grove" />
 
       {/* CATEGORIES */}
       <section id="categories" className="mx-auto max-w-7xl px-4 py-24 lg:px-8">

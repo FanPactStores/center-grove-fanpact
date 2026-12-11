@@ -60,8 +60,11 @@ export function CGStoreHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-50">
-      {/* TOP BAR */}
+    // Phones: only the row with the cart stays pinned; search, categories and the
+    // designation bar scroll away. From md up the whole header stays pinned as before.
+    <header className="contents md:sticky md:top-0 md:z-50 md:block">
+      {/* TOP BAR (+ phone menu) */}
+      <div className="sticky top-0 z-50 md:static" data-testid="cg-header-top">
       <div className="border-b border-border bg-[var(--surface)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 lg:px-8">
           <Link
@@ -154,6 +157,8 @@ export function CGStoreHeader() {
           </div>
         </div>
       )}
+
+      </div>
 
       {/* SEARCH ROW */}
       <div className="border-b border-border bg-muted/40 px-4 py-2.5 lg:px-8">

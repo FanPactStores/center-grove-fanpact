@@ -367,10 +367,13 @@ export function CGDriveChecklist({
   userId,
   step,
   onStep,
+  householdHint,
 }: {
   userId: string;
   step: number;
   onStep: (step: number) => void;
+  /** Adults and kids chosen on the home page; they prefill the household step. */
+  householdHint?: { adults?: number; children?: number };
 }) {
   const navigate = useNavigate();
   const productsQuery = useQuery(cgDriveProductsQuery);
@@ -437,7 +440,7 @@ export function CGDriveChecklist({
 
       {!household || !section ? (
         <HouseholdStep
-          initial={household ?? CG_DRIVE_DEFAULT_HOUSEHOLD}
+          initial={clampHousehold({ ...(household ?? CG_DRIVE_DEFAULT_HOUSEHOLD), ...householdHint })}
           benchmarks={benchmarks}
           isFirstTime={!household}
           onSubmit={(next) => {

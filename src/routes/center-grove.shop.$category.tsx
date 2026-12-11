@@ -101,27 +101,6 @@ function ButlerCategory() {
 
   return (
     <main className="bg-background">
-      {/* CATEGORY NAV STRIP */}
-      <div className="border-b border-border bg-[var(--brand)] text-white">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 lg:px-8">
-          {CATEGORIES.map((c) => (
-            <Link
-              key={c.slug}
-              to="/center-grove/shop/$category"
-              params={{ category: c.slug }}
-              className="shrink-0 rounded-full px-4 py-1.5 text-sm transition-colors hover:bg-white/10"
-              style={
-                c.slug === category.slug
-                  ? { background: "var(--brand-accent)", color: "white" }
-                  : { color: "rgba(255,255,255,0.85)" }
-              }
-            >
-              {c.name}
-            </Link>
-          ))}
-        </div>
-      </div>
-
       <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
         {/* BREADCRUMB */}
         <nav className="flex items-center gap-2 text-xs text-muted-foreground">

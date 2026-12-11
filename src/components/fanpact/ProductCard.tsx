@@ -6,6 +6,7 @@ import { productImage } from "@/data/products";
 import type { StoreId } from "@/data/stores";
 import { useMyList } from "@/lib/my-list";
 import { usd } from "@/lib/format";
+import { CGContributionBadge } from "./CGContributionBadge";
 
 export function ProductCard({
   product,
@@ -63,12 +64,16 @@ export function ProductCard({
             <Check className="h-3 w-3" /> On your list
           </div>
         )}
+        {inferredStore === "center-grove" ? (
+          <CGContributionBadge amount={product.contribution} />
+        ) : (
         <div
           className="absolute bottom-3 right-3 rounded-md px-2 py-1 text-[10px] font-bold tabular-nums shadow"
           style={{ background: "var(--community)", color: "var(--community-foreground)" }}
         >
           +{usd(product.contribution)}
         </div>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">

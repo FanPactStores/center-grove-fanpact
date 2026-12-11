@@ -4,12 +4,24 @@ import { CGCard, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccou
 import { CGDriveChecklist } from "@/components/fanpact/CGDriveChecklist";
 import { useCGSession } from "@/lib/cg-auth";
 
-type DriveSearch = { step?: number };
+type DriveSearch = { step?: number; adults?: number; children?: number };
+
+const count = (raw: unknown, min: number) => {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= min && n <= 12 ? n : undefined;
+};
 
 export const Route = createFileRoute("/center-grove/pantry-drive/")({
   validateSearch: (search: Record<string, unknown>): DriveSearch => {
     const step = Number(search["step"]);
-    return Number.isInteger(step) && step > 0 && step < 50 ? { step } : {};
+    // adults/children arrive from "Build my list" on the home page and prefill the household step.
+    const adults = count(search["adults"], 1);
+    const children = count(search["children"], 0);
+    return {
+      ...(Number.isInteger(step) && step > 0 && step < 50 ? { step } : {}),
+      ...(adults !== undefined ? { adults } : {}),
+      ...(children !== undefined ? { children } : {}),
+    };
   },
   head: () => ({
     meta: [
@@ -53,7 +65,16 @@ function PantryDrivePage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild style={cgButtonStyle}>
-              <Link to="/center-grove/sign-in">Sign in</Link>
+              <Link
+                to="/center-grove/sign-in"
+                search={{
+                  next: "pantry-drive",
+                  ...(search.adults !== undefined ? { adults: search.adults } : {}),
+                  ...(search.children !== undefined ? { children: search.children } : {}),
+                }}
+              >
+                Sign in
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/center-grove/register">Create account</Link>
@@ -65,6 +86,9 @@ function PantryDrivePage() {
           key={session.user.id}
           userId={session.user.id}
           step={search.step ?? 0}
+          {...(search.adults !== undefined || search.children !== undefined
+            ? { householdHint: { ...(search.adults !== undefined ? { adults: search.adults } : {}), ...(search.children !== undefined ? { children: search.children } : {}) } }
+            : {})}
           onStep={(step) => void navigate({ to: ".", search: step > 0 ? { step } : {} })}
         />
       )}

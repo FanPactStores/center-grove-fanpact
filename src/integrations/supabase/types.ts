@@ -101,6 +101,25 @@ export type Database = {
         }
         Relationships: []
       }
+      cg_drive_notify: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
       cg_drive_order_items: {
         Row: {
           brand: string
@@ -404,6 +423,43 @@ export type Database = {
           price_key?: string
           stripe_price_id?: string
           stripe_product_id?: string
+        }
+        Relationships: []
+      }
+      cg_drives: {
+        Row: {
+          closes_at: string
+          created_at: string
+          demo_phase: string
+          id: string
+          name: string
+          next_opens: string | null
+          opens_at: string
+          pickup_estimate: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closes_at: string
+          created_at?: string
+          demo_phase?: string
+          id: string
+          name: string
+          next_opens?: string | null
+          opens_at: string
+          pickup_estimate: string
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string
+          created_at?: string
+          demo_phase?: string
+          id?: string
+          name?: string
+          next_opens?: string | null
+          opens_at?: string
+          pickup_estimate?: string
+          updated_at?: string
         }
         Relationships: []
       }

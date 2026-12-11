@@ -12,3 +12,6 @@
 - [x] Card processing fee: exact gross-up formula verified with corrected $1.81/$3.30/$5.47 examples; full-cost coverage checked for every case (17 order tests passed).
 - [ ] Average-spend figures: waiting on the owner's numbers per section/subcategory.
 - [x] Receipt amounts (subtotal, card processing fee, tax, total) recorded from Stripe's own line items and shown on the confirmation page, order page and order history; verified with an Indiana test payment ($72.56 + $2.48 + $5.08 tax = $80.12, no tax on the fee).
+- [x] Drive phases (cg_drives, before/open/closed in Central time) with the admin "Demo phase" switch at /center-grove/admin/drive.
+- [x] Countdown strip, phase-aware home hero with "Build my list", "How the Pantry Drive works", new home order, "Notify me".
+- [x] Everyday badge "+$X to [designee]", single category strip, phone header pins only the cart row.

@@ -100,6 +100,9 @@ function AccountPage() {
             <Link to="/center-grove/admin/drive-products" className="text-sm font-semibold underline">
               Pantry Drive products
             </Link>
+            <Link to="/center-grove/admin/drive" className="text-sm font-semibold underline">
+              Pantry Drive dates
+            </Link>
           </>
         ) : null}
         <Button variant="outline" size="sm" onClick={signOut}>
