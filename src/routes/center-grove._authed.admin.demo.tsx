@@ -117,7 +117,7 @@ function DemoAdminPage() {
 
       <CGCard title="Reset demo data">
         <p className="text-sm text-muted-foreground">
-          Deletes the children, team changes, designations, saved drive lists and drive orders of demo accounts only, so the
+          Deletes the children (with their school selections), team changes, designations, saved drive lists and drive orders of demo accounts only, so the
           demo can be run again from the start. Demo logins and the roster are kept. Real accounts are never touched.
         </p>
         {confirming ? (

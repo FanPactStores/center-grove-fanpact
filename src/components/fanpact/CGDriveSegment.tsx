@@ -19,7 +19,7 @@ import {
 import type { CGDriveCatalogProduct } from "@/lib/cg-drive-products";
 import { cgButtonStyle } from "./CGAccountUI";
 import { CGDriveProductImage } from "./CGDriveProductImage";
-import { cgSelectClass } from "./CGTeamSelect";
+import { cgSelectClass } from "./CGChildSchoolForm";
 
 type Update = (change: (items: CGDriveItem[]) => CGDriveItem[]) => void;
 

@@ -96,7 +96,7 @@ function WelcomePage() {
     <CGPageShell
       eyebrow="Step 3 of 3"
       title="Add your child(ren)"
-      intro="Type your child's name exactly as their program has it. We'll check it against the program's list."
+      intro="Type your child's name exactly as their school has it. We'll check it against the school's list."
     >
       <CGCard>
         <CGAddChild

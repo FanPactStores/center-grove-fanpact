@@ -125,14 +125,14 @@
 
 /* ---------- CENTER GROVE THEME ---------- */
 [data-store="center-grove"] {
-  --brand: oklch(0.15 0.005 80);           /* Trojan black */
+  --brand: oklch(0.2 0.004 260);           /* charcoal */
   --brand-foreground: oklch(0.99 0 0);
-  --brand-accent: oklch(0.78 0.16 85);     /* Vegas gold */
-  --ink: oklch(0.13 0.005 80);
-  --surface: oklch(0.99 0.005 80);
-  --surface-2: oklch(0.96 0.012 85);
-  --gold: oklch(0.78 0.16 85);
-  --gold-foreground: oklch(0.15 0.005 80);
+  --brand-accent: #dc1f35;                 /* Center Grove red: 4.9:1 on white, 3.9:1 on charcoal (large text only there) */
+  --ink: oklch(0.15 0.004 260);
+  --surface: oklch(0.995 0 0);
+  --surface-2: oklch(0.965 0.003 20);
+  --gold: #dc1f35;
+  --gold-foreground: oklch(0.99 0 0);      /* white text on red */
 }
 
 /* ---------- STL LEGACY / KLUTCH THEME ---------- */

@@ -3,7 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { getCGOrg, type CGTeam } from "@/data/center-grove-orgs";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/center-grove/orgs/$org")({
+export const Route = createFileRoute("/center-grove/orgs/$org/")({
   loader: ({ params }) => {
     const org = getCGOrg(params.org);
     if (!org) throw notFound();

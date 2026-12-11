@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tansta
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { CGAddChild } from "@/components/fanpact/CGAddChild";
 import {
   CGAccountProblem,
@@ -15,25 +14,28 @@ import {
 } from "@/components/fanpact/CGAccountUI";
 import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
 import { CGDriveOrders } from "@/components/fanpact/CGDriveOrders";
-import { CGTeamSelect } from "@/components/fanpact/CGTeamSelect";
-import { cgSetChildTeam } from "@/lib/cg-account.functions";
+import { CGChildSchoolForm } from "@/components/fanpact/CGChildSchoolForm";
+import { cgConfirmChildSchool } from "@/lib/cg-account.functions";
 import {
   cgCatalogQuery,
   cgMeQuery,
   cgMyAdminRoleQuery,
-  childTeamKey,
+  ALLIANCE_FUND_NAME,
+  childSchoolLabel,
+  childShareLabel,
   describeDesignation,
-  teamLabel,
+  programTeams,
   type CGCatalog,
 } from "@/lib/cg-account-queries";
 import type { CGChildDTO } from "@/lib/cg-account-shared";
 import { cgSignOut } from "@/lib/cg-auth";
+import { CG_SCHOOL_REMINDER, needsSchoolConfirmation } from "@/lib/cg-schools";
 
 export const Route = createFileRoute("/center-grove/_authed/account")({
   head: () => ({
     meta: [
       { title: "My account — Center Grove × FanPact" },
-      { name: "description", content: "Your Center Grove guardian dashboard: children, teams and designation." },
+      { name: "description", content: "Your Center Grove guardian dashboard: children, schools and designation." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "My account — Center Grove × FanPact" },
       { property: "og:description", content: "Your Center Grove guardian dashboard and Pantry Drive order history." },
@@ -102,6 +104,9 @@ function AccountPage() {
             </Link>
             <Link to="/center-grove/admin/drive" className="text-sm font-semibold underline">
               Pantry Drive dates
+            </Link>
+            <Link to="/center-grove/admin/remittance" className="text-sm font-semibold underline">
+              School remittance
             </Link>
             <Link to="/center-grove/admin/demo" className="text-sm font-semibold underline">
               Demo tools
@@ -205,15 +210,19 @@ function AccountPage() {
 
 function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog }) {
   const queryClient = useQueryClient();
-  const setTeam = useServerFn(cgSetChildTeam);
+  const confirmSchool = useServerFn(cgConfirmChildSchool);
   const [editing, setEditing] = useState(false);
-  const [team, setTeamValue] = useState(childTeamKey(child));
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const selectId = `cg-team-${child.id}`;
+  // Checked against the visitor's clock after the page has loaded (this page never renders on the server).
+  const due = needsSchoolConfirmation(child, Date.now());
+  const hasSchool = !!child.schoolSlug && !!child.grade;
+  const activityNames = programTeams(catalog, child.schoolSlug ?? "")
+    .filter((a) => child.activities.includes(a.slug))
+    .map((a) => a.name);
 
-  const mutation = useMutation({
-    mutationFn: (value: string | null) => setTeam({ data: { childId: child.id, team: value } }),
+  const confirm = useMutation({
+    mutationFn: () => confirmSchool({ data: { childId: child.id } }),
     onMutate: () => {
       setError(null);
       setMessage(null);
@@ -222,22 +231,16 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
       setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again."),
     onSuccess: (result) => {
       if (!result.ok) {
-        setError("That team isn't available. Please pick another.");
+        setError("Please choose a school and grade first.");
         return;
       }
-      const label = teamLabel(catalog, result.child.programSlug, result.child.teamSlug);
-      setMessage(
-        result.changed
-          ? `Team change confirmed: ${child.firstName} is now ${label === "Student only" ? "Student only (no team)" : `on ${label}`}.`
-          : "No change — that's already their team.",
-      );
-      setEditing(false);
+      setMessage(`Thanks. ${child.firstName}'s school and grade are confirmed.`);
       void queryClient.invalidateQueries({ queryKey: ["cg", "me"] });
     },
   });
 
   return (
-    <li className="space-y-3 py-4 first:pt-0 last:pb-0">
+    <li className="space-y-3 py-4 first:pt-0 last:pb-0" data-testid="cg-child-row">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -246,9 +249,13 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
             </span>
             <CGStatusBadge status={child.status} />
           </div>
-          <div className="truncate text-sm text-muted-foreground">
-            {teamLabel(catalog, child.programSlug, child.teamSlug)}
-          </div>
+          <div className="truncate text-sm text-muted-foreground">{childSchoolLabel(catalog, child)}</div>
+          {hasSchool ? (
+            <div className="text-xs text-muted-foreground">
+              School share goes to {childShareLabel(catalog, child)}
+              {activityNames.length > 0 ? ` · Activities: ${activityNames.join(", ")}` : ""}
+            </div>
+          ) : null}
         </div>
         {!editing && child.status !== "rejected" ? (
           <Button
@@ -256,12 +263,11 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
             size="sm"
             className="shrink-0"
             onClick={() => {
-              setTeamValue(childTeamKey(child));
               setMessage(null);
               setEditing(true);
             }}
           >
-            Change team
+            {hasSchool ? "Change school" : "Choose school"}
           </Button>
         ) : null}
       </div>
@@ -275,28 +281,40 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
           This link wasn't approved. Email info@fanpact.net if you think that's a mistake.
         </p>
       ) : null}
+      {due && !editing ? (
+        <CGNotice>
+          <div className="space-y-2" data-testid="cg-school-reminder">
+            <p className="font-semibold">{CG_SCHOOL_REMINDER}</p>
+            <p className="text-xs">
+              {hasSchool
+                ? `Is ${child.firstName} still at ${childSchoolLabel(catalog, child)}?`
+                : `Tell us which school ${child.firstName} attends so the school share reaches it. Until then it goes to the ${ALLIANCE_FUND_NAME}.`}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {hasSchool ? (
+                <Button size="sm" disabled={confirm.isPending} style={cgButtonStyle} onClick={() => confirm.mutate()}>
+                  {confirm.isPending ? "Saving…" : "Yes, still correct"}
+                </Button>
+              ) : null}
+              <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+                {hasSchool ? "Update" : "Choose school"}
+              </Button>
+            </div>
+          </div>
+        </CGNotice>
+      ) : null}
       {message ? <CGNotice tone="success">{message}</CGNotice> : null}
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
       {editing ? (
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor={selectId}>Team for {child.firstName}</Label>
-            <CGTeamSelect id={selectId} catalog={catalog} value={team} onChange={setTeamValue} />
-          </div>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              disabled={mutation.isPending}
-              style={cgButtonStyle}
-              onClick={() => mutation.mutate(team || null)}
-            >
-              {mutation.isPending ? "Saving…" : "Save team"}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
-          </div>
-        </div>
+        <CGChildSchoolForm
+          catalog={catalog}
+          child={child}
+          onCancel={() => setEditing(false)}
+          onSaved={(saved) => {
+            setEditing(false);
+            setMessage(`Saved: ${saved.firstName} is at ${childSchoolLabel(catalog, saved)}.`);
+          }}
+        />
       ) : null}
     </li>
   );

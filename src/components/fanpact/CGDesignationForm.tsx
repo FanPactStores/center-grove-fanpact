@@ -3,16 +3,32 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { cgSaveDesignation } from "@/lib/cg-account.functions";
-import { ALLIANCE_FUND_NAME, type CGCatalog } from "@/lib/cg-account-queries";
-import type { CGChildDTO, CGDesignationDTO, CGDesignationType } from "@/lib/cg-account-shared";
+import {
+  ALLIANCE_FUND_NAME,
+  catalogLeagues,
+  catalogSchools,
+  programTeams,
+  type CGCatalog,
+} from "@/lib/cg-account-queries";
+import {
+  splitTeamKey,
+  teamKey,
+  type CGChildDTO,
+  type CGDesignationDTO,
+  type CGDesignationType,
+} from "@/lib/cg-account-shared";
+import { CG_GENERAL_SLUG } from "@/lib/cg-schools";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
-import { CGTeamSelect, cgSelectClass } from "./CGTeamSelect";
+import { cgSelectClass } from "./CGChildSchoolForm";
 
-const OPTIONS: Array<{ type: CGDesignationType; label: string; hint: string }> = [
+/** What the guardian sees; a school or league is saved as a program, an activity or team as a team. */
+type Choice = "alliance" | "school" | "league" | "child";
+
+const OPTIONS: Array<{ type: Choice; label: string; hint: string }> = [
   { type: "alliance", label: "The Alliance fund", hint: ALLIANCE_FUND_NAME },
-  { type: "program", label: "A program", hint: "Baseball, Choral Arts, Aquatics and more" },
-  { type: "team", label: "A team", hint: "One specific team or ensemble" },
-  { type: "child", label: "My child", hint: "Your own child, once they're on your account" },
+  { type: "school", label: "A school", hint: "One of the 9 Center Grove schools, or one of its activities" },
+  { type: "league", label: "A summer youth league", hint: "Baseball, Softball, Aquatics and more, or one of their teams" },
+  { type: "child", label: "My child", hint: "80% to you, 20% to your child's school" },
 ];
 
 /** "Who are you supporting?" — saved to the guardian's account. */
@@ -35,12 +51,21 @@ export function CGDesignationForm({
   const queryClient = useQueryClient();
   const save = useServerFn(cgSaveDesignation);
   const eligible = children.filter((c) => c.status !== "rejected");
+  const schools = catalogSchools(catalog);
+  const leagues = catalogLeagues(catalog);
 
-  const [type, setType] = useState<CGDesignationType>(current?.type ?? "alliance");
-  const [program, setProgram] = useState(
-    current?.type === "program" ? (current.targetId ?? "") : (catalog.programs[0]?.slug ?? ""),
-  );
-  const [team, setTeam] = useState(current?.type === "team" ? (current.targetId ?? "") : "");
+  // Work out which option the saved designation belongs to.
+  const parts = current?.type === "team" && current.targetId ? splitTeamKey(current.targetId) : null;
+  const currentProgram = current?.type === "program" ? current.targetId : (parts?.programSlug ?? null);
+  const currentKind = catalog.programs.find((p) => p.slug === currentProgram)?.kind ?? null;
+  const initial: Choice =
+    current?.type === "child" ? "child" : currentKind === "school" ? "school" : currentKind === "league" ? "league" : "alliance";
+
+  const [type, setType] = useState<Choice>(initial);
+  const [school, setSchool] = useState(currentKind === "school" ? (currentProgram ?? "") : (schools[0]?.slug ?? ""));
+  const [activity, setActivity] = useState(currentKind === "school" ? (parts?.teamSlug ?? "") : "");
+  const [league, setLeague] = useState(currentKind === "league" ? (currentProgram ?? "") : (leagues[0]?.slug ?? ""));
+  const [team, setTeam] = useState(currentKind === "league" ? (parts?.teamSlug ?? "") : "");
   const [child, setChild] = useState(
     current?.type === "child" ? (current.targetId ?? "") : (eligible[0]?.id ?? ""),
   );
@@ -63,21 +88,19 @@ export function CGDesignationForm({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (type === "alliance") return mutation.mutate({ type, targetId: null });
-    if (type === "program") {
-      if (!program) return setError("Choose a program.");
-      return mutation.mutate({ type, targetId: program });
-    }
-    if (type === "team") {
-      if (!team) return setError("Choose a team.");
-      return mutation.mutate({ type, targetId: team });
+    if (type === "alliance") return mutation.mutate({ type: "alliance", targetId: null });
+    if (type === "school" || type === "league") {
+      const program = type === "school" ? school : league;
+      const sub = type === "school" ? activity : team;
+      if (!program) return setError(type === "school" ? "Choose a school." : "Choose a league.");
+      return mutation.mutate(sub ? { type: "team", targetId: teamKey(program, sub) } : { type: "program", targetId: program });
     }
     if (eligible.length === 0) {
       if (onChooseNewChild) return onChooseNewChild();
       return setError("Add your child first, then choose them here.");
     }
     if (!child) return setError("Choose a child.");
-    return mutation.mutate({ type, targetId: child });
+    return mutation.mutate({ type: "child", targetId: child });
   };
 
   return (
@@ -110,29 +133,61 @@ export function CGDesignationForm({
                   <span className="block text-xs text-muted-foreground">{o.hint}</span>
                 </span>
               </label>
-              {active && o.type === "program" && (
-                <select
-                  aria-label="Program"
-                  value={program}
-                  onChange={(e) => setProgram(e.target.value)}
-                  className={`${cgSelectClass} mt-3`}
-                >
-                  {catalog.programs.map((p) => (
-                    <option key={p.slug} value={p.slug}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
+              {active && o.type === "school" && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <select
+                    aria-label="School"
+                    value={school}
+                    onChange={(e) => {
+                      setSchool(e.target.value);
+                      setActivity("");
+                    }}
+                    className={cgSelectClass}
+                  >
+                    {schools.map((p) => (
+                      <option key={p.slug} value={p.slug}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select aria-label="School activity" value={activity} onChange={(e) => setActivity(e.target.value)} className={cgSelectClass}>
+                    <option value="">The whole school (General)</option>
+                    {programTeams(catalog, school)
+                      .filter((t) => t.slug !== CG_GENERAL_SLUG)
+                      .map((t) => (
+                        <option key={t.slug} value={t.slug}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
               )}
-              {active && o.type === "team" && (
-                <div className="mt-3">
-                  <CGTeamSelect
-                    id="cg-designation-team"
-                    catalog={catalog}
-                    value={team}
-                    onChange={setTeam}
-                    includeStudentOnly={false}
-                  />
+              {active && o.type === "league" && (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <select
+                    aria-label="League"
+                    value={league}
+                    onChange={(e) => {
+                      setLeague(e.target.value);
+                      setTeam("");
+                    }}
+                    className={cgSelectClass}
+                  >
+                    {leagues.map((p) => (
+                      <option key={p.slug} value={p.slug}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select aria-label="League team" value={team} onChange={(e) => setTeam(e.target.value)} className={cgSelectClass}>
+                    <option value="">The whole league</option>
+                    {programTeams(catalog, league).map((t) => (
+                      <option key={t.slug} value={t.slug}>
+                        {t.name}
+                        {t.ageGroup ? ` (${t.ageGroup})` : ""}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               )}
               {active && o.type === "child" && eligible.length > 0 && (

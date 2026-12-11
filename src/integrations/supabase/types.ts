@@ -16,39 +16,54 @@ export type Database = {
     Tables: {
       cg_children: {
         Row: {
+          activities: string[]
           created_at: string
           first_name: string
+          grade: string | null
           guardian_email: string
           guardian_user_id: string
           id: string
           is_demo: boolean | null
           last_name: string
           program_slug: string | null
+          school_confirmed_at: string | null
+          school_slug: string | null
+          share_activity_slug: string
           status: string
           team_slug: string | null
         }
         ComputedFields: never
         Insert: {
+          activities?: string[]
           created_at?: string
           first_name: string
+          grade?: string | null
           guardian_email?: string
           guardian_user_id: string
           id?: string
           is_demo?: never
           last_name: string
           program_slug?: string | null
+          school_confirmed_at?: string | null
+          school_slug?: string | null
+          share_activity_slug?: string
           status?: string
           team_slug?: string | null
         }
         Update: {
+          activities?: string[]
           created_at?: string
           first_name?: string
+          grade?: string | null
           guardian_email?: string
           guardian_user_id?: string
           id?: string
           is_demo?: never
           last_name?: string
           program_slug?: string | null
+          school_confirmed_at?: string | null
+          school_slug?: string | null
+          share_activity_slug?: string
           status?: string
           team_slug?: string | null
         }
@@ -211,6 +226,12 @@ export type Database = {
           order_number: string
           order_type: string
           paid_at: string | null
+          school_activity_name: string | null
+          school_activity_slug: string | null
+          school_contribution: number
+          school_name: string | null
+          school_payee_name: string | null
+          school_slug: string | null
           status: string
           stripe_checkout_session_id: string | null
           stripe_payment_intent_id: string | null
@@ -244,6 +265,12 @@ export type Database = {
           order_number?: string
           order_type?: string
           paid_at?: string | null
+          school_activity_name?: string | null
+          school_activity_slug?: string | null
+          school_contribution?: number
+          school_name?: string | null
+          school_payee_name?: string | null
+          school_slug?: string | null
           status?: string
           stripe_checkout_session_id?: string | null
           stripe_payment_intent_id?: string | null
@@ -276,6 +303,12 @@ export type Database = {
           order_number?: string
           order_type?: string
           paid_at?: string | null
+          school_activity_name?: string | null
+          school_activity_slug?: string | null
+          school_contribution?: number
+          school_name?: string | null
+          school_payee_name?: string | null
+          school_slug?: string | null
           status?: string
           stripe_checkout_session_id?: string | null
           stripe_payment_intent_id?: string | null
@@ -476,11 +509,13 @@ export type Database = {
           created_at: string
           email_norm: string | null
           first_norm: string | null
+          grade: string | null
           guardian_email: string
           id: string
           is_demo: boolean | null
           last_norm: string | null
           program_slug: string | null
+          school_slug: string | null
         }
         ComputedFields: never
         Insert: {
@@ -489,11 +524,13 @@ export type Database = {
           created_at?: string
           email_norm?: never
           first_norm?: never
+          grade?: string | null
           guardian_email: string
           id?: string
           is_demo?: never
           last_norm?: never
           program_slug?: string | null
+          school_slug?: string | null
         }
         Update: {
           child_first_name?: string
@@ -501,11 +538,13 @@ export type Database = {
           created_at?: string
           email_norm?: never
           first_norm?: never
+          grade?: string | null
           guardian_email?: string
           id?: string
           is_demo?: never
           last_norm?: never
           program_slug?: string | null
+          school_slug?: string | null
         }
         Relationships: []
       }
@@ -515,7 +554,11 @@ export type Database = {
           created_at: string
           designation_code: string
           id: string
+          kind: string
+          level: string | null
           name: string
+          payee_name: string | null
+          payout_method: string
           short_name: string
           slug: string
           stripe_account_id: string | null
@@ -526,7 +569,11 @@ export type Database = {
           created_at?: string
           designation_code: string
           id?: string
+          kind?: string
+          level?: string | null
           name: string
+          payee_name?: string | null
+          payout_method?: string
           short_name: string
           slug: string
           stripe_account_id?: string | null
@@ -536,7 +583,11 @@ export type Database = {
           created_at?: string
           designation_code?: string
           id?: string
+          kind?: string
+          level?: string | null
           name?: string
+          payee_name?: string | null
+          payout_method?: string
           short_name?: string
           slug?: string
           stripe_account_id?: string | null
@@ -596,6 +647,7 @@ export type Database = {
         Row: {
           active: boolean
           age_group: string
+          category: string | null
           created_at: string
           designation_code: string
           id: string
@@ -608,6 +660,7 @@ export type Database = {
         Insert: {
           active?: boolean
           age_group?: string
+          category?: string | null
           created_at?: string
           designation_code: string
           id?: string
@@ -619,6 +672,7 @@ export type Database = {
         Update: {
           active?: boolean
           age_group?: string
+          category?: string | null
           created_at?: string
           designation_code?: string
           id?: string

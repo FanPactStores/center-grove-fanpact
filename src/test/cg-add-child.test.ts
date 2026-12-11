@@ -39,9 +39,12 @@ function memoryStore(emails: Record<string, string | null>) {
         guardianUserId: userId,
         firstName: tidyName(firstName),
         lastName: tidyName(lastName),
-        programSlug: null,
-        teamSlug: null,
         status,
+        schoolSlug: null,
+        grade: null,
+        activities: [],
+        shareActivitySlug: "general",
+        schoolConfirmedAt: null,
       };
       saved.push(child);
       return child;

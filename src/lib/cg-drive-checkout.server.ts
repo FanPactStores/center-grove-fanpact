@@ -6,8 +6,9 @@ import Stripe from "stripe";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
-import { splitTeamKey, type CGDesignationType } from "./cg-account-shared";
-const ALLIANCE_FUND_NAME = "Center Grove Community Alliance Fund";
+import type { CGDesignationType } from "./cg-account-shared";
+import { loadProgramRows } from "./cg-account.server";
+import { driveDesigneeSnapshot, driveSchoolShare, type CGDriveSnapshot, type CGSnapshotChild } from "./cg-schools";
 import { driveTotals, CG_DRIVE_MINIMUM } from "./cg-drive-list";
 import {
   driveCartAsItems,
@@ -80,17 +81,7 @@ function userMessage(error: unknown, fallback: string): Error {
   return new Error(detail ? `Stripe couldn't create the checkout: ${detail}` : fallback);
 }
 
-type Snapshot = {
-  designation: CGDesignationType;
-  designeeId: string | null;
-  designeeName: string;
-  childId: string | null;
-  childFirstName: string | null;
-  childProgramSlug: string | null;
-  childTeamSlug: string | null;
-  childTeamName: string | null;
-  teamStripeAccountId: string | null;
-};
+type Snapshot = CGDriveSnapshot & { teamStripeAccountId: string | null };
 
 async function teamPayoutAccount(programSlug: string, teamSlug: string): Promise<string | null> {
   const { data, error } = await supabaseAdmin.from("cg_teams")
@@ -99,95 +90,34 @@ async function teamPayoutAccount(programSlug: string, teamSlug: string): Promise
   return data?.stripe_account_id ?? null;
 }
 
+/** Reads the family's saved choice; who gets what is decided by driveDesigneeSnapshot (cg-schools.ts). */
 async function designationSnapshot(supabase: Client, userId: string): Promise<Snapshot> {
-  const fallback: Snapshot = {
-    designation: "alliance",
-    designeeId: null,
-    designeeName: ALLIANCE_FUND_NAME,
-    childId: null,
-    childFirstName: null,
-    childProgramSlug: null,
-    childTeamSlug: null,
-    childTeamName: null,
-    teamStripeAccountId: null,
-  };
   const { data: designation, error } = await supabase
     .from("cg_designations")
     .select("type, target_id")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error("We couldn't confirm your designation. Please try again.");
-  if (!designation) return fallback;
 
-  const type = designation.type as CGDesignationType;
-  if (type === "program" && designation.target_id) {
-    const { data: program } = await supabase
-      .from("cg_programs")
-      .select("name")
-      .eq("slug", designation.target_id)
-      .eq("active", true)
+  let child: CGSnapshotChild | null = null;
+  if (designation?.type === "child" && designation.target_id) {
+    const found = await supabase
+      .from("cg_children")
+      .select("id, first_name, last_name, status, school_slug, share_activity_slug")
+      .eq("id", designation.target_id)
+      .eq("guardian_user_id", userId)
       .maybeSingle();
-    return program
-      ? { ...fallback, designation: "program", designeeId: designation.target_id, designeeName: program.name }
-      : fallback;
+    if (found.error) throw new Error("We couldn't confirm your child's designation. Please try again.");
+    child = found.data;
   }
-
-  if (type === "team" && designation.target_id) {
-    const parts = splitTeamKey(designation.target_id);
-    if (!parts) return fallback;
-    const { data: team } = await supabase
-      .from("cg_teams")
-      .select("name, slug")
-      .eq("program_slug", parts.programSlug)
-      .eq("slug", parts.teamSlug)
-      .eq("active", true)
-      .maybeSingle();
-    return team
-      ? {
-          ...fallback,
-          designation: "team",
-          designeeId: designation.target_id,
-          designeeName: team.name,
-          teamStripeAccountId: await teamPayoutAccount(parts.programSlug, parts.teamSlug),
-        }
-      : fallback;
-  }
-
-  if (type !== "child" || !designation.target_id) return fallback;
-  const { data: child, error: childError } = await supabase
-    .from("cg_children")
-    .select("id, first_name, last_name, program_slug, team_slug, status")
-    .eq("id", designation.target_id)
-    .eq("guardian_user_id", userId)
-    .maybeSingle();
-  if (childError) throw new Error("We couldn't confirm your child's designation. Please try again.");
-  if (!child || child.status === "rejected") return fallback;
-
-  const snapshot: Snapshot = {
-    ...fallback,
-    designation: "child",
-    designeeId: child.id,
-    designeeName: `${child.first_name} ${child.last_name}`,
-    childId: child.id,
-    childFirstName: child.first_name,
-    childProgramSlug: child.program_slug,
-  };
-  if (!child.program_slug || !child.team_slug) {
-    // Owner's rule: Student only sends the team share to the Alliance fund.
-    return { ...snapshot, childTeamName: ALLIANCE_FUND_NAME };
-  }
-  const { data: team } = await supabase
-    .from("cg_teams")
-    .select("name, slug")
-    .eq("program_slug", child.program_slug)
-    .eq("slug", child.team_slug)
-    .eq("active", true)
-    .maybeSingle();
+  const rows = await loadProgramRows();
+  const snapshot = driveDesigneeSnapshot({ designation: designation ?? null, child, ...rows });
   return {
     ...snapshot,
-    childTeamSlug: child.team_slug,
-    childTeamName: team?.name ?? ALLIANCE_FUND_NAME,
-    teamStripeAccountId: team ? await teamPayoutAccount(child.program_slug, child.team_slug) : null,
+    // Schools are paid by ACH or check; only a league team designated directly has a payout account.
+    teamStripeAccountId: snapshot.leagueTeam
+      ? await teamPayoutAccount(snapshot.leagueTeam.programSlug, snapshot.leagueTeam.teamSlug)
+      : null,
   };
 }
 
@@ -300,10 +230,15 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
       designee_name: snapshot.designeeName,
       child_id: snapshot.childId,
       child_first_name: snapshot.childFirstName,
-      child_program_slug: snapshot.childProgramSlug,
-      child_team_slug: snapshot.childTeamSlug,
-      child_team_name: snapshot.childTeamName,
+      // child_team_name keeps its old meaning for display: where the 20% goes.
+      child_team_name: snapshot.childShareName,
       team_stripe_account_id: snapshot.teamStripeAccountId,
+      school_slug: snapshot.school?.slug ?? null,
+      school_name: snapshot.school?.name ?? null,
+      school_payee_name: snapshot.school?.payeeName ?? null,
+      school_activity_slug: snapshot.school?.activitySlug ?? null,
+      school_activity_name: snapshot.school?.activityName ?? null,
+      school_contribution: driveSchoolShare(snapshot, totals),
       subtotal: quote.subtotal,
       fee: quote.fee,
       tax: 0,

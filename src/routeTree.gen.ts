@@ -29,12 +29,14 @@ import { Route as ButlerMyListRouteImport } from './routes/butler.my-list'
 import { Route as ButlerTeamCardRouteImport } from './routes/butler.team-card'
 import { Route as CauseWestSideChristianChurchRouteImport } from './routes/cause.west-side-christian-church'
 import { Route as CenterGroveIndexRouteImport } from './routes/center-grove.index'
+import { Route as CenterGroveSchoolCodeRouteImport } from './routes/center-grove.$schoolCode'
 import { Route as CenterGroveAuthedRouteImport } from './routes/center-grove._authed'
 import { Route as CenterGroveCartRouteImport } from './routes/center-grove.cart'
 import { Route as CenterGroveCheckoutConfirmationRouteImport } from './routes/center-grove.checkout-confirmation'
 import { Route as CenterGroveMyListRouteImport } from './routes/center-grove.my-list'
 import { Route as CenterGroveRegisterRouteImport } from './routes/center-grove.register'
 import { Route as CenterGroveSignInRouteImport } from './routes/center-grove.sign-in'
+import { Route as CenterGroveSummerYouthLeaguesRouteImport } from './routes/center-grove.summer-youth-leagues'
 import { Route as CenterGroveTeamCardRouteImport } from './routes/center-grove.team-card'
 import { Route as CmnStJohnsRouteImport } from './routes/cmn.st-johns'
 import { Route as LegacyIndexRouteImport } from './routes/legacy.index'
@@ -83,11 +85,11 @@ import { Route as CenterGroveAuthedWelcomeRouteImport } from './routes/center-gr
 import { Route as CenterGroveEventsIndexRouteImport } from './routes/center-grove.events.index'
 import { Route as CenterGroveEventsSlugRouteImport } from './routes/center-grove.events.$slug'
 import { Route as CenterGroveOrgsIndexRouteImport } from './routes/center-grove.orgs.index'
-import { Route as CenterGroveOrgsOrgRouteImport } from './routes/center-grove.orgs.$org'
 import { Route as CenterGrovePantryDriveIndexRouteImport } from './routes/center-grove.pantry-drive.index'
 import { Route as CenterGrovePantryDriveCartRouteImport } from './routes/center-grove.pantry-drive.cart'
 import { Route as CenterGrovePantryDriveReviewRouteImport } from './routes/center-grove.pantry-drive.review'
 import { Route as CenterGroveProductSlugRouteImport } from './routes/center-grove.product.$slug'
+import { Route as CenterGroveSchoolsIndexRouteImport } from './routes/center-grove.schools.index'
 import { Route as CenterGroveShopIndexRouteImport } from './routes/center-grove.shop.index'
 import { Route as CenterGroveShopCategoryRouteImport } from './routes/center-grove.shop.$category'
 import { Route as CenterGroveSponsorsIndexRouteImport } from './routes/center-grove.sponsors.index'
@@ -134,8 +136,12 @@ import { Route as CenterGroveAuthedAdminApprovalsRouteImport } from './routes/ce
 import { Route as CenterGroveAuthedAdminDemoRouteImport } from './routes/center-grove._authed.admin.demo'
 import { Route as CenterGroveAuthedAdminDriveRouteImport } from './routes/center-grove._authed.admin.drive'
 import { Route as CenterGroveAuthedAdminDriveProductsRouteImport } from './routes/center-grove._authed.admin.drive-products'
+import { Route as CenterGroveAuthedAdminRemittanceRouteImport } from './routes/center-grove._authed.admin.remittance'
 import { Route as CenterGroveAuthedPantryDriveConfirmationRouteImport } from './routes/center-grove._authed.pantry-drive.confirmation'
+import { Route as CenterGroveOrgsOrgIndexRouteImport } from './routes/center-grove.orgs.$org.index'
 import { Route as CenterGroveOrgsOrgTeamRouteImport } from './routes/center-grove.orgs.$org.$team'
+import { Route as CenterGroveSchoolsSchoolIndexRouteImport } from './routes/center-grove.schools.$school.index'
+import { Route as CenterGroveSchoolsSchoolActivityRouteImport } from './routes/center-grove.schools.$school.$activity'
 import { Route as CenterGroveSponsorsSlugClaimRouteImport } from './routes/center-grove.sponsors.$slug.claim'
 import { Route as CmnStJohnsProductSlugRouteImport } from './routes/cmn.st-johns.product.$slug'
 import { Route as CmnStJohnsShopIndexRouteImport } from './routes/cmn.st-johns.shop.index'
@@ -254,6 +260,11 @@ const CenterGroveIndexRoute = CenterGroveIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CenterGroveRoute,
 } as any)
+const CenterGroveSchoolCodeRoute = CenterGroveSchoolCodeRouteImport.update({
+  id: '/$schoolCode',
+  path: '/$schoolCode',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
 const CenterGroveAuthedRoute = CenterGroveAuthedRouteImport.update({
   id: '/_authed',
   getParentRoute: () => CenterGroveRoute,
@@ -284,6 +295,12 @@ const CenterGroveSignInRoute = CenterGroveSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => CenterGroveRoute,
 } as any)
+const CenterGroveSummerYouthLeaguesRoute =
+  CenterGroveSummerYouthLeaguesRouteImport.update({
+    id: '/summer-youth-leagues',
+    path: '/summer-youth-leagues',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
 const CenterGroveTeamCardRoute = CenterGroveTeamCardRouteImport.update({
   id: '/team-card',
   path: '/team-card',
@@ -534,11 +551,6 @@ const CenterGroveOrgsIndexRoute = CenterGroveOrgsIndexRouteImport.update({
   path: '/orgs/',
   getParentRoute: () => CenterGroveRoute,
 } as any)
-const CenterGroveOrgsOrgRoute = CenterGroveOrgsOrgRouteImport.update({
-  id: '/orgs/$org',
-  path: '/orgs/$org',
-  getParentRoute: () => CenterGroveRoute,
-} as any)
 const CenterGrovePantryDriveIndexRoute =
   CenterGrovePantryDriveIndexRouteImport.update({
     id: '/pantry-drive/',
@@ -560,6 +572,11 @@ const CenterGrovePantryDriveReviewRoute =
 const CenterGroveProductSlugRoute = CenterGroveProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
+const CenterGroveSchoolsIndexRoute = CenterGroveSchoolsIndexRouteImport.update({
+  id: '/schools/',
+  path: '/schools/',
   getParentRoute: () => CenterGroveRoute,
 } as any)
 const CenterGroveShopIndexRoute = CenterGroveShopIndexRouteImport.update({
@@ -802,17 +819,40 @@ const CenterGroveAuthedAdminDriveProductsRoute =
     path: '/admin/drive-products',
     getParentRoute: () => CenterGroveAuthedRoute,
   } as any)
+const CenterGroveAuthedAdminRemittanceRoute =
+  CenterGroveAuthedAdminRemittanceRouteImport.update({
+    id: '/admin/remittance',
+    path: '/admin/remittance',
+    getParentRoute: () => CenterGroveAuthedRoute,
+  } as any)
 const CenterGroveAuthedPantryDriveConfirmationRoute =
   CenterGroveAuthedPantryDriveConfirmationRouteImport.update({
     id: '/pantry-drive/confirmation',
     path: '/pantry-drive/confirmation',
     getParentRoute: () => CenterGroveAuthedRoute,
   } as any)
-const CenterGroveOrgsOrgTeamRoute = CenterGroveOrgsOrgTeamRouteImport.update({
-  id: '/$team',
-  path: '/$team',
-  getParentRoute: () => CenterGroveOrgsOrgRoute,
+const CenterGroveOrgsOrgIndexRoute = CenterGroveOrgsOrgIndexRouteImport.update({
+  id: '/orgs/$org/',
+  path: '/orgs/$org/',
+  getParentRoute: () => CenterGroveRoute,
 } as any)
+const CenterGroveOrgsOrgTeamRoute = CenterGroveOrgsOrgTeamRouteImport.update({
+  id: '/orgs/$org/$team',
+  path: '/orgs/$org/$team',
+  getParentRoute: () => CenterGroveRoute,
+} as any)
+const CenterGroveSchoolsSchoolIndexRoute =
+  CenterGroveSchoolsSchoolIndexRouteImport.update({
+    id: '/schools/$school/',
+    path: '/schools/$school/',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
+const CenterGroveSchoolsSchoolActivityRoute =
+  CenterGroveSchoolsSchoolActivityRouteImport.update({
+    id: '/schools/$school/$activity',
+    path: '/schools/$school/$activity',
+    getParentRoute: () => CenterGroveRoute,
+  } as any)
 const CenterGroveSponsorsSlugClaimRoute =
   CenterGroveSponsorsSlugClaimRouteImport.update({
     id: '/claim',
@@ -908,11 +948,13 @@ export interface FileRoutesByFullPath {
   '/butler/my-list': typeof ButlerMyListRoute
   '/butler/team-card': typeof ButlerTeamCardRoute
   '/cause/west-side-christian-church': typeof CauseWestSideChristianChurchRouteWithChildren
+  '/center-grove/$schoolCode': typeof CenterGroveSchoolCodeRoute
   '/center-grove/cart': typeof CenterGroveCartRoute
   '/center-grove/checkout-confirmation': typeof CenterGroveCheckoutConfirmationRoute
   '/center-grove/my-list': typeof CenterGroveMyListRoute
   '/center-grove/register': typeof CenterGroveRegisterRoute
   '/center-grove/sign-in': typeof CenterGroveSignInRoute
+  '/center-grove/summer-youth-leagues': typeof CenterGroveSummerYouthLeaguesRoute
   '/center-grove/team-card': typeof CenterGroveTeamCardRoute
   '/cmn/st-johns': typeof CmnStJohnsRouteWithChildren
   '/legacy/cart': typeof LegacyCartRoute
@@ -953,7 +995,6 @@ export interface FileRoutesByFullPath {
   '/center-grove/account': typeof CenterGroveAuthedAccountRoute
   '/center-grove/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
-  '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
   '/center-grove/pantry-drive/cart': typeof CenterGrovePantryDriveCartRoute
   '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
@@ -988,6 +1029,7 @@ export interface FileRoutesByFullPath {
   '/center-grove/events/': typeof CenterGroveEventsIndexRoute
   '/center-grove/orgs/': typeof CenterGroveOrgsIndexRoute
   '/center-grove/pantry-drive/': typeof CenterGrovePantryDriveIndexRoute
+  '/center-grove/schools/': typeof CenterGroveSchoolsIndexRoute
   '/center-grove/shop/': typeof CenterGroveShopIndexRoute
   '/center-grove/sponsors/': typeof CenterGroveSponsorsIndexRoute
   '/cmn/st-johns/': typeof CmnStJohnsIndexRoute
@@ -1013,8 +1055,10 @@ export interface FileRoutesByFullPath {
   '/center-grove/admin/demo': typeof CenterGroveAuthedAdminDemoRoute
   '/center-grove/admin/drive': typeof CenterGroveAuthedAdminDriveRoute
   '/center-grove/admin/drive-products': typeof CenterGroveAuthedAdminDriveProductsRoute
+  '/center-grove/admin/remittance': typeof CenterGroveAuthedAdminRemittanceRoute
   '/center-grove/pantry-drive/confirmation': typeof CenterGroveAuthedPantryDriveConfirmationRoute
   '/center-grove/orgs/$org/$team': typeof CenterGroveOrgsOrgTeamRouteWithChildren
+  '/center-grove/schools/$school/$activity': typeof CenterGroveSchoolsSchoolActivityRoute
   '/center-grove/sponsors/$slug/claim': typeof CenterGroveSponsorsSlugClaimRoute
   '/cmn/st-johns/product/$slug': typeof CmnStJohnsProductSlugRoute
   '/cmn/st-johns/shop/$category': typeof CmnStJohnsShopCategoryRoute
@@ -1025,6 +1069,8 @@ export interface FileRoutesByFullPath {
   '/shamrocks/sponsors/$slug/claim': typeof ShamrocksSponsorsSlugClaimRoute
   '/cause/west-side-christian-church/shop/': typeof CauseWestSideChristianChurchShopIndexRoute
   '/cause/west-side-christian-church/sponsors/': typeof CauseWestSideChristianChurchSponsorsIndexRoute
+  '/center-grove/orgs/$org/': typeof CenterGroveOrgsOrgIndexRoute
+  '/center-grove/schools/$school/': typeof CenterGroveSchoolsSchoolIndexRoute
   '/cmn/st-johns/shop/': typeof CmnStJohnsShopIndexRoute
   '/cmn/st-johns/sponsors/': typeof CmnStJohnsSponsorsIndexRoute
   '/assa/orgs/$org/$team/$player': typeof AssaOrgsOrgTeamPlayerRoute
@@ -1043,12 +1089,14 @@ export interface FileRoutesByTo {
   '/butler/checkout-confirmation': typeof ButlerCheckoutConfirmationRoute
   '/butler/my-list': typeof ButlerMyListRoute
   '/butler/team-card': typeof ButlerTeamCardRoute
+  '/center-grove/$schoolCode': typeof CenterGroveSchoolCodeRoute
   '/center-grove': typeof CenterGroveIndexRoute
   '/center-grove/cart': typeof CenterGroveCartRoute
   '/center-grove/checkout-confirmation': typeof CenterGroveCheckoutConfirmationRoute
   '/center-grove/my-list': typeof CenterGroveMyListRoute
   '/center-grove/register': typeof CenterGroveRegisterRoute
   '/center-grove/sign-in': typeof CenterGroveSignInRoute
+  '/center-grove/summer-youth-leagues': typeof CenterGroveSummerYouthLeaguesRoute
   '/center-grove/team-card': typeof CenterGroveTeamCardRoute
   '/legacy/cart': typeof LegacyCartRoute
   '/legacy/checkout-confirmation': typeof LegacyCheckoutConfirmationRoute
@@ -1087,7 +1135,6 @@ export interface FileRoutesByTo {
   '/center-grove/account': typeof CenterGroveAuthedAccountRoute
   '/center-grove/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
-  '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
   '/center-grove/pantry-drive/cart': typeof CenterGrovePantryDriveCartRoute
   '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
@@ -1122,6 +1169,7 @@ export interface FileRoutesByTo {
   '/center-grove/events': typeof CenterGroveEventsIndexRoute
   '/center-grove/orgs': typeof CenterGroveOrgsIndexRoute
   '/center-grove/pantry-drive': typeof CenterGrovePantryDriveIndexRoute
+  '/center-grove/schools': typeof CenterGroveSchoolsIndexRoute
   '/center-grove/shop': typeof CenterGroveShopIndexRoute
   '/center-grove/sponsors': typeof CenterGroveSponsorsIndexRoute
   '/cmn/st-johns': typeof CmnStJohnsIndexRoute
@@ -1147,8 +1195,10 @@ export interface FileRoutesByTo {
   '/center-grove/admin/demo': typeof CenterGroveAuthedAdminDemoRoute
   '/center-grove/admin/drive': typeof CenterGroveAuthedAdminDriveRoute
   '/center-grove/admin/drive-products': typeof CenterGroveAuthedAdminDriveProductsRoute
+  '/center-grove/admin/remittance': typeof CenterGroveAuthedAdminRemittanceRoute
   '/center-grove/pantry-drive/confirmation': typeof CenterGroveAuthedPantryDriveConfirmationRoute
   '/center-grove/orgs/$org/$team': typeof CenterGroveOrgsOrgTeamRouteWithChildren
+  '/center-grove/schools/$school/$activity': typeof CenterGroveSchoolsSchoolActivityRoute
   '/center-grove/sponsors/$slug/claim': typeof CenterGroveSponsorsSlugClaimRoute
   '/cmn/st-johns/product/$slug': typeof CmnStJohnsProductSlugRoute
   '/cmn/st-johns/shop/$category': typeof CmnStJohnsShopCategoryRoute
@@ -1159,6 +1209,8 @@ export interface FileRoutesByTo {
   '/shamrocks/sponsors/$slug/claim': typeof ShamrocksSponsorsSlugClaimRoute
   '/cause/west-side-christian-church/shop': typeof CauseWestSideChristianChurchShopIndexRoute
   '/cause/west-side-christian-church/sponsors': typeof CauseWestSideChristianChurchSponsorsIndexRoute
+  '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgIndexRoute
+  '/center-grove/schools/$school': typeof CenterGroveSchoolsSchoolIndexRoute
   '/cmn/st-johns/shop': typeof CmnStJohnsShopIndexRoute
   '/cmn/st-johns/sponsors': typeof CmnStJohnsSponsorsIndexRoute
   '/assa/orgs/$org/$team/$player': typeof AssaOrgsOrgTeamPlayerRoute
@@ -1185,12 +1237,14 @@ export interface FileRoutesById {
   '/butler/my-list': typeof ButlerMyListRoute
   '/butler/team-card': typeof ButlerTeamCardRoute
   '/cause/west-side-christian-church': typeof CauseWestSideChristianChurchRouteWithChildren
+  '/center-grove/$schoolCode': typeof CenterGroveSchoolCodeRoute
   '/center-grove/_authed': typeof CenterGroveAuthedRouteWithChildren
   '/center-grove/cart': typeof CenterGroveCartRoute
   '/center-grove/checkout-confirmation': typeof CenterGroveCheckoutConfirmationRoute
   '/center-grove/my-list': typeof CenterGroveMyListRoute
   '/center-grove/register': typeof CenterGroveRegisterRoute
   '/center-grove/sign-in': typeof CenterGroveSignInRoute
+  '/center-grove/summer-youth-leagues': typeof CenterGroveSummerYouthLeaguesRoute
   '/center-grove/team-card': typeof CenterGroveTeamCardRoute
   '/cmn/st-johns': typeof CmnStJohnsRouteWithChildren
   '/legacy/cart': typeof LegacyCartRoute
@@ -1231,7 +1285,6 @@ export interface FileRoutesById {
   '/center-grove/_authed/account': typeof CenterGroveAuthedAccountRoute
   '/center-grove/_authed/welcome': typeof CenterGroveAuthedWelcomeRoute
   '/center-grove/events/$slug': typeof CenterGroveEventsSlugRoute
-  '/center-grove/orgs/$org': typeof CenterGroveOrgsOrgRouteWithChildren
   '/center-grove/pantry-drive/cart': typeof CenterGrovePantryDriveCartRoute
   '/center-grove/pantry-drive/review': typeof CenterGrovePantryDriveReviewRoute
   '/center-grove/product/$slug': typeof CenterGroveProductSlugRoute
@@ -1266,6 +1319,7 @@ export interface FileRoutesById {
   '/center-grove/events/': typeof CenterGroveEventsIndexRoute
   '/center-grove/orgs/': typeof CenterGroveOrgsIndexRoute
   '/center-grove/pantry-drive/': typeof CenterGrovePantryDriveIndexRoute
+  '/center-grove/schools/': typeof CenterGroveSchoolsIndexRoute
   '/center-grove/shop/': typeof CenterGroveShopIndexRoute
   '/center-grove/sponsors/': typeof CenterGroveSponsorsIndexRoute
   '/cmn/st-johns/': typeof CmnStJohnsIndexRoute
@@ -1291,8 +1345,10 @@ export interface FileRoutesById {
   '/center-grove/_authed/admin/demo': typeof CenterGroveAuthedAdminDemoRoute
   '/center-grove/_authed/admin/drive': typeof CenterGroveAuthedAdminDriveRoute
   '/center-grove/_authed/admin/drive-products': typeof CenterGroveAuthedAdminDriveProductsRoute
+  '/center-grove/_authed/admin/remittance': typeof CenterGroveAuthedAdminRemittanceRoute
   '/center-grove/_authed/pantry-drive/confirmation': typeof CenterGroveAuthedPantryDriveConfirmationRoute
   '/center-grove/orgs/$org/$team': typeof CenterGroveOrgsOrgTeamRouteWithChildren
+  '/center-grove/schools/$school/$activity': typeof CenterGroveSchoolsSchoolActivityRoute
   '/center-grove/sponsors/$slug/claim': typeof CenterGroveSponsorsSlugClaimRoute
   '/cmn/st-johns/product/$slug': typeof CmnStJohnsProductSlugRoute
   '/cmn/st-johns/shop/$category': typeof CmnStJohnsShopCategoryRoute
@@ -1303,6 +1359,8 @@ export interface FileRoutesById {
   '/shamrocks/sponsors/$slug/claim': typeof ShamrocksSponsorsSlugClaimRoute
   '/cause/west-side-christian-church/shop/': typeof CauseWestSideChristianChurchShopIndexRoute
   '/cause/west-side-christian-church/sponsors/': typeof CauseWestSideChristianChurchSponsorsIndexRoute
+  '/center-grove/orgs/$org/': typeof CenterGroveOrgsOrgIndexRoute
+  '/center-grove/schools/$school/': typeof CenterGroveSchoolsSchoolIndexRoute
   '/cmn/st-johns/shop/': typeof CmnStJohnsShopIndexRoute
   '/cmn/st-johns/sponsors/': typeof CmnStJohnsSponsorsIndexRoute
   '/assa/orgs/$org/$team/$player': typeof AssaOrgsOrgTeamPlayerRoute
@@ -1330,11 +1388,13 @@ export interface FileRouteTypes {
     | '/butler/my-list'
     | '/butler/team-card'
     | '/cause/west-side-christian-church'
+    | '/center-grove/$schoolCode'
     | '/center-grove/cart'
     | '/center-grove/checkout-confirmation'
     | '/center-grove/my-list'
     | '/center-grove/register'
     | '/center-grove/sign-in'
+    | '/center-grove/summer-youth-leagues'
     | '/center-grove/team-card'
     | '/cmn/st-johns'
     | '/legacy/cart'
@@ -1375,7 +1435,6 @@ export interface FileRouteTypes {
     | '/center-grove/account'
     | '/center-grove/welcome'
     | '/center-grove/events/$slug'
-    | '/center-grove/orgs/$org'
     | '/center-grove/pantry-drive/cart'
     | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
@@ -1410,6 +1469,7 @@ export interface FileRouteTypes {
     | '/center-grove/events/'
     | '/center-grove/orgs/'
     | '/center-grove/pantry-drive/'
+    | '/center-grove/schools/'
     | '/center-grove/shop/'
     | '/center-grove/sponsors/'
     | '/cmn/st-johns/'
@@ -1435,8 +1495,10 @@ export interface FileRouteTypes {
     | '/center-grove/admin/demo'
     | '/center-grove/admin/drive'
     | '/center-grove/admin/drive-products'
+    | '/center-grove/admin/remittance'
     | '/center-grove/pantry-drive/confirmation'
     | '/center-grove/orgs/$org/$team'
+    | '/center-grove/schools/$school/$activity'
     | '/center-grove/sponsors/$slug/claim'
     | '/cmn/st-johns/product/$slug'
     | '/cmn/st-johns/shop/$category'
@@ -1447,6 +1509,8 @@ export interface FileRouteTypes {
     | '/shamrocks/sponsors/$slug/claim'
     | '/cause/west-side-christian-church/shop/'
     | '/cause/west-side-christian-church/sponsors/'
+    | '/center-grove/orgs/$org/'
+    | '/center-grove/schools/$school/'
     | '/cmn/st-johns/shop/'
     | '/cmn/st-johns/sponsors/'
     | '/assa/orgs/$org/$team/$player'
@@ -1465,12 +1529,14 @@ export interface FileRouteTypes {
     | '/butler/checkout-confirmation'
     | '/butler/my-list'
     | '/butler/team-card'
+    | '/center-grove/$schoolCode'
     | '/center-grove'
     | '/center-grove/cart'
     | '/center-grove/checkout-confirmation'
     | '/center-grove/my-list'
     | '/center-grove/register'
     | '/center-grove/sign-in'
+    | '/center-grove/summer-youth-leagues'
     | '/center-grove/team-card'
     | '/legacy/cart'
     | '/legacy/checkout-confirmation'
@@ -1509,7 +1575,6 @@ export interface FileRouteTypes {
     | '/center-grove/account'
     | '/center-grove/welcome'
     | '/center-grove/events/$slug'
-    | '/center-grove/orgs/$org'
     | '/center-grove/pantry-drive/cart'
     | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
@@ -1544,6 +1609,7 @@ export interface FileRouteTypes {
     | '/center-grove/events'
     | '/center-grove/orgs'
     | '/center-grove/pantry-drive'
+    | '/center-grove/schools'
     | '/center-grove/shop'
     | '/center-grove/sponsors'
     | '/cmn/st-johns'
@@ -1569,8 +1635,10 @@ export interface FileRouteTypes {
     | '/center-grove/admin/demo'
     | '/center-grove/admin/drive'
     | '/center-grove/admin/drive-products'
+    | '/center-grove/admin/remittance'
     | '/center-grove/pantry-drive/confirmation'
     | '/center-grove/orgs/$org/$team'
+    | '/center-grove/schools/$school/$activity'
     | '/center-grove/sponsors/$slug/claim'
     | '/cmn/st-johns/product/$slug'
     | '/cmn/st-johns/shop/$category'
@@ -1581,6 +1649,8 @@ export interface FileRouteTypes {
     | '/shamrocks/sponsors/$slug/claim'
     | '/cause/west-side-christian-church/shop'
     | '/cause/west-side-christian-church/sponsors'
+    | '/center-grove/orgs/$org'
+    | '/center-grove/schools/$school'
     | '/cmn/st-johns/shop'
     | '/cmn/st-johns/sponsors'
     | '/assa/orgs/$org/$team/$player'
@@ -1606,12 +1676,14 @@ export interface FileRouteTypes {
     | '/butler/my-list'
     | '/butler/team-card'
     | '/cause/west-side-christian-church'
+    | '/center-grove/$schoolCode'
     | '/center-grove/_authed'
     | '/center-grove/cart'
     | '/center-grove/checkout-confirmation'
     | '/center-grove/my-list'
     | '/center-grove/register'
     | '/center-grove/sign-in'
+    | '/center-grove/summer-youth-leagues'
     | '/center-grove/team-card'
     | '/cmn/st-johns'
     | '/legacy/cart'
@@ -1652,7 +1724,6 @@ export interface FileRouteTypes {
     | '/center-grove/_authed/account'
     | '/center-grove/_authed/welcome'
     | '/center-grove/events/$slug'
-    | '/center-grove/orgs/$org'
     | '/center-grove/pantry-drive/cart'
     | '/center-grove/pantry-drive/review'
     | '/center-grove/product/$slug'
@@ -1687,6 +1758,7 @@ export interface FileRouteTypes {
     | '/center-grove/events/'
     | '/center-grove/orgs/'
     | '/center-grove/pantry-drive/'
+    | '/center-grove/schools/'
     | '/center-grove/shop/'
     | '/center-grove/sponsors/'
     | '/cmn/st-johns/'
@@ -1712,8 +1784,10 @@ export interface FileRouteTypes {
     | '/center-grove/_authed/admin/demo'
     | '/center-grove/_authed/admin/drive'
     | '/center-grove/_authed/admin/drive-products'
+    | '/center-grove/_authed/admin/remittance'
     | '/center-grove/_authed/pantry-drive/confirmation'
     | '/center-grove/orgs/$org/$team'
+    | '/center-grove/schools/$school/$activity'
     | '/center-grove/sponsors/$slug/claim'
     | '/cmn/st-johns/product/$slug'
     | '/cmn/st-johns/shop/$category'
@@ -1724,6 +1798,8 @@ export interface FileRouteTypes {
     | '/shamrocks/sponsors/$slug/claim'
     | '/cause/west-side-christian-church/shop/'
     | '/cause/west-side-christian-church/sponsors/'
+    | '/center-grove/orgs/$org/'
+    | '/center-grove/schools/$school/'
     | '/cmn/st-johns/shop/'
     | '/cmn/st-johns/sponsors/'
     | '/assa/orgs/$org/$team/$player'
@@ -1891,6 +1967,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveIndexRouteImport
       parentRoute: typeof CenterGroveRoute
     }
+    '/center-grove/$schoolCode': {
+      id: '/center-grove/$schoolCode'
+      path: '/$schoolCode'
+      fullPath: '/center-grove/$schoolCode'
+      preLoaderRoute: typeof CenterGroveSchoolCodeRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
     '/center-grove/_authed': {
       id: '/center-grove/_authed'
       path: ''
@@ -1931,6 +2014,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/center-grove/sign-in'
       preLoaderRoute: typeof CenterGroveSignInRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/summer-youth-leagues': {
+      id: '/center-grove/summer-youth-leagues'
+      path: '/summer-youth-leagues'
+      fullPath: '/center-grove/summer-youth-leagues'
+      preLoaderRoute: typeof CenterGroveSummerYouthLeaguesRouteImport
       parentRoute: typeof CenterGroveRoute
     }
     '/center-grove/team-card': {
@@ -2269,13 +2359,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveOrgsIndexRouteImport
       parentRoute: typeof CenterGroveRoute
     }
-    '/center-grove/orgs/$org': {
-      id: '/center-grove/orgs/$org'
-      path: '/orgs/$org'
-      fullPath: '/center-grove/orgs/$org'
-      preLoaderRoute: typeof CenterGroveOrgsOrgRouteImport
-      parentRoute: typeof CenterGroveRoute
-    }
     '/center-grove/pantry-drive/': {
       id: '/center-grove/pantry-drive/'
       path: '/pantry-drive'
@@ -2302,6 +2385,13 @@ declare module '@tanstack/react-router' {
       path: '/product/$slug'
       fullPath: '/center-grove/product/$slug'
       preLoaderRoute: typeof CenterGroveProductSlugRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/schools/': {
+      id: '/center-grove/schools/'
+      path: '/schools'
+      fullPath: '/center-grove/schools/'
+      preLoaderRoute: typeof CenterGroveSchoolsIndexRouteImport
       parentRoute: typeof CenterGroveRoute
     }
     '/center-grove/shop/': {
@@ -2626,6 +2716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveAuthedAdminDriveProductsRouteImport
       parentRoute: typeof CenterGroveAuthedRoute
     }
+    '/center-grove/_authed/admin/remittance': {
+      id: '/center-grove/_authed/admin/remittance'
+      path: '/admin/remittance'
+      fullPath: '/center-grove/admin/remittance'
+      preLoaderRoute: typeof CenterGroveAuthedAdminRemittanceRouteImport
+      parentRoute: typeof CenterGroveAuthedRoute
+    }
     '/center-grove/_authed/pantry-drive/confirmation': {
       id: '/center-grove/_authed/pantry-drive/confirmation'
       path: '/pantry-drive/confirmation'
@@ -2633,12 +2730,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CenterGroveAuthedPantryDriveConfirmationRouteImport
       parentRoute: typeof CenterGroveAuthedRoute
     }
+    '/center-grove/orgs/$org/': {
+      id: '/center-grove/orgs/$org/'
+      path: '/orgs/$org'
+      fullPath: '/center-grove/orgs/$org/'
+      preLoaderRoute: typeof CenterGroveOrgsOrgIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
     '/center-grove/orgs/$org/$team': {
       id: '/center-grove/orgs/$org/$team'
-      path: '/$team'
+      path: '/orgs/$org/$team'
       fullPath: '/center-grove/orgs/$org/$team'
       preLoaderRoute: typeof CenterGroveOrgsOrgTeamRouteImport
-      parentRoute: typeof CenterGroveOrgsOrgRoute
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/schools/$school/': {
+      id: '/center-grove/schools/$school/'
+      path: '/schools/$school'
+      fullPath: '/center-grove/schools/$school/'
+      preLoaderRoute: typeof CenterGroveSchoolsSchoolIndexRouteImport
+      parentRoute: typeof CenterGroveRoute
+    }
+    '/center-grove/schools/$school/$activity': {
+      id: '/center-grove/schools/$school/$activity'
+      path: '/schools/$school/$activity'
+      fullPath: '/center-grove/schools/$school/$activity'
+      preLoaderRoute: typeof CenterGroveSchoolsSchoolActivityRouteImport
+      parentRoute: typeof CenterGroveRoute
     }
     '/center-grove/sponsors/$slug/claim': {
       id: '/center-grove/sponsors/$slug/claim'
@@ -2878,6 +2996,7 @@ interface CenterGroveAuthedRouteChildren {
   CenterGroveAuthedAdminDemoRoute: typeof CenterGroveAuthedAdminDemoRoute
   CenterGroveAuthedAdminDriveRoute: typeof CenterGroveAuthedAdminDriveRoute
   CenterGroveAuthedAdminDriveProductsRoute: typeof CenterGroveAuthedAdminDriveProductsRoute
+  CenterGroveAuthedAdminRemittanceRoute: typeof CenterGroveAuthedAdminRemittanceRoute
   CenterGroveAuthedPantryDriveConfirmationRoute: typeof CenterGroveAuthedPantryDriveConfirmationRoute
   CenterGroveAuthedPantryDriveOrdersOrderIdRoute: typeof CenterGroveAuthedPantryDriveOrdersOrderIdRoute
 }
@@ -2890,6 +3009,7 @@ const CenterGroveAuthedRouteChildren: CenterGroveAuthedRouteChildren = {
   CenterGroveAuthedAdminDriveRoute: CenterGroveAuthedAdminDriveRoute,
   CenterGroveAuthedAdminDriveProductsRoute:
     CenterGroveAuthedAdminDriveProductsRoute,
+  CenterGroveAuthedAdminRemittanceRoute: CenterGroveAuthedAdminRemittanceRoute,
   CenterGroveAuthedPantryDriveConfirmationRoute:
     CenterGroveAuthedPantryDriveConfirmationRoute,
   CenterGroveAuthedPantryDriveOrdersOrderIdRoute:
@@ -2898,31 +3018,6 @@ const CenterGroveAuthedRouteChildren: CenterGroveAuthedRouteChildren = {
 
 const CenterGroveAuthedRouteWithChildren =
   CenterGroveAuthedRoute._addFileChildren(CenterGroveAuthedRouteChildren)
-
-interface CenterGroveOrgsOrgTeamRouteChildren {
-  CenterGroveOrgsOrgTeamPlayerRoute: typeof CenterGroveOrgsOrgTeamPlayerRoute
-}
-
-const CenterGroveOrgsOrgTeamRouteChildren: CenterGroveOrgsOrgTeamRouteChildren =
-  {
-    CenterGroveOrgsOrgTeamPlayerRoute: CenterGroveOrgsOrgTeamPlayerRoute,
-  }
-
-const CenterGroveOrgsOrgTeamRouteWithChildren =
-  CenterGroveOrgsOrgTeamRoute._addFileChildren(
-    CenterGroveOrgsOrgTeamRouteChildren,
-  )
-
-interface CenterGroveOrgsOrgRouteChildren {
-  CenterGroveOrgsOrgTeamRoute: typeof CenterGroveOrgsOrgTeamRouteWithChildren
-}
-
-const CenterGroveOrgsOrgRouteChildren: CenterGroveOrgsOrgRouteChildren = {
-  CenterGroveOrgsOrgTeamRoute: CenterGroveOrgsOrgTeamRouteWithChildren,
-}
-
-const CenterGroveOrgsOrgRouteWithChildren =
-  CenterGroveOrgsOrgRoute._addFileChildren(CenterGroveOrgsOrgRouteChildren)
 
 interface CenterGroveSponsorsSlugRouteChildren {
   CenterGroveSponsorsSlugClaimRoute: typeof CenterGroveSponsorsSlugClaimRoute
@@ -2938,17 +3033,32 @@ const CenterGroveSponsorsSlugRouteWithChildren =
     CenterGroveSponsorsSlugRouteChildren,
   )
 
+interface CenterGroveOrgsOrgTeamRouteChildren {
+  CenterGroveOrgsOrgTeamPlayerRoute: typeof CenterGroveOrgsOrgTeamPlayerRoute
+}
+
+const CenterGroveOrgsOrgTeamRouteChildren: CenterGroveOrgsOrgTeamRouteChildren =
+  {
+    CenterGroveOrgsOrgTeamPlayerRoute: CenterGroveOrgsOrgTeamPlayerRoute,
+  }
+
+const CenterGroveOrgsOrgTeamRouteWithChildren =
+  CenterGroveOrgsOrgTeamRoute._addFileChildren(
+    CenterGroveOrgsOrgTeamRouteChildren,
+  )
+
 interface CenterGroveRouteChildren {
+  CenterGroveSchoolCodeRoute: typeof CenterGroveSchoolCodeRoute
   CenterGroveAuthedRoute: typeof CenterGroveAuthedRouteWithChildren
   CenterGroveCartRoute: typeof CenterGroveCartRoute
   CenterGroveCheckoutConfirmationRoute: typeof CenterGroveCheckoutConfirmationRoute
   CenterGroveMyListRoute: typeof CenterGroveMyListRoute
   CenterGroveRegisterRoute: typeof CenterGroveRegisterRoute
   CenterGroveSignInRoute: typeof CenterGroveSignInRoute
+  CenterGroveSummerYouthLeaguesRoute: typeof CenterGroveSummerYouthLeaguesRoute
   CenterGroveTeamCardRoute: typeof CenterGroveTeamCardRoute
   CenterGroveIndexRoute: typeof CenterGroveIndexRoute
   CenterGroveEventsSlugRoute: typeof CenterGroveEventsSlugRoute
-  CenterGroveOrgsOrgRoute: typeof CenterGroveOrgsOrgRouteWithChildren
   CenterGrovePantryDriveCartRoute: typeof CenterGrovePantryDriveCartRoute
   CenterGrovePantryDriveReviewRoute: typeof CenterGrovePantryDriveReviewRoute
   CenterGroveProductSlugRoute: typeof CenterGroveProductSlugRoute
@@ -2957,21 +3067,27 @@ interface CenterGroveRouteChildren {
   CenterGroveEventsIndexRoute: typeof CenterGroveEventsIndexRoute
   CenterGroveOrgsIndexRoute: typeof CenterGroveOrgsIndexRoute
   CenterGrovePantryDriveIndexRoute: typeof CenterGrovePantryDriveIndexRoute
+  CenterGroveSchoolsIndexRoute: typeof CenterGroveSchoolsIndexRoute
   CenterGroveShopIndexRoute: typeof CenterGroveShopIndexRoute
   CenterGroveSponsorsIndexRoute: typeof CenterGroveSponsorsIndexRoute
+  CenterGroveOrgsOrgTeamRoute: typeof CenterGroveOrgsOrgTeamRouteWithChildren
+  CenterGroveSchoolsSchoolActivityRoute: typeof CenterGroveSchoolsSchoolActivityRoute
+  CenterGroveOrgsOrgIndexRoute: typeof CenterGroveOrgsOrgIndexRoute
+  CenterGroveSchoolsSchoolIndexRoute: typeof CenterGroveSchoolsSchoolIndexRoute
 }
 
 const CenterGroveRouteChildren: CenterGroveRouteChildren = {
+  CenterGroveSchoolCodeRoute: CenterGroveSchoolCodeRoute,
   CenterGroveAuthedRoute: CenterGroveAuthedRouteWithChildren,
   CenterGroveCartRoute: CenterGroveCartRoute,
   CenterGroveCheckoutConfirmationRoute: CenterGroveCheckoutConfirmationRoute,
   CenterGroveMyListRoute: CenterGroveMyListRoute,
   CenterGroveRegisterRoute: CenterGroveRegisterRoute,
   CenterGroveSignInRoute: CenterGroveSignInRoute,
+  CenterGroveSummerYouthLeaguesRoute: CenterGroveSummerYouthLeaguesRoute,
   CenterGroveTeamCardRoute: CenterGroveTeamCardRoute,
   CenterGroveIndexRoute: CenterGroveIndexRoute,
   CenterGroveEventsSlugRoute: CenterGroveEventsSlugRoute,
-  CenterGroveOrgsOrgRoute: CenterGroveOrgsOrgRouteWithChildren,
   CenterGrovePantryDriveCartRoute: CenterGrovePantryDriveCartRoute,
   CenterGrovePantryDriveReviewRoute: CenterGrovePantryDriveReviewRoute,
   CenterGroveProductSlugRoute: CenterGroveProductSlugRoute,
@@ -2980,8 +3096,13 @@ const CenterGroveRouteChildren: CenterGroveRouteChildren = {
   CenterGroveEventsIndexRoute: CenterGroveEventsIndexRoute,
   CenterGroveOrgsIndexRoute: CenterGroveOrgsIndexRoute,
   CenterGrovePantryDriveIndexRoute: CenterGrovePantryDriveIndexRoute,
+  CenterGroveSchoolsIndexRoute: CenterGroveSchoolsIndexRoute,
   CenterGroveShopIndexRoute: CenterGroveShopIndexRoute,
   CenterGroveSponsorsIndexRoute: CenterGroveSponsorsIndexRoute,
+  CenterGroveOrgsOrgTeamRoute: CenterGroveOrgsOrgTeamRouteWithChildren,
+  CenterGroveSchoolsSchoolActivityRoute: CenterGroveSchoolsSchoolActivityRoute,
+  CenterGroveOrgsOrgIndexRoute: CenterGroveOrgsOrgIndexRoute,
+  CenterGroveSchoolsSchoolIndexRoute: CenterGroveSchoolsSchoolIndexRoute,
 }
 
 const CenterGroveRouteWithChildren = CenterGroveRoute._addFileChildren(

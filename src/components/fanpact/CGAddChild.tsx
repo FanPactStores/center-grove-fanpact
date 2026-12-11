@@ -4,11 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cgCheckChild, cgConfirmChild, cgSetChildTeam } from "@/lib/cg-account.functions";
-import { childTeamKey, type CGCatalog } from "@/lib/cg-account-queries";
+import { cgCheckChild, cgConfirmChild } from "@/lib/cg-account.functions";
+import type { CGCatalog } from "@/lib/cg-account-queries";
 import { tidyName, type CGChildDTO } from "@/lib/cg-account-shared";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
-import { CGTeamSelect } from "./CGTeamSelect";
+import { CGChildSchoolForm } from "./CGChildSchoolForm";
 
 const PENDING_MESSAGE =
   "Thanks! A program admin will confirm this link. Contributions are saved in the meantime.";
@@ -16,7 +16,7 @@ const PENDING_MESSAGE =
 type Phase =
   | { k: "form"; note?: string }
   | { k: "confirm"; firstName: string; lastName: string }
-  | { k: "team"; child: CGChildDTO; note: string }
+  | { k: "school"; child: CGChildDTO; note: string }
   | { k: "none" };
 
 /**
@@ -31,18 +31,16 @@ export function CGAddChild({
   catalog: CGCatalog;
   /** Called as soon as a child is on the account (verified or pending). */
   onChildSaved?: (child: CGChildDTO) => void;
-  /** Called once the guardian has finished with this child (team saved or skipped). */
+  /** Called once the guardian has saved this child's school. */
   onDone?: () => void;
 }) {
   const queryClient = useQueryClient();
   const check = useServerFn(cgCheckChild);
   const confirm = useServerFn(cgConfirmChild);
-  const setTeam = useServerFn(cgSetChildTeam);
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phase, setPhase] = useState<Phase>({ k: "form" });
-  const [team, setTeamValue] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["cg", "me"] });
@@ -58,8 +56,7 @@ export function CGAddChild({
   };
 
   const saved = (child: CGChildDTO, note: string) => {
-    setTeamValue(childTeamKey(child));
-    setPhase({ k: "team", child, note });
+    setPhase({ k: "school", child, note });
     void refresh();
     onChildSaved?.(child);
   };
@@ -97,28 +94,9 @@ export function CGAddChild({
     },
   });
 
-  const teamMutation = useMutation({
-    mutationFn: (input: { childId: string; team: string | null }) => setTeam({ data: input }),
-    onMutate: () => setError(null),
-    onError: (e) => {
-      console.error("[cg] add child: saving the team failed", e);
-      setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again.");
-    },
-    onSuccess: (result) => {
-      if (!result.ok) {
-        setError("That team isn't available. Please pick another.");
-        return;
-      }
-      void refresh();
-      reset();
-      onDone?.();
-    },
-  });
-
   const reset = (note?: string) => {
     setFirstName("");
     setLastName("");
-    setTeamValue("");
     setError(null);
     setPhase(note ? { k: "form", note } : { k: "form" });
   };
@@ -203,7 +181,7 @@ export function CGAddChild({
             <a href="mailto:info@fanpact.net" className="font-semibold underline">
               info@fanpact.net
             </a>{" "}
-            with your child's name and team.
+            with your child's name and school.
           </CGNotice>
           <Button variant="outline" onClick={() => reset()}>
             Try another name
@@ -211,23 +189,19 @@ export function CGAddChild({
         </div>
       )}
 
-      {phase.k === "team" && (
+      {phase.k === "school" && (
         <div className="space-y-4">
           <CGNotice tone={phase.child.status === "verified" ? "success" : "info"}>{phase.note}</CGNotice>
-          <div className="space-y-1.5">
-            <Label htmlFor="cg-new-child-team">
-              Which team is {phase.child.firstName} on?
-            </Label>
-            <CGTeamSelect id="cg-new-child-team" catalog={catalog} value={team} onChange={setTeamValue} />
-            <p className="text-xs text-muted-foreground">One team per child. You can change it later.</p>
-          </div>
-          <Button
-            disabled={teamMutation.isPending}
-            style={cgButtonStyle}
-            onClick={() => teamMutation.mutate({ childId: phase.child.id, team: team || null })}
-          >
-            {teamMutation.isPending ? "Saving…" : "Save team"}
-          </Button>
+          <p className="text-sm font-semibold">Which school does {phase.child.firstName} attend?</p>
+          <CGChildSchoolForm
+            catalog={catalog}
+            child={phase.child}
+            onSaved={() => {
+              void refresh();
+              reset();
+              onDone?.();
+            }}
+          />
         </div>
       )}
     </div>

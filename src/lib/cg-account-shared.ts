@@ -9,10 +9,19 @@ export type CGChildDTO = {
   id: string;
   firstName: string;
   lastName: string;
-  programSlug: string | null;
-  teamSlug: string | null;
   status: CGChildStatus;
+  /** One of the 9 schools; null until the guardian chooses it. */
+  schoolSlug: string | null;
+  /** "K" or "1" to "12". */
+  grade: string | null;
+  /** Activities at that school the child takes part in. Display only. */
+  activities: string[];
+  /** The school activity that receives the school share (default General). */
+  shareActivitySlug: string;
+  schoolConfirmedAt: string | null;
 };
+
+export const ALLIANCE_FUND_NAME = "Center Grove Community Alliance Fund";
 
 export type CGDesignationType = "alliance" | "program" | "team" | "child";
 export type CGDesignationDTO = { type: CGDesignationType; targetId: string | null };

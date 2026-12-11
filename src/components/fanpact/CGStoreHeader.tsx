@@ -12,7 +12,8 @@ import { CGCartMenu } from "./CGCartMenu";
 
 const NAV = [
   { label: "SHOP", to: "/center-grove/shop" },
-  { label: "TEAMS", to: "/center-grove/orgs" },
+  { label: "SCHOOLS", to: "/center-grove/schools" },
+  { label: "LEAGUES", to: "/center-grove/summer-youth-leagues" },
   { label: "EVENTS", to: "/center-grove/events" },
   { label: "REWARDS", to: "/center-grove/team-card" },
   { label: "SPONSORS", to: "/center-grove/sponsors" },

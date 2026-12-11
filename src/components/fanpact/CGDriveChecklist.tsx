@@ -9,7 +9,7 @@ import {
   cgCatalogQuery,
   cgMeQuery,
   describeDesignation,
-  teamLabel,
+  childShareLabel,
 } from "@/lib/cg-account-queries";
 import {
   applyHousehold,
@@ -118,7 +118,7 @@ export function useDriveList(userId: string) {
 
 export type CGDriveContribution = { child: { firstName: string; team: string } | null; designee: string };
 
-/** Who the family's contributions go to: their child and the child's team, or their designee. */
+/** Who the family's contributions go to: their child and the child's school, or their designee. */
 export function useDriveContribution(): { ready: boolean; contribution: CGDriveContribution } {
   const meQuery = useQuery(cgMeQuery);
   const catalogQuery = useQuery(cgCatalogQuery);
@@ -129,9 +129,9 @@ export function useDriveContribution(): { ready: boolean; contribution: CGDriveC
     if (me.designation?.type === "child") {
       const child = me.children.find((c) => c.id === me.designation?.targetId && c.status !== "rejected");
       if (!child) return { child: null, designee: ALLIANCE_FUND_NAME };
-      const team = teamLabel(catalog, child.programSlug, child.teamSlug);
       return {
-        child: { firstName: child.firstName, team: team === "Student only" ? ALLIANCE_FUND_NAME : team },
+        // The 20% goes to the child's school (the Alliance fund until a school is chosen).
+        child: { firstName: child.firstName, team: childShareLabel(catalog, child) },
         designee: "",
       };
     }

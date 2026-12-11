@@ -9,26 +9,34 @@ import {
   type CGChildStatus,
   type RosterOutcome,
 } from "./cg-account-shared";
+import { validateSchoolChoice, type CGProgramRow, type CGSchoolChoice, type CGTeamRow } from "./cg-schools";
 
 type ChildRow = {
   id: string;
   first_name: string;
   last_name: string;
-  program_slug: string | null;
-  team_slug: string | null;
   status: string;
+  school_slug: string | null;
+  grade: string | null;
+  activities: string[];
+  share_activity_slug: string;
+  school_confirmed_at: string | null;
 };
 
-const CHILD_COLS = "id, first_name, last_name, program_slug, team_slug, status";
+const CHILD_COLS =
+  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at";
 
 function toChild(row: ChildRow): CGChildDTO {
   return {
     id: row.id,
     firstName: row.first_name,
     lastName: row.last_name,
-    programSlug: row.program_slug,
-    teamSlug: row.team_slug,
     status: row.status as CGChildStatus,
+    schoolSlug: row.school_slug,
+    grade: row.grade,
+    activities: row.activities ?? [],
+    shareActivitySlug: row.share_activity_slug,
+    schoolConfirmedAt: row.school_confirmed_at,
   };
 }
 
@@ -84,6 +92,9 @@ export async function insertChild(
   lastName: string,
   status: "verified" | "pending",
 ): Promise<CGChildDTO> {
+  // Only a verified match (same email and name) may take the roster's school and grade;
+  // a pending child never learns anything from another family's roster entry.
+  const fromRoster = status === "verified" ? await rosterSchool(guardianEmail, firstName, lastName) : null;
   const { data, error } = await supabaseAdmin
     .from("cg_children")
     .insert({
@@ -92,6 +103,7 @@ export async function insertChild(
       first_name: tidyName(firstName),
       last_name: tidyName(lastName),
       status,
+      ...(fromRoster ?? {}),
     })
     .select(CHILD_COLS)
     .single();
@@ -106,61 +118,88 @@ export async function insertChild(
   return toChild(data);
 }
 
-export type SetTeamResult =
-  | { ok: true; child: CGChildDTO; changed: boolean; emailed: boolean }
-  | { ok: false; reason: "not_found" | "invalid_team" };
+/** The roster's school and grade for this guardian's own child, when the roster has both. */
+async function rosterSchool(
+  guardianEmail: string,
+  firstName: string,
+  lastName: string,
+): Promise<{ school_slug: string; grade: string } | null> {
+  const { data, error } = await supabaseAdmin
+    .from("cg_lookup_roster")
+    .select("guardian_email, school_slug, grade")
+    .eq("first_norm", normalizeName(firstName))
+    .eq("last_norm", normalizeName(lastName));
+  // Optional detail: a failed read just means the guardian picks the school themselves.
+  if (error) return null;
+  const email = guardianEmail.trim().toLowerCase();
+  const row = (data ?? []).find((r) => r.guardian_email.trim().toLowerCase() === email);
+  return row?.school_slug && row.grade ? { school_slug: row.school_slug, grade: row.grade } : null;
+}
 
-/** One team per child. Passing null for both means "Student only". */
-export async function setChildTeam(
+/** Active schools, leagues and their activities/teams, as the school rules need them. */
+export async function loadProgramRows(): Promise<{ programs: CGProgramRow[]; teams: CGTeamRow[] }> {
+  const [programs, teams] = await Promise.all([
+    supabaseAdmin.from("cg_programs").select("slug, name, short_name, kind, level, payee_name").eq("active", true),
+    supabaseAdmin.from("cg_teams").select("program_slug, slug, name").eq("active", true).limit(1000),
+  ]);
+  if (programs.error || teams.error) throw new Error("We couldn't load the schools right now. Please try again.");
+  const active = new Set(programs.data.map((p) => p.slug));
+  return { programs: programs.data, teams: teams.data.filter((t) => active.has(t.program_slug)) };
+}
+
+export type SetSchoolResult =
+  | { ok: true; child: CGChildDTO }
+  | { ok: false; reason: "not_found" | "school" | "grade" | "activity" };
+
+/** Saves a child's school, grade, activities and where the school share goes. Also counts as confirming them. */
+export async function setChildSchool(
   userId: string,
   childId: string,
-  programSlug: string | null,
-  teamSlug: string | null,
-): Promise<SetTeamResult> {
+  choice: CGSchoolChoice,
+): Promise<SetSchoolResult> {
   const { data: child, error } = await supabaseAdmin
     .from("cg_children")
-    .select(CHILD_COLS)
+    .select("id")
     .eq("id", childId)
     .eq("guardian_user_id", userId)
     .maybeSingle();
-  if (error) throw new Error("We couldn't update the team right now. Please try again.");
+  if (error) throw new Error("We couldn't update the school right now. Please try again.");
   if (!child) return { ok: false, reason: "not_found" };
 
-  if (teamSlug !== null) {
-    if (programSlug === null) return { ok: false, reason: "invalid_team" };
-    const { data: team } = await supabaseAdmin
-      .from("cg_teams")
-      .select("slug")
-      .eq("program_slug", programSlug)
-      .eq("slug", teamSlug)
-      .eq("active", true)
-      .maybeSingle();
-    if (!team) return { ok: false, reason: "invalid_team" };
-  }
-  const nextProgram = teamSlug === null ? null : programSlug;
+  const rows = await loadProgramRows();
+  const checked = validateSchoolChoice(choice, rows.programs, rows.teams);
+  if (!checked.ok) return checked;
 
   const { data: updated, error: updateError } = await supabaseAdmin
     .from("cg_children")
-    .update({ program_slug: nextProgram, team_slug: teamSlug })
+    .update({
+      school_slug: checked.value.schoolSlug,
+      grade: checked.value.grade,
+      activities: checked.value.activities,
+      share_activity_slug: checked.value.shareActivitySlug,
+      school_confirmed_at: new Date().toISOString(),
+    })
     .eq("id", childId)
     .eq("guardian_user_id", userId)
     .select(CHILD_COLS)
     .single();
-  if (updateError || !updated) {
-    throw new Error("We couldn't update the team right now. Please try again.");
-  }
+  if (updateError || !updated) throw new Error("We couldn't update the school right now. Please try again.");
+  return { ok: true, child: toChild(updated) };
+}
 
-  const changed = (child.team_slug ?? null) !== teamSlug;
-  if (changed) {
-    const { error: logError } = await supabaseAdmin.from("cg_team_changes").insert({
-      child_id: childId,
-      old_team_slug: child.team_slug,
-      new_team_slug: teamSlug,
-    });
-    if (logError) console.error("[cg] team change log failed", logError.message);
-  }
-  // No email sender is set up for this project, so the page shows the confirmation instead.
-  return { ok: true, child: toChild(updated), changed, emailed: false };
+/** "Yes, still correct": records that the guardian confirmed school and grade. Needs both to be set. */
+export async function confirmChildSchool(userId: string, childId: string): Promise<CGChildDTO | null> {
+  const { data, error } = await supabaseAdmin
+    .from("cg_children")
+    .update({ school_confirmed_at: new Date().toISOString() })
+    .eq("id", childId)
+    .eq("guardian_user_id", userId)
+    .not("school_slug", "is", null)
+    .not("grade", "is", null)
+    .select(CHILD_COLS);
+  if (error) throw new Error("We couldn't save that right now. Please try again.");
+  const row = (data ?? [])[0];
+  return row ? toChild(row) : null;
 }
 
 /** Approve or reject a pending child. The caller must already be a verified admin. */

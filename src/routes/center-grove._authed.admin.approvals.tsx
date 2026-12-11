@@ -11,7 +11,7 @@ import {
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
 import { cgDecideChild, cgListPendingChildren } from "@/lib/cg-account.functions";
-import { cgCatalogQuery, cgMyAdminRoleQuery, teamLabel } from "@/lib/cg-account-queries";
+import { cgCatalogQuery, cgMyAdminRoleQuery, childSchoolLabel } from "@/lib/cg-account-queries";
 
 const pendingQuery = queryOptions({
   queryKey: ["cg", "pending-children"],
@@ -100,7 +100,7 @@ function ApprovalsPage() {
                     </div>
                     <div className="truncate text-sm text-muted-foreground">
                       Requested by {child.guardianEmail || "unknown email"} ·{" "}
-                      {teamLabel(catalog, child.programSlug, child.teamSlug)}
+                      {childSchoolLabel(catalog, child)}
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {new Date(child.createdAt).toLocaleDateString(undefined, {

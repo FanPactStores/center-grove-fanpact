@@ -6,8 +6,10 @@ import {
   findOwnChild,
   getConfirmedEmail,
   insertChild,
+  confirmChildSchool,
   rosterOutcome,
-  setChildTeam,
+  setChildSchool,
+  type SetSchoolResult,
 } from "./cg-account.server";
 import { splitTeamKey, type CGChildDTO } from "./cg-account-shared";
 import {
@@ -47,24 +49,34 @@ export const cgConfirmChild = createServerFn({ method: "POST" })
       confirmChild(addChildStore, context.userId, data),
   );
 
-const teamInput = z.object({
+const schoolInput = z.object({
   childId: z.string().uuid(),
-  /** "program-slug/team-slug", or null for Student only. */
-  team: z.string().max(200).nullable(),
+  schoolSlug: z.string().min(1).max(40),
+  grade: z.string().min(1).max(2),
+  activities: z.array(z.string().min(1).max(80)).max(40),
+  shareActivitySlug: z.string().max(80),
 });
 
-export type CGSetTeamResult =
-  | { ok: true; child: CGChildDTO; changed: boolean; emailed: boolean }
-  | { ok: false; reason: "not_found" | "invalid_team" };
+export type CGSetSchoolResult = SetSchoolResult;
 
-export const cgSetChildTeam = createServerFn({ method: "POST" })
+/** A child's school (one of the 9), grade, activities and where the school share goes. */
+export const cgSetChildSchool = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => teamInput.parse(d))
-  .handler(async ({ data, context }): Promise<CGSetTeamResult> => {
-    if (data.team === null) return setChildTeam(context.userId, data.childId, null, null);
-    const parts = splitTeamKey(data.team);
-    if (!parts) return { ok: false, reason: "invalid_team" };
-    return setChildTeam(context.userId, data.childId, parts.programSlug, parts.teamSlug);
+  .inputValidator((d) => schoolInput.parse(d))
+  .handler(({ data, context }): Promise<CGSetSchoolResult> => {
+    const { childId, ...choice } = data;
+    return setChildSchool(context.userId, childId, choice);
+  });
+
+export type CGConfirmSchoolResult = { ok: true; child: CGChildDTO } | { ok: false };
+
+/** The August reminder's "Yes, still correct". */
+export const cgConfirmChildSchool = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ childId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<CGConfirmSchoolResult> => {
+    const child = await confirmChildSchool(context.userId, data.childId);
+    return child ? { ok: true, child } : { ok: false };
   });
 
 const designationInput = z.object({
@@ -135,8 +147,8 @@ export type CGPendingChild = {
   firstName: string;
   lastName: string;
   guardianEmail: string;
-  programSlug: string | null;
-  teamSlug: string | null;
+  schoolSlug: string | null;
+  grade: string | null;
   createdAt: string;
 };
 
@@ -156,7 +168,7 @@ export const cgListPendingChildren = createServerFn({ method: "GET" })
     if (isAdmin !== true) return { ok: false };
     const { data, error } = await supabase
       .from("cg_children")
-      .select("id, first_name, last_name, guardian_email, program_slug, team_slug, created_at")
+      .select("id, first_name, last_name, guardian_email, school_slug, grade, created_at")
       .eq("status", "pending")
       .order("created_at", { ascending: true });
     if (error) throw new Error("We couldn't load pending children right now. Please try again.");
@@ -167,8 +179,8 @@ export const cgListPendingChildren = createServerFn({ method: "GET" })
         firstName: r.first_name,
         lastName: r.last_name,
         guardianEmail: r.guardian_email,
-        programSlug: r.program_slug,
-        teamSlug: r.team_slug,
+        schoolSlug: r.school_slug,
+        grade: r.grade,
         createdAt: r.created_at,
       })),
     };

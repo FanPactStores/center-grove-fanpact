@@ -2,8 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Minus, Plus, ShoppingBag, Users, LayoutGrid } from "lucide-react";
-import cgHero from "@/assets/cg-community.jpg";
+import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCGSession } from "@/lib/cg-auth";
 import { driveDateLabel, driveDayLabel, type CGDrive, type CGDrivePhase } from "@/lib/cg-drive-phase";
 import { cgDriveNotifyMe } from "@/lib/cg-drive-phase.functions";
@@ -45,7 +44,7 @@ function HouseholdQuestion() {
   };
 
   return (
-    <div className="mt-6 rounded-xl border border-white/20 bg-black/35 p-4 backdrop-blur sm:p-5">
+    <div className="mt-6 rounded-xl border border-white/20 bg-white/5 p-4 sm:p-5">
       <p className="text-base font-semibold">How many in your home?</p>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
         <Stepper label="Adults" value={adults} min={1} onChange={setAdults} />
@@ -99,47 +98,40 @@ function NotifyMe() {
   );
 }
 
-/** Center Grove home hero: same photo and gold display type, wording by drive phase. */
-export function CGDriveHero({ phase, drive, eyebrow }: { phase: CGDrivePhase; drive: CGDrive | null; eyebrow: string }) {
+/**
+ * The Pantry Drive panel shown directly under the year-round brand hero.
+ * Wording follows the drive phase; nothing shows when there is no drive to talk about.
+ */
+export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGDrive | null }) {
+  if (!drive || (phase === "closed" && !drive.nextOpens)) return null;
   const headline =
-    !drive ? (
-      <>Our families.<br />Our future.</>
-    ) : phase === "open" ? (
-      "Stock up for the quarter. Raise more for your team."
-    ) : phase === "before" ? (
-      `The Pantry Drive opens ${driveDayLabel(drive.opensAt)}`
-    ) : drive.nextOpens ? (
-      `Next drive opens ${driveDateLabel(drive.nextOpens)}`
-    ) : (
-      <>Our families.<br />Our future.</>
-    );
-  const big = !drive || (phase === "closed" && !drive.nextOpens);
+    phase === "open"
+      ? "Stock up for the quarter. Raise more for your team."
+      : phase === "before"
+        ? `The Pantry Drive opens ${driveDayLabel(drive.opensAt)}`
+        : `Next drive opens ${driveDateLabel(drive.nextOpens ?? "")}`;
 
   return (
-    <section className="relative isolate overflow-hidden" data-testid="cg-hero" data-phase={drive ? phase : "none"}>
-      <img
-        src={cgHero}
-        alt="Youth athletes from Center Grove community sports at golden hour"
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-        width={1920}
-        height={1080}
-        fetchPriority="high"
-      />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-black/45" />
-
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-28">
-        <div className="max-w-3xl text-white">
-          <div className="text-xs uppercase tracking-[0.22em] text-white/70">{eyebrow}</div>
-          <h1
-            className={`mt-5 font-display leading-[0.95] tracking-tight ${big ? "text-[clamp(3rem,8vw,7rem)]" : "text-[clamp(2.5rem,6.5vw,5.25rem)]"}`}
-            style={{ color: "var(--brand-accent)" }}
-          >
+    <section
+      className="border-b border-white/10 text-white"
+      style={{ background: "var(--brand)" }}
+      data-testid="cg-hero"
+      data-phase={phase}
+      aria-labelledby="cg-drive-panel-title"
+    >
+      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8 lg:py-14">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-white/75">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--brand-accent)" }} />
+            Quarterly Pantry Drive
+          </div>
+          <h2 id="cg-drive-panel-title" className="mt-3 font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[0.98] tracking-tight">
             {headline}
-          </h1>
+          </h2>
 
-          {drive && phase === "open" ? (
+          {phase === "open" ? (
             <>
-              <p className="mt-6 max-w-xl text-base text-white/85 md:text-lg">
+              <p className="mt-4 max-w-xl text-base text-white/85 md:text-lg">
                 Buying together lets us buy by the case, so you pay less than retail and more goes to your athlete.
               </p>
               <HouseholdQuestion />
@@ -151,48 +143,22 @@ export function CGDriveHero({ phase, drive, eyebrow }: { phase: CGDrivePhase; dr
               </p>
             </>
           ) : (
-            <>
-              <p className="mt-6 max-w-xl text-base text-white/85 md:text-lg">
-                Shop the everyday products you already buy. 60% of net earnings flows directly to the Center Grove
-                team, club, or athlete you designate — no extra cost, no fundraising ask.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                {drive && phase === "before" ? (
-                  <Link to="/center-grove/register" className={primary} style={primaryStyle}>
-                    Create your account
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {phase === "before" ? (
+                <Link to="/center-grove/register" className={primary} style={primaryStyle}>
+                  Create your account
+                </Link>
+              ) : (
+                <>
+                  <Link to="/center-grove/shop" className={primary} style={primaryStyle}>
+                    <ShoppingBag className="h-4 w-4" />
+                    Shop everyday products
                   </Link>
-                ) : drive && phase === "closed" ? (
-                  <>
-                    <Link to="/center-grove/shop" className={primary} style={primaryStyle}>
-                      <ShoppingBag className="h-4 w-4" />
-                      Shop everyday products
-                    </Link>
-                    <NotifyMe />
-                  </>
-                ) : (
-                  <>
-                    <a href="#everyday-essentials" className={primary} style={primaryStyle}>
-                      <ShoppingBag className="h-4 w-4" />
-                      Shop Now
-                    </a>
-                    <Link to="/center-grove/orgs" className={ghost}>
-                      <Users className="h-4 w-4" />
-                      Designate a Team
-                    </Link>
-                    <a href="#categories" className={ghost}>
-                      <LayoutGrid className="h-4 w-4" />
-                      Shop Categories
-                    </a>
-                  </>
-                )}
-              </div>
-            </>
+                  <NotifyMe />
+                </>
+              )}
+            </div>
           )}
-
-          <p className="mt-5 max-w-xl text-[11px] text-white/55">
-            Center Grove Community Alliance is a community storefront. Demo experience; all products and
-            contributions are illustrative.
-          </p>
         </div>
       </div>
     </section>

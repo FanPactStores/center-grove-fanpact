@@ -16,7 +16,8 @@ export function CGDriveStrip() {
   const colors = strip.urgent
     ? { background: "var(--destructive)", color: "var(--destructive-foreground)" }
     : { background: "var(--brand)", color: "var(--brand-foreground)" };
-  const accent = strip.urgent ? "var(--destructive-foreground)" : "var(--brand-accent)";
+  // Small text on charcoal: white reads better than the red accent.
+  const accent = strip.urgent ? "var(--destructive-foreground)" : "var(--brand-foreground)";
 
   return (
     <Link

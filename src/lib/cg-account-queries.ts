@@ -1,41 +1,65 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  ALLIANCE_FUND_NAME,
   splitTeamKey,
-  teamKey,
   type CGChildDTO,
   type CGChildStatus,
   type CGDesignationDTO,
   type CGDesignationType,
 } from "./cg-account-shared";
 import { cgAdminRoleQuery } from "./cg-admin-role";
+import { CG_GENERAL_SLUG, gradeLabel, schoolShareLabel } from "./cg-schools";
+
+export { ALLIANCE_FUND_NAME };
 
 export type CGCatalog = {
-  programs: Array<{ slug: string; name: string; shortName: string }>;
-  teams: Array<{ programSlug: string; slug: string; name: string; ageGroup: string }>;
+  /** Schools and summer youth leagues share one list; `kind` tells them apart. */
+  programs: Array<{ slug: string; name: string; shortName: string; kind: "school" | "league"; level: string | null }>;
+  /** League teams and school activities (activities carry a category). */
+  teams: Array<{ programSlug: string; slug: string; name: string; ageGroup: string; category: string | null }>;
 };
 
-/** Active Center Grove programs and teams (signed-in users only). */
+const LEVEL_ORDER: Record<string, number> = { high: 0, middle: 1, elementary: 2 };
+
+/** Active Center Grove schools, leagues, teams and activities (signed-in users only). */
 export const cgCatalogQuery = queryOptions({
   queryKey: ["cg", "catalog"],
   staleTime: 5 * 60_000,
   queryFn: async (): Promise<CGCatalog> => {
     const [programs, teams] = await Promise.all([
-      supabase.from("cg_programs").select("slug, name, short_name").eq("active", true).order("name"),
+      supabase.from("cg_programs").select("slug, name, short_name, kind, level").eq("active", true).order("name"),
       supabase
         .from("cg_teams")
-        .select("program_slug, slug, name, age_group")
+        .select("program_slug, slug, name, age_group, category")
         .eq("active", true)
-        .order("name"),
+        .order("name")
+        .limit(1000),
     ]);
     if (programs.error) throw new Error(programs.error.message);
     if (teams.error) throw new Error(teams.error.message);
     const activePrograms = new Set(programs.data.map((p) => p.slug));
     return {
-      programs: programs.data.map((p) => ({ slug: p.slug, name: p.name, shortName: p.short_name })),
+      programs: programs.data
+        .map((p) => ({
+          slug: p.slug,
+          name: p.name,
+          shortName: p.short_name,
+          kind: p.kind === "school" ? ("school" as const) : ("league" as const),
+          level: p.level,
+        }))
+        .sort((a, b) => (LEVEL_ORDER[a.level ?? ""] ?? 9) - (LEVEL_ORDER[b.level ?? ""] ?? 9) || a.name.localeCompare(b.name)),
       teams: teams.data
         .filter((t) => activePrograms.has(t.program_slug))
-        .map((t) => ({ programSlug: t.program_slug, slug: t.slug, name: t.name, ageGroup: t.age_group })),
+        .map((t) => ({
+          programSlug: t.program_slug,
+          slug: t.slug,
+          name: t.name,
+          ageGroup: t.age_group,
+          category: t.category,
+        }))
+        // General always leads a school's activities.
+        .sort((a, b) => Number(b.slug === CG_GENERAL_SLUG) - Number(a.slug === CG_GENERAL_SLUG)),
     };
   },
 });
@@ -66,7 +90,7 @@ export const cgMeQuery = queryOptions({
     const [children, designation] = await Promise.all([
       supabase
         .from("cg_children")
-        .select("id, first_name, last_name, program_slug, team_slug, status")
+        .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at")
         // Admins can read every child; the dashboard only ever shows the guardian's own.
         .eq("guardian_user_id", user.id)
         .order("created_at", { ascending: true }),
@@ -84,9 +108,12 @@ export const cgMeQuery = queryOptions({
         id: r.id,
         firstName: r.first_name,
         lastName: r.last_name,
-        programSlug: r.program_slug,
-        teamSlug: r.team_slug,
         status: r.status as CGChildStatus,
+        schoolSlug: r.school_slug,
+        grade: r.grade,
+        activities: r.activities ?? [],
+        shareActivitySlug: r.share_activity_slug,
+        schoolConfirmedAt: r.school_confirmed_at,
       })),
       designation: designation.data
         ? { type: designation.data.type as CGDesignationType, targetId: designation.data.target_id }
@@ -95,22 +122,41 @@ export const cgMeQuery = queryOptions({
   },
 });
 
-export const ALLIANCE_FUND_NAME = "Center Grove Community Alliance Fund";
+export const catalogSchools = (catalog: CGCatalog) => catalog.programs.filter((p) => p.kind === "school");
+export const catalogLeagues = (catalog: CGCatalog) => catalog.programs.filter((p) => p.kind === "league");
+export const programTeams = (catalog: CGCatalog, programSlug: string) =>
+  catalog.teams.filter((t) => t.programSlug === programSlug);
 
-export function teamLabel(
-  catalog: CGCatalog,
-  programSlug: string | null,
-  teamSlug: string | null,
-): string {
-  if (!programSlug || !teamSlug) return "Student only";
+/** A league team as "Majors · Baseball", or a school activity as "CGHS · Football". */
+export function teamLabel(catalog: CGCatalog, programSlug: string | null, teamSlug: string | null): string | null {
+  if (!programSlug || !teamSlug) return null;
   const team = catalog.teams.find((t) => t.programSlug === programSlug && t.slug === teamSlug);
   const program = catalog.programs.find((p) => p.slug === programSlug);
-  if (!team) return "Student only";
-  return program ? `${team.name} · ${program.shortName}` : team.name;
+  if (!team || !program) return null;
+  if (program.kind === "school") return schoolShareLabel(program, team);
+  return `${team.name} · ${program.shortName}`;
 }
 
-export function childTeamKey(child: CGChildDTO): string {
-  return child.programSlug && child.teamSlug ? teamKey(child.programSlug, child.teamSlug) : "";
+/** "Center Grove High School · Grade 10", or a prompt while the school is not chosen. */
+export function childSchoolLabel(catalog: CGCatalog, child: Pick<CGChildDTO, "schoolSlug" | "grade">): string {
+  const school = catalog.programs.find((p) => p.slug === child.schoolSlug && p.kind === "school");
+  if (!school) return "School not chosen yet";
+  return child.grade ? `${school.name} · ${gradeLabel(child.grade)}` : school.name;
+}
+
+/** Where a designated child's school share (20%) goes; the Alliance fund until a school is chosen. */
+export function childShareLabel(
+  catalog: CGCatalog,
+  child: Pick<CGChildDTO, "schoolSlug" | "shareActivitySlug">,
+): string {
+  const school = catalog.programs.find((p) => p.slug === child.schoolSlug && p.kind === "school");
+  if (!school) return ALLIANCE_FUND_NAME;
+  const own = programTeams(catalog, school.slug);
+  const activity =
+    own.find((t) => t.slug === (child.shareActivitySlug || CG_GENERAL_SLUG)) ??
+    own.find((t) => t.slug === CG_GENERAL_SLUG) ??
+    null;
+  return schoolShareLabel(school, activity);
 }
 
 export function describeDesignation(
@@ -125,8 +171,7 @@ export function describeDesignation(
   if (designation.type === "team") {
     const parts = splitTeamKey(designation.targetId);
     if (!parts) return ALLIANCE_FUND_NAME;
-    const label = teamLabel(catalog, parts.programSlug, parts.teamSlug);
-    return label === "Student only" ? ALLIANCE_FUND_NAME : label;
+    return teamLabel(catalog, parts.programSlug, parts.teamSlug) ?? ALLIANCE_FUND_NAME;
   }
   const child = children.find((c) => c.id === designation.targetId);
   return child ? `${child.firstName} ${child.lastName}` : ALLIANCE_FUND_NAME;

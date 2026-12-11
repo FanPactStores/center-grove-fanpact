@@ -15,3 +15,13 @@
 - [x] Drive phases (cg_drives, before/open/closed in Central time) with the admin "Demo phase" switch at /center-grove/admin/drive.
 - [x] Countdown strip, phase-aware home hero with "Build my list", "How the Pantry Drive works", new home order, "Notify me".
 - [x] Everyday badge "+$X to [designee]", single category strip, phone header pins only the cart row.
+
+# Center Grove schools
+
+- [x] Schools and activities data, child school/grade, 80/20 school split and order snapshot.
+- [x] Pages: /summer-youth-leagues, /schools, /schools/$school, /schools/$school/$activity, short school links.
+- [x] Landing page brand hero, drive panel, school cards; red/white/charcoal theme; new collage.
+- [x] Designate dialog tabs "Schools" and "Summer Youth Leagues".
+- [x] Admin remittance page with CSV per school.
+- [x] August reminder "Confirm your child's school and grade" on the family dashboard.
+- [ ] August reminder by email: waiting on the owner setting up an email domain.
