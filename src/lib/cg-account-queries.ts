@@ -1,7 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  ALLIANCE_FUND_NAME,
+  CGEF_NAME,
+  CGEF_SLUG,
   splitTeamKey,
   type CGChildDTO,
   type CGChildStatus,
@@ -9,10 +10,13 @@ import {
   type CGDesignationType,
 } from "./cg-account-shared";
 import { cgAdminRoleQuery } from "./cg-admin-role";
-import { CG_GENERAL_SLUG, gradeLabel, schoolShareLabel } from "./cg-schools";
+import type { CGPersonLike } from "./cg-designation";
+import { CG_GENERAL_SLUG, CG_STUDENT_ONLY_SLUG, gradeLabel, schoolShareLabel } from "./cg-schools";
+import { cgMyStudents } from "./cg-students.functions";
+import type { CGStudentDTO } from "./cg-students";
 import { cgActivityDisplayName } from "../data/center-grove-schools";
 
-export { ALLIANCE_FUND_NAME };
+export { CGEF_NAME };
 
 export type CGCatalog = {
   /** Schools and summer youth leagues share one list; `kind` tells them apart. */
@@ -43,6 +47,8 @@ export const cgCatalogQuery = queryOptions({
     const schoolSlugs = new Set(programs.data.filter((p) => p.kind === "school").map((p) => p.slug));
     return {
       programs: programs.data
+        // The foundation is its own payee, not a school or league to browse.
+        .filter((p) => p.kind === "school" || p.kind === "league")
         .map((p) => ({
           slug: p.slug,
           name: p.name,
@@ -71,8 +77,18 @@ export type CGMe = {
   email: string;
   firstName: string;
   children: CGChildDTO[];
+  /** Students of other families this account supports, re-checked on every load. Only "Alex T." and what the guardian allows. */
+  students: CGStudentDTO[];
   designation: CGDesignationDTO | null;
 };
+
+/** The family's own children and the students this account supports, as the designation rules need them. */
+export function mePeople(me: Pick<CGMe, "children" | "students">): CGPersonLike[] {
+  return [
+    ...me.children.map((c) => ({ id: c.id, firstName: c.firstName, status: c.status })),
+    ...me.students.map((s) => ({ id: s.id, firstName: s.firstName, status: "verified", label: s.label })),
+  ];
+}
 
 /** Live admin check for the signed-in account; see cgAdminRoleQuery for the freshness rules. */
 export const cgMyAdminRoleQuery = (userId: string) =>
@@ -89,14 +105,16 @@ export const cgMeQuery = queryOptions({
     const { data: auth } = await supabase.auth.getUser();
     const user = auth.user;
     if (!user) throw new Error("Please sign in again.");
-    const [children, designation] = await Promise.all([
+    const [children, designation, students] = await Promise.all([
       supabase
         .from("cg_children")
-        .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at")
+        .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code")
         // Admins can read every child; the dashboard only ever shows the guardian's own.
         .eq("guardian_user_id", user.id)
         .order("created_at", { ascending: true }),
       supabase.from("cg_designations").select("type, target_id").eq("user_id", user.id).maybeSingle(),
+      // Optional: a failed read hides the saved students instead of breaking the account.
+      cgMyStudents().catch((): CGStudentDTO[] => []),
     ]);
     if (children.error) throw new Error(children.error.message);
     if (designation.error) throw new Error(designation.error.message);
@@ -116,7 +134,10 @@ export const cgMeQuery = queryOptions({
         activities: r.activities ?? [],
         shareActivitySlug: r.share_activity_slug,
         schoolConfirmedAt: r.school_confirmed_at,
+        searchConsent: r.search_consent,
+        supportCode: r.support_code,
       })),
+      students,
       designation: designation.data
         ? { type: designation.data.type as CGDesignationType, targetId: designation.data.target_id }
         : null,
@@ -146,13 +167,13 @@ export function childSchoolLabel(catalog: CGCatalog, child: Pick<CGChildDTO, "sc
   return child.grade ? `${school.name} · ${gradeLabel(child.grade)}` : school.name;
 }
 
-/** Where a designated child's school share (20%) goes; the Alliance fund until a school is chosen. */
+/** Where a designated child's school share (20%) goes; the foundation for a Student-only child or until a school is chosen. */
 export function childShareLabel(
   catalog: CGCatalog,
   child: Pick<CGChildDTO, "schoolSlug" | "shareActivitySlug">,
 ): string {
   const school = catalog.programs.find((p) => p.slug === child.schoolSlug && p.kind === "school");
-  if (!school) return ALLIANCE_FUND_NAME;
+  if (!school || child.shareActivitySlug === CG_STUDENT_ONLY_SLUG) return CGEF_NAME;
   const own = programTeams(catalog, school.slug);
   const activity =
     own.find((t) => t.slug === (child.shareActivitySlug || CG_GENERAL_SLUG)) ??
@@ -165,18 +186,21 @@ export function describeDesignation(
   designation: CGDesignationDTO | null,
   catalog: CGCatalog,
   children: CGChildDTO[],
+  students: CGStudentDTO[] = [],
 ): string {
-  if (!designation || designation.type === "alliance" || !designation.targetId) return ALLIANCE_FUND_NAME;
+  if (!designation || designation.type === "alliance" || !designation.targetId) return CGEF_NAME;
   if (designation.type === "program") {
+    if (designation.targetId === CGEF_SLUG) return CGEF_NAME;
     const program = catalog.programs.find((p) => p.slug === designation.targetId);
-    if (!program) return ALLIANCE_FUND_NAME;
+    if (!program) return CGEF_NAME;
     return program.kind === "school" ? schoolShareLabel(program, null) : program.name;
   }
   if (designation.type === "team") {
     const parts = splitTeamKey(designation.targetId);
-    if (!parts) return ALLIANCE_FUND_NAME;
-    return teamLabel(catalog, parts.programSlug, parts.teamSlug) ?? ALLIANCE_FUND_NAME;
+    if (!parts) return CGEF_NAME;
+    return teamLabel(catalog, parts.programSlug, parts.teamSlug) ?? CGEF_NAME;
   }
   const child = children.find((c) => c.id === designation.targetId);
-  return child ? `${child.firstName} ${child.lastName}` : ALLIANCE_FUND_NAME;
+  if (child) return `${child.firstName} ${child.lastName}`;
+  return students.find((s) => s.id === designation.targetId)?.label ?? CGEF_NAME;
 }

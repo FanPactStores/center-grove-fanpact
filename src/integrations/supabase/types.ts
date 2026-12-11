@@ -19,17 +19,22 @@ export type Database = {
           activities: string[]
           created_at: string
           first_name: string
+          first_norm: string | null
           grade: string | null
           guardian_email: string
           guardian_user_id: string
           id: string
           is_demo: boolean | null
           last_name: string
+          last_norm: string | null
           program_slug: string | null
           school_confirmed_at: string | null
           school_slug: string | null
+          search_consent: boolean
+          search_consent_at: string | null
           share_activity_slug: string
           status: string
+          support_code: string
           team_slug: string | null
         }
         ComputedFields: never
@@ -37,34 +42,44 @@ export type Database = {
           activities?: string[]
           created_at?: string
           first_name: string
+          first_norm?: never
           grade?: string | null
           guardian_email?: string
           guardian_user_id: string
           id?: string
           is_demo?: never
           last_name: string
+          last_norm?: never
           program_slug?: string | null
           school_confirmed_at?: string | null
           school_slug?: string | null
+          search_consent?: boolean
+          search_consent_at?: string | null
           share_activity_slug?: string
           status?: string
+          support_code?: string
           team_slug?: string | null
         }
         Update: {
           activities?: string[]
           created_at?: string
           first_name?: string
+          first_norm?: never
           grade?: string | null
           guardian_email?: string
           guardian_user_id?: string
           id?: string
           is_demo?: never
           last_name?: string
+          last_norm?: never
           program_slug?: string | null
           school_confirmed_at?: string | null
           school_slug?: string | null
+          search_consent?: boolean
+          search_consent_at?: string | null
           share_activity_slug?: string
           status?: string
+          support_code?: string
           team_slug?: string | null
         }
         Relationships: []
@@ -206,6 +221,8 @@ export type Database = {
       }
       cg_drive_orders: {
         Row: {
+          cgef_contribution: number
+          cgef_source: string | null
           child_contribution: number
           child_first_name: string | null
           child_id: string | null
@@ -245,6 +262,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cgef_contribution?: number
+          cgef_source?: string | null
           child_contribution?: number
           child_first_name?: string | null
           child_id?: string | null
@@ -283,6 +302,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          cgef_contribution?: number
+          cgef_source?: string | null
           child_contribution?: number
           child_first_name?: string | null
           child_id?: string | null
@@ -610,6 +631,64 @@ export type Database = {
         }
         Relationships: []
       }
+      cg_student_lookups: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          visitor: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          visitor: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          visitor?: string
+        }
+        Relationships: []
+      }
+      cg_supported_students: {
+        Row: {
+          added_via: string
+          child_id: string
+          created_at: string
+          id: string
+          show_name: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_via: string
+          child_id: string
+          created_at?: string
+          id?: string
+          show_name?: boolean
+          user_id: string
+        }
+        Update: {
+          added_via?: string
+          child_id?: string
+          created_at?: string
+          id?: string
+          show_name?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_supported_students_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "cg_children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cg_team_changes: {
         Row: {
           changed_at: string
@@ -716,6 +795,7 @@ export type Database = {
     }
     Functions: {
       cg_is_demo_email: { Args: { _email: string }; Returns: boolean }
+      cg_new_support_code: { Args: Record<PropertyKey, never>; Returns: string }
       cg_replace_drive_products: { Args: { _rows: Json }; Returns: number }
       has_role: {
         Args: {

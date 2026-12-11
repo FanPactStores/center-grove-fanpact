@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALLIANCE_FUND_NAME, type CGDesignationDTO } from "../lib/cg-account-shared";
+import { CGEF_NAME, type CGDesignationDTO } from "../lib/cg-account-shared";
 import { CG_ORGS } from "../data/center-grove-orgs";
 import { CG_SCHOOLS, getCGSchool } from "../data/center-grove-schools";
 import {
@@ -84,25 +84,25 @@ describe("browser designation <-> account choice", () => {
     expect(cgChoiceFromDesignation(cgTeamDesignation(baseball, majors))).toEqual({ type: "team", targetId: "cgyb-baseball/majors" });
   });
 
-  it("maps the Alliance fund and a child", () => {
+  it("maps the foundation and a child", () => {
     expect(cgChoiceFromDesignation(CG_GENERAL_DESIGNATION)).toEqual({ type: "alliance", targetId: null });
     expect(cgChoiceFromDesignation(cgChildDesignation(alex))).toEqual({ type: "child", targetId: ALEX_ID });
     expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, [alex]).name).toBe("Alex");
   });
 
-  it("falls back to the Alliance fund for anything unknown, and for a rejected or missing child", () => {
+  it("falls back to the foundation for anything unknown, and for a rejected or missing child", () => {
     expect(cgChoiceFromDesignation({ kind: "team", name: "Made up", code: "NOPE" })).toBeNull();
-    expect(cgDesignationFromChoice({ type: "team", targetId: "cghs/nope" }, []).name).toBe(ALLIANCE_FUND_NAME);
-    expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, []).name).toBe(ALLIANCE_FUND_NAME);
-    expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, [{ ...alex, status: "rejected" }]).name).toBe(ALLIANCE_FUND_NAME);
-    expect(cgDesignationFromChoice(null, []).name).toBe(ALLIANCE_FUND_NAME);
+    expect(cgDesignationFromChoice({ type: "team", targetId: "cghs/nope" }, []).name).toBe(CGEF_NAME);
+    expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, []).name).toBe(CGEF_NAME);
+    expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, [{ ...alex, status: "rejected" }]).name).toBe(CGEF_NAME);
+    expect(cgDesignationFromChoice(null, []).name).toBe(CGEF_NAME);
   });
 
   it("words the child option as the owner asked", () => {
     expect(cgChildSupportLabel("Alex")).toBe("Support Alex - 80% to Alex, 20% to Alex's school");
   });
 
-  it("no saved choice and the Alliance fund are the same choice", () => {
+  it("no saved choice and the foundation are the same choice", () => {
     expect(sameCGChoice(null, { type: "alliance", targetId: null })).toBe(true);
     expect(sameCGChoice({ type: "program", targetId: "cghs" }, { type: "program", targetId: "cgmsc" })).toBe(false);
   });
@@ -120,7 +120,7 @@ describe("a Designate click", () => {
     expect(cgDesignationFromChoice(state.account, []).name).toBe(state.browser?.name);
   });
 
-  it("signed in: works for a league, a team, a child and the Alliance fund", async () => {
+  it("signed in: works for a league, a team, a child and the foundation", async () => {
     for (const d of [cgLeagueDesignation(baseball), cgTeamDesignation(baseball, majors), cgChildDesignation(alex), CG_GENERAL_DESIGNATION]) {
       const { state, deps } = places();
       await designateCG(d, deps(true));
@@ -199,8 +199,8 @@ describe("Pantry Drive order snapshots use the account designation", () => {
     expect(snapshot.school?.slug).toBe("cgmsc");
   });
 
-  it("falls back to the Alliance fund when the account never chose", () => {
-    expect(orderSnapshot(null).designeeName).toBe(ALLIANCE_FUND_NAME);
+  it("falls back to the foundation when the account never chose", () => {
+    expect(orderSnapshot(null).designeeName).toBe(CGEF_NAME);
   });
 });
 

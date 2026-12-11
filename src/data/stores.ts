@@ -58,13 +58,13 @@ export const STORES: Record<StoreId, StoreConfig> = {
     basePath: "/center-grove",
     name: "Center Grove Community Alliance",
     shortName: "Center Grove",
-    fundName: "Center Grove Community Alliance Fund",
-    fundDisplay: "Center Grove Alliance",
+    fundName: "Center Grove Education Foundation",
+    fundDisplay: "the Center Grove Education Foundation",
     tagline: "Shop for the brands you already buy. Fuel our athletes and our community.",
     heroEyebrow: "Center Grove Trojans × FanPact",
     heroHeadline: "Our families. Our fund. Our future.",
     heroBody:
-      "60% of net earnings on every purchase flows to the Center Grove Community Alliance Fund — or to the team or athlete you designate. No extra cost. No fundraising ask.",
+      "60% of net earnings on every purchase flows to the Center Grove Education Foundation — or to the team or athlete you designate. No extra cost. No fundraising ask.",
     marks: { letter: "CG", word: "CENTER GROVE" },
   },
   legacy: {

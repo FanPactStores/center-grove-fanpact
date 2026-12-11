@@ -1,8 +1,11 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CGDesignateButton, cgActivityDesignation, cgSchoolDesignation } from "@/components/fanpact/CGSchoolUI";
+import { CGEF_NAME, CGEF_TAGLINE } from "@/lib/cg-account-shared";
+import { CG_CGEF_DESIGNATION } from "@/lib/cg-designation";
 import {
   CG_ACTIVITY_CATEGORY_LABEL,
+  cgGeneralFundName,
   CG_SCHOOL_LEVEL_LABEL,
   getCGSchool,
   groupCGActivities,
@@ -70,8 +73,8 @@ function SchoolDetail() {
               <div className="text-xs uppercase tracking-[0.22em] opacity-70">{CG_SCHOOL_LEVEL_LABEL[school.level]}</div>
               <h1 className="mt-2 font-display text-5xl tracking-tight md:text-6xl">{school.name}</h1>
               <p className="mt-4 max-w-xl opacity-85">
-                Designate {school.name} and your contribution goes to the {school.payeeName}, or pick one
-                activity below.
+                Designate {school.name} and your contribution goes to the {cgGeneralFundName(school.slug)} (paid to
+                the {school.payeeName}). Or pick one activity, or the {CGEF_NAME}, below.
               </p>
               <div className="mt-4 inline-flex items-center gap-2 rounded-md bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-widest backdrop-blur">
                 Designation code: <span className="font-mono">{school.designationCode}</span>
@@ -111,12 +114,31 @@ function SchoolDetail() {
           </div>
         ))}
 
+        <div>
+          <h2 className="font-display text-3xl tracking-tight">{CGEF_NAME}</h2>
+          <div
+            className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-5"
+            data-testid="cg-school-cgef"
+          >
+            <div className="min-w-0">
+              <div className="font-display text-xl tracking-tight">
+                {CGEF_NAME} - {CGEF_TAGLINE}
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Choosing the foundation sends 100% of your contribution to it, not to {school.name}.
+              </p>
+            </div>
+            <CGDesignateButton designation={CG_CGEF_DESIGNATION} label="Designate" size="sm" />
+          </div>
+        </div>
+
         <p className="text-sm text-muted-foreground">
           To protect our kids, Center Grove does not publish the names of individual students. Supporting your own
           child?{" "}
           <Link to="/center-grove/account" className="font-semibold text-foreground underline">
             Sign in and add them from your dashboard.
-          </Link>
+          </Link>{" "}
+          Family or a friend of a student? Ask the family for their personal link.
         </p>
       </section>
     </main>

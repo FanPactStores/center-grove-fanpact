@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALLIANCE_FUND_NAME } from "../lib/cg-account-shared";
+import { CGEF_NAME } from "../lib/cg-account-shared";
 import { CG_SCHOOLS, cgSchoolRedirectTarget, getCGSchool } from "../data/center-grove-schools";
 import { CG_ORGS } from "../data/center-grove-orgs";
 import { driveContributionPerUnit } from "../lib/cg-drive-products";
@@ -128,7 +128,7 @@ describe("Center Grove schools: the 80/20 split", () => {
     expect(driveSchoolShare(activity, totals)).toBe(15);
   });
 
-  it("a league, a league team or the Alliance fund: nothing is credited to a school", () => {
+  it("a league, a league team or the foundation: nothing is credited to a school", () => {
     const totals = { toTeam: 0, toDesignee: 15 };
     for (const designation of [
       { type: "program", target_id: "cgyb-baseball" },
@@ -174,17 +174,17 @@ describe("Center Grove schools: the order snapshot", () => {
     }
   });
 
-  it("a child with no school yet sends the school share to the Alliance fund", () => {
+  it("a child with no school yet sends the school share to the foundation", () => {
     const s = snap({ type: "child", target_id: "child-1" }, { ...CHILD, school_slug: null });
     expect(s.designation).toBe("child");
     expect(s.school).toBeNull();
-    expect(s.childShareName).toBe(ALLIANCE_FUND_NAME);
+    expect(s.childShareName).toBe(CGEF_NAME);
   });
 
-  it("a rejected child, or someone else's child, falls back to the Alliance fund", () => {
+  it("a rejected child, or someone else's child, falls back to the foundation", () => {
     expect(snap({ type: "child", target_id: "child-1" }, { ...CHILD, status: "rejected" }).designation).toBe("alliance");
     expect(snap({ type: "child", target_id: "child-2" }, CHILD).designation).toBe("alliance");
-    expect(snap({ type: "child", target_id: "child-1" }, null).designeeName).toBe(ALLIANCE_FUND_NAME);
+    expect(snap({ type: "child", target_id: "child-1" }, null).designeeName).toBe(CGEF_NAME);
   });
 
   it("a school on its own is credited to General; an activity to itself", () => {
@@ -209,7 +209,7 @@ describe("Center Grove schools: the order snapshot", () => {
     });
   });
 
-  it("an unknown school, activity or team falls back to the Alliance fund", () => {
+  it("an unknown school, activity or team falls back to the foundation", () => {
     for (const target of ["nope", "cghs/nope", "nope/general"]) {
       expect(snap({ type: "team", target_id: target }).designation).toBe("alliance");
     }
@@ -229,6 +229,8 @@ describe("Center Grove schools: remittance totals", () => {
     activitySlug: "football",
     activityName: "Football",
     schoolContribution: 3.1,
+    cgefContribution: 0,
+    cgefSource: null,
     ...over,
   });
   const ORDERS = [

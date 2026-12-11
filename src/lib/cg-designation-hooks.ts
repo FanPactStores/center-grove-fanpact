@@ -16,10 +16,15 @@ export function useSaveCGAccountChoice() {
   const queryClient = useQueryClient();
   const save = useServerFn(cgSaveDesignation);
   return useCallback(
-    async (choice: CGDesignationDTO): Promise<{ ok: boolean }> => {
-      const result = await save({ data: choice });
+    async (choice: CGDesignationDTO, supportCode?: string): Promise<{ ok: boolean }> => {
+      const result = await save({ data: supportCode ? { ...choice, supportCode } : choice });
       if (result.ok) {
-        queryClient.setQueryData<CGMe>(cgMeQuery.queryKey, (me) => (me ? { ...me, designation: choice } : me));
+        if (choice.type === "child") {
+          // A newly joined student must be in the account data before anything reads the new choice.
+          await queryClient.invalidateQueries({ queryKey: cgMeQuery.queryKey });
+        } else {
+          queryClient.setQueryData<CGMe>(cgMeQuery.queryKey, (me) => (me ? { ...me, designation: choice } : me));
+        }
       }
       return result;
     },

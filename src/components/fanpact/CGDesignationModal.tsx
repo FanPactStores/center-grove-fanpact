@@ -8,7 +8,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { cgMeQuery } from "@/lib/cg-account-queries";
 import { useCGSession } from "@/lib/cg-auth";
+import { CGEF_NAME, CGEF_TAGLINE } from "@/lib/cg-account-shared";
 import {
+  CG_CGEF_DESIGNATION,
   CG_GENERAL_DESIGNATION,
   cgActivityDesignation,
   cgChildDesignation,
@@ -21,11 +23,14 @@ export { cgTeamDesignation };
 import { Button } from "@/components/ui/button";
 import { SuppressCheckbox } from "./SuppressCheckbox";
 import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
+import { CGStudentPicker } from "./CGStudents";
 
 /**
- * Center Grove-only designation picker with two tabs: "Schools" (each school
- * lists its activities) and "Summer Youth Leagues" (leagues and their teams).
- * Never individual people: rows are activities or teams and do not expand into names.
+ * Center Grove-only designation picker: "Schools" (each school lists its General
+ * Fund, its activities and the Center Grove Education Foundation), "Summer
+ * Youth Leagues" and "Find a student". No list of people is ever shown: a
+ * student appears only as "Alex T.", to their own family, to someone who typed
+ * their exact full name (with the guardian's consent) or who holds the family's code.
  */
 export function CGDesignationModal({
   open,
@@ -43,7 +48,7 @@ export function CGDesignationModal({
   suppressCheckbox?: { checked: boolean; onChange: (v: boolean) => void };
 }) {
   const [query, setQuery] = useState("");
-  const [section, setSection] = useState<"schools" | "leagues">("schools");
+  const [section, setSection] = useState<"schools" | "leagues" | "students">("schools");
   const [tab, setTab] = useState<string>(CG_ORGS[0]?.slug ?? "");
   const [schoolTab, setSchoolTab] = useState<string>(CG_SCHOOLS[0]?.slug ?? "");
   const [selected, setSelected] = useState<Designation | null>(null);
@@ -228,11 +233,12 @@ export function CGDesignationModal({
                   })}
                 </ul>
               ) : null}
-              <div role="tablist" aria-label="Designation type" className="grid shrink-0 grid-cols-2 border-b border-border">
+              <div role="tablist" aria-label="Designation type" className="grid shrink-0 grid-cols-3 border-b border-border">
                 {(
                   [
                     ["schools", "Schools"],
                     ["leagues", "Summer Youth Leagues"],
+                    ["students", "Find a student"],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -240,7 +246,7 @@ export function CGDesignationModal({
                     role="tab"
                     aria-selected={section === id}
                     onClick={() => setSection(id)}
-                    className="border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors"
+                    className="border-b-2 px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm"
                     style={
                       section === id
                         ? { borderColor: "var(--brand-accent)", color: "var(--ink)" }
@@ -262,8 +268,31 @@ export function CGDesignationModal({
                   </div>
                   <ul className="space-y-2 p-3">
                     {activeSchool?.activities.map((a) => activityRow(activeSchool, a, false))}
+                    <li
+                      className={`flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm ${
+                        selected?.code === CG_CGEF_DESIGNATION.code
+                          ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10"
+                          : "border-border"
+                      }`}
+                      data-testid="cg-designate-cgef"
+                    >
+                      <span className="min-w-0">
+                        <span className="font-semibold">{CGEF_NAME}</span>
+                        <span className="text-muted-foreground"> - {CGEF_TAGLINE}</span>
+                      </span>
+                      <button
+                        onClick={() => setSelected(CG_CGEF_DESIGNATION)}
+                        className="shrink-0 rounded border border-border bg-[var(--surface)] px-2 py-0.5 text-[11px] font-semibold hover:bg-muted"
+                      >
+                        Designate
+                      </button>
+                    </li>
                   </ul>
                 </>
+              ) : section === "students" ? (
+                <div className="p-4">
+                  <CGStudentPicker onPick={setSelected} />
+                </div>
               ) : (
                 <>
                   <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-muted/20 px-3 py-2">
@@ -321,7 +350,7 @@ export function CGDesignationModal({
                 <div className="truncate font-semibold">{selected.name}</div>
               </>
             ) : (
-              <div className="text-muted-foreground">Pick a school activity, team or fund</div>
+              <div className="text-muted-foreground">Pick a fund, activity, team or student</div>
             )}
           </div>
           <Button

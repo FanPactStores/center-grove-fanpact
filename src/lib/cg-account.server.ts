@@ -21,12 +21,14 @@ type ChildRow = {
   activities: string[];
   share_activity_slug: string;
   school_confirmed_at: string | null;
+  search_consent: boolean;
+  support_code: string;
 };
 
-const CHILD_COLS =
-  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at";
+export const CHILD_COLS =
+  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code";
 
-function toChild(row: ChildRow): CGChildDTO {
+export function toChild(row: ChildRow): CGChildDTO {
   return {
     id: row.id,
     firstName: row.first_name,
@@ -37,6 +39,8 @@ function toChild(row: ChildRow): CGChildDTO {
     activities: row.activities ?? [],
     shareActivitySlug: row.share_activity_slug,
     schoolConfirmedAt: row.school_confirmed_at,
+    searchConsent: row.search_consent,
+    supportCode: row.support_code,
   };
 }
 

@@ -19,10 +19,32 @@ export type CGChildDTO = {
   /** The school activity that receives the school share (default General). */
   shareActivitySlug: string;
   schoolConfirmedAt: string | null;
+  /** The guardian lets family and friends find this child by full name. Off by default. */
+  searchConsent: boolean;
+  /** The child's personal support code, used in /center-grove/s/[CODE]. */
+  supportCode: string;
 };
 
-export const ALLIANCE_FUND_NAME = "Center Grove Community Alliance Fund";
+/** Where contributions go when a shopper designates nothing, and a choice of its own. */
+export const CGEF_NAME = "Center Grove Education Foundation";
+export const CGEF_SHORT_NAME = "CGEF";
+export const CGEF_TAGLINE = "supports all Center Grove students";
+/** The foundation's own payee row in cg_programs (kind "foundation"). */
+export const CGEF_SLUG = "cgef";
+export const CGEF_DESIGNATION_CODE = "CGCA-CGEF";
 
+/** "Alex T.": all anyone outside the family ever sees of a student's name. */
+export function studentLabel(firstName: string, lastName: string): string {
+  const first = firstName.trim().replace(/\s+/g, " ");
+  const initial = lastName.trim().charAt(0).toUpperCase();
+  return initial ? `${first} ${initial}.` : first;
+}
+
+/**
+ * "alliance" is the stored word for "no designation": those contributions go to
+ * the Center Grove Education Foundation. Choosing the foundation on purpose is
+ * saved as the program "cgef".
+ */
 export type CGDesignationType = "alliance" | "program" | "team" | "child";
 export type CGDesignationDTO = { type: CGDesignationType; targetId: string | null };
 

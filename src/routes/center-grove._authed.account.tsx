@@ -15,12 +15,14 @@ import {
 import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
 import { CGDriveOrders } from "@/components/fanpact/CGDriveOrders";
 import { CGChildSchoolForm } from "@/components/fanpact/CGChildSchoolForm";
+import { CGChildConsent, CGChildSharing, CGStudentPicker } from "@/components/fanpact/CGStudents";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import { cgConfirmChildSchool } from "@/lib/cg-account.functions";
 import {
   cgCatalogQuery,
   cgMeQuery,
   cgMyAdminRoleQuery,
-  ALLIANCE_FUND_NAME,
+  CGEF_NAME,
   childSchoolLabel,
   childShareLabel,
   describeDesignation,
@@ -77,6 +79,7 @@ function AccountPage() {
   const [designationSaved, setDesignationSaved] = useState(false);
   const [addingChild, setAddingChild] = useState(false);
   const [showPayouts, setShowPayouts] = useState(false);
+  const { set: designate } = useCGDesignation();
 
   const signOut = async () => {
     await cgSignOut(queryClient);
@@ -140,10 +143,10 @@ function AccountPage() {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
               <div className="min-w-0">
                 <div className="truncate text-base font-semibold">
-                  {describeDesignation(me.designation, catalog, me.children)}
+                  {describeDesignation(me.designation, catalog, me.children, me.students)}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  Your Pantry Drive contributions go here.
+                  Your everyday and Pantry Drive contributions go here.
                 </div>
               </div>
               <Button
@@ -160,6 +163,14 @@ function AccountPage() {
             </div>
           </div>
         )}
+      </CGCard>
+
+      <CGCard title="My students">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Family or a friend of a Center Grove student? Find them by name or enter the family's code, then switch
+          between your students here.
+        </p>
+        <CGStudentPicker onPick={(d) => void designate(d)} />
       </CGCard>
 
       <CGCard title="Your children">
@@ -288,7 +299,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
             <p className="text-xs">
               {hasSchool
                 ? `Is ${child.firstName} still at ${childSchoolLabel(catalog, child)}?`
-                : `Tell us which school ${child.firstName} attends so the school share reaches it. Until then it goes to the ${ALLIANCE_FUND_NAME}.`}
+                : `Tell us which school ${child.firstName} attends so the school share reaches it. Until then it goes to the ${CGEF_NAME}.`}
             </p>
             <div className="flex flex-wrap gap-2">
               {hasSchool ? (
@@ -305,6 +316,9 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
       ) : null}
       {message ? <CGNotice tone="success">{message}</CGNotice> : null}
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+      {/* The personal link is for verified children; consent can be given while a child is still pending. */}
+      {child.status === "verified" ? <CGChildSharing child={child} /> : null}
+      {child.status === "pending" ? <CGChildConsent child={child} /> : null}
       {editing ? (
         <CGChildSchoolForm
           catalog={catalog}

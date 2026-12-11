@@ -96,6 +96,10 @@ function RegisterPage() {
           <span className="mt-2 block opacity-80">
             Accounts are only needed for the Pantry Drive. Everyday shopping stays open to everyone.
           </span>
+          <span className="mt-2 block opacity-80">
+            Family or a friend of a student? After you confirm your email, choose "A student (I'm family or a
+            friend)" to find them by name or enter a family code.
+          </span>
         </>
       }
     >

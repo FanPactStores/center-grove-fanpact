@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { cgSetChildSchool } from "@/lib/cg-account.functions";
 import { catalogSchools, programTeams, type CGCatalog } from "@/lib/cg-account-queries";
 import type { CGChildDTO } from "@/lib/cg-account-shared";
-import { CG_GENERAL_SLUG, gradeLabel, gradesForLevel } from "@/lib/cg-schools";
+import { CGEF_NAME } from "@/lib/cg-account-shared";
+import { CG_GENERAL_SLUG, CG_STUDENT_ONLY_LABEL, CG_STUDENT_ONLY_SLUG, gradeLabel, gradesForLevel } from "@/lib/cg-schools";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
 
 export const cgSelectClass =
@@ -144,9 +145,12 @@ export function CGChildSchoolForm({
                 {a.name}
               </option>
             ))}
+            <option value={CG_STUDENT_ONLY_SLUG}>{CG_STUDENT_ONLY_LABEL}</option>
           </select>
           <p className="text-xs text-muted-foreground">
-            When you support {child.firstName}, 20% of each contribution goes to {school.name}, credited to this activity.
+            {share === CG_STUDENT_ONLY_SLUG
+              ? `For students not in an extracurricular: when you support ${child.firstName}, 20% of each contribution goes to the ${CGEF_NAME}.`
+              : `When you support ${child.firstName}, 20% of each contribution goes to ${school.name}, credited to this choice.`}
           </p>
         </div>
       ) : null}

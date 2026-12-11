@@ -1,0 +1,1 @@
+REVOKE SELECT (school_slug, school_name, school_activity_slug, school_activity_name) ON public.cg_drive_orders FROM authenticated;

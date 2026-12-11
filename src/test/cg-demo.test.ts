@@ -71,8 +71,8 @@ describe("Center Grove: Reset demo data", () => {
     const { store, tables } = memoryStore();
     const result = await resetDemoData(store);
     expect(result.accounts).toBe(2);
-    expect(result.counts).toEqual({ teamChanges: 4, children: 4, designations: 4, driveLists: 4, driveOrders: 4 });
-    expect(result.total).toBe(20);
+    expect(result.counts).toEqual({ teamChanges: 4, savedStudents: 4, children: 4, designations: 4, driveLists: 4, driveOrders: 4 });
+    expect(result.total).toBe(24);
     for (const kind of CG_DEMO_KINDS) {
       expect(tables[kind].some((r) => r.owner.startsWith("demo-"))).toBe(false);
     }
@@ -105,7 +105,7 @@ describe("Center Grove: Reset demo data", () => {
     const result = await resetDemoData(store);
     expect(result).toEqual({
       accounts: 0,
-      counts: { teamChanges: 0, children: 0, designations: 0, driveLists: 0, driveOrders: 0 },
+      counts: { teamChanges: 0, savedStudents: 0, children: 0, designations: 0, driveLists: 0, driveOrders: 0 },
       total: 0,
     });
     expect(calls).toHaveLength(0);

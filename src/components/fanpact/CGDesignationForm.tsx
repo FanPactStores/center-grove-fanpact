@@ -4,13 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { cgSaveDesignation } from "@/lib/cg-account.functions";
 import {
-  ALLIANCE_FUND_NAME,
   catalogLeagues,
   catalogSchools,
   programTeams,
   type CGCatalog,
 } from "@/lib/cg-account-queries";
 import {
+  CGEF_NAME,
+  CGEF_SLUG,
   splitTeamKey,
   teamKey,
   type CGChildDTO,
@@ -21,15 +22,18 @@ import { CG_GENERAL_SLUG } from "@/lib/cg-schools";
 import { cgGeneralFundName } from "@/data/center-grove-schools";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { cgSelectClass } from "./CGChildSchoolForm";
+import { CGStudentPicker } from "./CGStudents";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
 
 /** What the guardian sees; a school or league is saved as a program, an activity or team as a team. */
-type Choice = "alliance" | "school" | "league" | "child";
+type Choice = "cgef" | "school" | "league" | "child" | "student";
 
 const OPTIONS: Array<{ type: Choice; label: string; hint: string }> = [
-  { type: "alliance", label: "The Alliance fund", hint: ALLIANCE_FUND_NAME },
+  { type: "cgef", label: CGEF_NAME, hint: "Supports all Center Grove students" },
   { type: "school", label: "A school", hint: "One of the 9 Center Grove schools, or one of its activities" },
   { type: "league", label: "A summer youth league", hint: "Baseball, Softball, Aquatics and more, or one of their teams" },
   { type: "child", label: "My child", hint: "80% to you, 20% to your child's school" },
+  { type: "student", label: "A student (I'm family or a friend)", hint: "Find a student by name, or enter a family code" },
 ];
 
 /** "Who are you supporting?" — saved to the guardian's account. */
@@ -45,7 +49,7 @@ export function CGDesignationForm({
   children: CGChildDTO[];
   current: CGDesignationDTO | null;
   submitLabel?: string;
-  onSaved: (type: CGDesignationType) => void;
+  onSaved: (type: CGDesignationType | "student") => void;
   /** When set, "My child" with no children yet hands over to the add-child step. */
   onChooseNewChild?: () => void;
 }) {
@@ -59,8 +63,19 @@ export function CGDesignationForm({
   const parts = current?.type === "team" && current.targetId ? splitTeamKey(current.targetId) : null;
   const currentProgram = current?.type === "program" ? current.targetId : (parts?.programSlug ?? null);
   const currentKind = catalog.programs.find((p) => p.slug === currentProgram)?.kind ?? null;
+  const ownChild = current?.type === "child" && children.some((c) => c.id === current.targetId);
   const initial: Choice =
-    current?.type === "child" ? "child" : currentKind === "school" ? "school" : currentKind === "league" ? "league" : "alliance";
+    current?.type === "child"
+      ? ownChild
+        ? "child"
+        : "student"
+      : currentKind === "school"
+        ? "school"
+        : currentKind === "league"
+          ? "league"
+          : "cgef";
+  // A student goes through the one-designation hook: account and everyday shopping together.
+  const { set: designate, pending: designating } = useCGDesignation();
 
   const [type, setType] = useState<Choice>(initial);
   const [school, setSchool] = useState(currentKind === "school" ? (currentProgram ?? "") : (schools[0]?.slug ?? ""));
@@ -68,7 +83,7 @@ export function CGDesignationForm({
   const [league, setLeague] = useState(currentKind === "league" ? (currentProgram ?? "") : (leagues[0]?.slug ?? ""));
   const [team, setTeam] = useState(currentKind === "league" ? (parts?.teamSlug ?? "") : "");
   const [child, setChild] = useState(
-    current?.type === "child" ? (current.targetId ?? "") : (eligible[0]?.id ?? ""),
+    ownChild ? (current?.targetId ?? "") : (eligible[0]?.id ?? ""),
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -89,7 +104,8 @@ export function CGDesignationForm({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (type === "alliance") return mutation.mutate({ type: "alliance", targetId: null });
+    if (type === "cgef") return mutation.mutate({ type: "program", targetId: CGEF_SLUG });
+    if (type === "student") return setError("Find a student or enter a family code first.");
     if (type === "school" || type === "league") {
       const program = type === "school" ? school : league;
       const sub = type === "school" ? activity : team;
@@ -205,6 +221,17 @@ export function CGDesignationForm({
                   ))}
                 </select>
               )}
+              {active && o.type === "student" && (
+                <div className="mt-3">
+                  <CGStudentPicker
+                    onPick={(d) =>
+                      void designate(d).then((saved) => {
+                        if (saved) onSaved("student");
+                      })
+                    }
+                  />
+                </div>
+              )}
               {active && o.type === "child" && eligible.length === 0 && (
                 <p className="mt-3 text-xs text-muted-foreground">
                   {onChooseNewChild
@@ -216,9 +243,11 @@ export function CGDesignationForm({
           );
         })}
       </fieldset>
-      <Button type="submit" disabled={mutation.isPending} style={cgButtonStyle}>
-        {mutation.isPending ? "Saving…" : submitLabel}
-      </Button>
+      {type === "student" ? null : (
+        <Button type="submit" disabled={mutation.isPending || designating} style={cgButtonStyle}>
+          {mutation.isPending ? "Saving…" : submitLabel}
+        </Button>
+      )}
     </form>
   );
 }

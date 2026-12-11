@@ -9,16 +9,33 @@
  */
 import { CG_ORGS, type CGOrg, type CGTeam } from "../data/center-grove-orgs";
 import { CG_SCHOOLS, cgGeneralFundName, type CGActivity, type CGSchool } from "../data/center-grove-schools";
-import { ALLIANCE_FUND_NAME, splitTeamKey, teamKey, type CGDesignationDTO } from "./cg-account-shared";
+import {
+  CGEF_DESIGNATION_CODE,
+  CGEF_NAME,
+  CGEF_SLUG,
+  splitTeamKey,
+  teamKey,
+  type CGDesignationDTO,
+} from "./cg-account-shared";
 import type { Designation } from "./designation";
 
 const GENERAL_SLUG = "general";
 const CHILD_CODE_PREFIX = "CGCA-CHILD:";
+const STUDENT_CODE_PREFIX = "CGCA-STUDENT:";
 
+/** No designation: contributions go to the Center Grove Education Foundation. */
 export const CG_GENERAL_DESIGNATION: Designation = {
   kind: "general",
-  name: ALLIANCE_FUND_NAME,
+  name: CGEF_NAME,
   code: "CENTER-GROVE-GENERAL",
+};
+
+/** The foundation chosen on purpose (100% there). */
+export const CG_CGEF_DESIGNATION: Designation = {
+  kind: "team",
+  name: CGEF_NAME,
+  subtitle: "Supports all Center Grove students",
+  code: CGEF_DESIGNATION_CODE,
 };
 
 /** Everyday designation for a whole school: its General Fund. */
@@ -65,10 +82,53 @@ export function isCGChildDesignation(d: Designation): boolean {
   return d.code.startsWith(CHILD_CODE_PREFIX);
 }
 
+/**
+ * A student someone else supports, shown only as "Alex T.". When the supporter
+ * came through the family's link or code, the code travels with the choice so
+ * the account can join the student on sign-in.
+ */
+export function cgStudentDesignation(
+  student: { id: string; label: string; firstName: string },
+  supportCode?: string,
+): Designation {
+  return {
+    kind: "team",
+    name: student.label,
+    subtitle: cgChildSplitLabel(student.firstName),
+    code: `${STUDENT_CODE_PREFIX}${student.id}${supportCode ? `:${supportCode}` : ""}`,
+  };
+}
+
+export function isCGStudentDesignation(d: Designation): boolean {
+  return d.code.startsWith(STUDENT_CODE_PREFIX);
+}
+
+function studentParts(d: Designation): { id: string; code: string | null } | null {
+  if (!isCGStudentDesignation(d)) return null;
+  const [id, code] = d.code.slice(STUDENT_CODE_PREFIX.length).split(":");
+  return id ? { id, code: code || null } : null;
+}
+
+/** The family code a student choice was made with, if any. */
+export function cgSupportCodeOf(d: Designation): string | null {
+  return studentParts(d)?.code ?? null;
+}
+
+/**
+ * Leaves the browser on sign-out: a family's own child, and a student found by
+ * name (search is for signed-in accounts only). A student joined through the
+ * family's link stays, exactly as it would for a visitor who never signed in.
+ */
+export function cgClearsOnSignOut(d: Designation): boolean {
+  if (isCGChildDesignation(d)) return true;
+  return isCGStudentDesignation(d) && cgSupportCodeOf(d) === null;
+}
+
 let codeIndex: Map<string, CGDesignationDTO> | null = null;
 function choicesByCode(): Map<string, CGDesignationDTO> {
   if (codeIndex) return codeIndex;
   const index = new Map<string, CGDesignationDTO>();
+  index.set(CGEF_DESIGNATION_CODE, { type: "program", targetId: CGEF_SLUG });
   for (const school of CG_SCHOOLS) {
     index.set(school.designationCode, { type: "program", targetId: school.slug });
     for (const activity of school.activities) {
@@ -96,19 +156,24 @@ export function cgChoiceFromDesignation(d: Designation): CGDesignationDTO | null
     const id = d.code.slice(CHILD_CODE_PREFIX.length);
     return id ? { type: "child", targetId: id } : null;
   }
+  const student = studentParts(d);
+  if (student) return { type: "child", targetId: student.id };
   return choicesByCode().get(d.code) ?? null;
 }
 
-type ChildLike = { id: string; firstName: string; status: string };
+/** A family's own child, or (with a label such as "Alex T.") a student this account supports. */
+export type CGPersonLike = { id: string; firstName: string; status: string; label?: string };
 
-/** The browser designation for an account choice; anything unknown reads as the Alliance fund. */
-export function cgDesignationFromChoice(choice: CGDesignationDTO | null, children: ChildLike[]): Designation {
+/** The browser designation for an account choice; anything unknown reads as no designation (the foundation). */
+export function cgDesignationFromChoice(choice: CGDesignationDTO | null, children: CGPersonLike[]): Designation {
   if (!choice || choice.type === "alliance" || !choice.targetId) return CG_GENERAL_DESIGNATION;
   if (choice.type === "child") {
     const child = children.find((c) => c.id === choice.targetId && c.status !== "rejected");
-    return child ? cgChildDesignation(child) : CG_GENERAL_DESIGNATION;
+    if (!child) return CG_GENERAL_DESIGNATION;
+    return child.label ? cgStudentDesignation({ ...child, label: child.label }) : cgChildDesignation(child);
   }
   if (choice.type === "program") {
+    if (choice.targetId === CGEF_SLUG) return CG_CGEF_DESIGNATION;
     const school = CG_SCHOOLS.find((s) => s.slug === choice.targetId);
     if (school) return cgSchoolDesignation(school);
     const org = CG_ORGS.find((o) => o.slug === choice.targetId);
@@ -132,14 +197,16 @@ export function cgDesignationFromChoice(choice: CGDesignationDTO | null, childre
  * child and anything unknown are returned untouched.
  */
 export function cgCurrentDesignation(d: Designation): Designation {
-  if (d.kind === "general" || isCGChildDesignation(d)) return d;
+  // The default fund was renamed: an older browser still holds the old name.
+  if (d.kind === "general") return CG_GENERAL_DESIGNATION;
+  if (isCGChildDesignation(d) || isCGStudentDesignation(d)) return d;
   const choice = cgChoiceFromDesignation(d);
   if (!choice) return d;
   const fresh = cgDesignationFromChoice(choice, []);
   return fresh.kind === "general" ? d : { ...fresh, code: d.code };
 }
 
-/** No saved choice and the Alliance fund are the same choice. */
+/** No saved choice and "no designation" are the same choice. */
 export function sameCGChoice(a: CGDesignationDTO | null, b: CGDesignationDTO | null): boolean {
   const norm = (c: CGDesignationDTO | null) =>
     !c || c.type === "alliance" || !c.targetId ? "alliance" : `${c.type}:${c.targetId}`;
@@ -181,7 +248,8 @@ export async function designateCG(
   designation: Designation,
   deps: {
     signedIn: boolean;
-    saveAccount: (choice: CGDesignationDTO) => Promise<{ ok: boolean }>;
+    /** The family code goes along when the choice is a student joined by link or code. */
+    saveAccount: (choice: CGDesignationDTO, supportCode?: string) => Promise<{ ok: boolean }>;
     setBrowser: (designation: Designation) => void;
   },
 ): Promise<CGDesignateResult> {
@@ -191,7 +259,8 @@ export async function designateCG(
   }
   const choice = cgChoiceFromDesignation(designation);
   if (!choice) return { ok: false, reason: "unknown" };
-  const result = await deps.saveAccount(choice);
+  const supportCode = cgSupportCodeOf(designation);
+  const result = supportCode ? await deps.saveAccount(choice, supportCode) : await deps.saveAccount(choice);
   if (!result.ok) return { ok: false, reason: "invalid_target" };
   deps.setBrowser(designation);
   return { ok: true, saved: "account-and-browser" };

@@ -138,9 +138,11 @@ export function driveStrip(drive: CGDrive, productCount: number, nowMs: number):
   };
 }
 
-/** "Alliance Fund", "Baseball 10U": the short name shown on everyday contribution badges. */
+/** "CGEF", "Baseball 10U": the short name shown on everyday contribution badges. */
 export function cgDesigneeShortName(name: string): string {
-  if (/community alliance fund/i.test(name)) return "Alliance Fund";
+  if (/education foundation/i.test(name)) return "CGEF";
+  // A browser that still holds the old default fund name.
+  if (/community alliance fund/i.test(name)) return "CGEF";
   const short = name.replace(/^Center Grove\s+/i, "").trim();
   return short || name;
 }

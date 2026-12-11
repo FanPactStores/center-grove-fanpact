@@ -15,12 +15,13 @@ export function isDemoEmail(email: string | null | undefined): boolean {
 }
 
 /** What a reset removes, in the order it removes them. Logins are never removed. */
-export const CG_DEMO_KINDS = ["teamChanges", "children", "designations", "driveLists", "driveOrders"] as const;
+export const CG_DEMO_KINDS = ["teamChanges", "savedStudents", "children", "designations", "driveLists", "driveOrders"] as const;
 export type CGDemoKind = (typeof CG_DEMO_KINDS)[number];
 
 export const CG_DEMO_KIND_LABEL: Record<CGDemoKind, string> = {
   children: "Children",
   teamChanges: "Team changes",
+  savedStudents: "Saved students",
   designations: "Designations",
   driveLists: "Saved drive lists",
   driveOrders: "Drive orders",
@@ -49,7 +50,7 @@ async function tally(
   work: (kind: CGDemoKind, userIds: string[]) => Promise<number>,
 ): Promise<CGDemoSummary> {
   const userIds = demoAccountIds(await store.listAccounts());
-  const counts = { teamChanges: 0, children: 0, designations: 0, driveLists: 0, driveOrders: 0 };
+  const counts = { teamChanges: 0, savedStudents: 0, children: 0, designations: 0, driveLists: 0, driveOrders: 0 };
   // No demo accounts: never call the store with an empty list.
   if (userIds.length > 0) {
     for (const kind of CG_DEMO_KINDS) counts[kind] = await work(kind, [...userIds]);

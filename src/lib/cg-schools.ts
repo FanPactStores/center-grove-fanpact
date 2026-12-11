@@ -4,7 +4,7 @@
  * who a drive order's contributions go to, and the school remittance report.
  * No database or browser APIs in here.
  */
-import { ALLIANCE_FUND_NAME, splitTeamKey, type CGDesignationType } from "./cg-account-shared";
+import { CGEF_NAME, CGEF_SLUG, splitTeamKey, studentLabel, type CGDesignationType } from "./cg-account-shared";
 import { cgActivityDisplayName, cgGeneralFundName } from "../data/center-grove-schools";
 
 export const CG_GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
@@ -17,6 +17,10 @@ export const CG_LEVEL_GRADES: Record<string, readonly CGGrade[]> = {
 };
 
 export const CG_GENERAL_SLUG = "general";
+
+/** A child's school share choice for students not in an extracurricular: the 20% goes to the foundation. */
+export const CG_STUDENT_ONLY_SLUG = CGEF_SLUG;
+export const CG_STUDENT_ONLY_LABEL = `Student only - ${CGEF_NAME}`;
 
 export function gradeLabel(grade: string | null): string {
   if (!grade) return "";
@@ -63,7 +67,7 @@ export function validateSchoolChoice(
   if (!gradesForLevel(school.level).some((g) => g === choice.grade)) return { ok: false, reason: "grade" };
   const own = new Set(teams.filter((t) => t.program_slug === school.slug).map((t) => t.slug));
   const share = choice.shareActivitySlug || CG_GENERAL_SLUG;
-  if (!own.has(share)) return { ok: false, reason: "activity" };
+  if (share !== CG_STUDENT_ONLY_SLUG && !own.has(share)) return { ok: false, reason: "activity" };
   const activities = [...new Set(choice.activities)];
   if (activities.some((a) => !own.has(a))) return { ok: false, reason: "activity" };
   return {
@@ -137,7 +141,12 @@ export type CGDriveSnapshot = {
   leagueTeam: { programSlug: string; teamSlug: string } | null;
   /** Set when any part of the contribution is credited to a school. */
   school: CGDriveSchoolSnapshot | null;
+  /** Why part of this order goes to the foundation; null when none of it does. */
+  cgef: CGCgefSource | null;
 };
+
+/** No designation at all, the foundation chosen on purpose, or a Student-only child's 20%. */
+export type CGCgefSource = "undesignated" | "chosen" | "student_only";
 
 export type CGSnapshotChild = {
   id: string;
@@ -146,6 +155,8 @@ export type CGSnapshotChild = {
   status: string;
   school_slug: string | null;
   share_activity_slug: string | null;
+  /** True when the shopper is family or a friend, not the guardian: they only ever see "Alex T.". */
+  supporter?: boolean;
 };
 
 function schoolSnapshot(
@@ -172,12 +183,14 @@ function schoolSnapshot(
 /**
  * Builds the designee snapshot for an order from the family's saved choice.
  * - Child: 80% to the guardian, 20% to the child's school, credited to the chosen activity.
+ *   A Student-only child (or one with no school yet) sends the 20% to the foundation.
  * - School or school activity: 100% there (a school on its own is credited to its General Fund).
- * - League or league team: 100% there. Anything unknown falls back to the Alliance fund.
+ * - League, league team or the foundation: 100% there.
+ * - No designation, or anything unknown: the Center Grove Education Foundation.
  */
 export function driveDesigneeSnapshot(input: {
   designation: { type: string; target_id: string | null } | null;
-  /** The designated child, already checked to belong to this family. */
+  /** The designated child, already checked: this family's own, or a student this account may support. */
   child: CGSnapshotChild | null;
   programs: CGProgramRow[];
   teams: CGTeamRow[];
@@ -185,12 +198,13 @@ export function driveDesigneeSnapshot(input: {
   const fallback: CGDriveSnapshot = {
     designation: "alliance",
     designeeId: null,
-    designeeName: ALLIANCE_FUND_NAME,
+    designeeName: CGEF_NAME,
     childId: null,
     childFirstName: null,
     childShareName: null,
     leagueTeam: null,
     school: null,
+    cgef: "undesignated",
   };
   const { designation, child, programs, teams } = input;
   if (!designation || !designation.target_id) return fallback;
@@ -198,7 +212,10 @@ export function driveDesigneeSnapshot(input: {
   if (designation.type === "program") {
     const program = programs.find((p) => p.slug === designation.target_id);
     if (!program) return fallback;
-    const base = { ...fallback, designation: "program" as const, designeeId: program.slug, designeeName: program.name };
+    if (program.kind === "foundation") {
+      return { ...fallback, designation: "program", designeeId: program.slug, designeeName: CGEF_NAME, cgef: "chosen" };
+    }
+    const base = { ...fallback, designation: "program" as const, designeeId: program.slug, designeeName: program.name, cgef: null };
     if (program.kind !== "school") return base;
     // A school on its own is its General Fund.
     const { snapshot, label } = schoolSnapshot(program, teams, null);
@@ -210,7 +227,7 @@ export function driveDesigneeSnapshot(input: {
     const program = parts ? programs.find((p) => p.slug === parts.programSlug) : undefined;
     const team = parts ? teams.find((t) => t.program_slug === parts.programSlug && t.slug === parts.teamSlug) : undefined;
     if (!parts || !program || !team) return fallback;
-    const base = { ...fallback, designation: "team" as const, designeeId: designation.target_id };
+    const base = { ...fallback, designation: "team" as const, designeeId: designation.target_id, cgef: null };
     if (program.kind === "school") {
       const { snapshot, label } = schoolSnapshot(program, teams, team.slug);
       return { ...base, designeeName: label, school: snapshot };
@@ -225,15 +242,40 @@ export function driveDesigneeSnapshot(input: {
     ...fallback,
     designation: "child" as const,
     designeeId: child.id,
-    designeeName: `${child.first_name} ${child.last_name}`,
+    // A supporter never sees more than "Alex T.".
+    designeeName: child.supporter ? studentLabel(child.first_name, child.last_name) : `${child.first_name} ${child.last_name}`,
     childId: child.id,
     childFirstName: child.first_name,
+    cgef: null,
   };
   const school = programs.find((p) => p.slug === child.school_slug && p.kind === "school");
-  // A child with no school yet: the school share goes to the Alliance fund.
-  if (!school) return { ...base, childShareName: ALLIANCE_FUND_NAME };
+  // Student only, or no school yet: the 20% goes to the foundation.
+  if (!school || child.share_activity_slug === CG_STUDENT_ONLY_SLUG) {
+    return { ...base, childShareName: CGEF_NAME, cgef: "student_only" };
+  }
   const { snapshot, label } = schoolSnapshot(school, teams, child.share_activity_slug);
-  return { ...base, childShareName: label, school: snapshot };
+  // The school is credited either way; a supporter is not told which activity.
+  return { ...base, childShareName: child.supporter ? `${child.first_name}'s school` : label, school: snapshot };
+}
+
+/** The amount that goes to the foundation on this order: a Student-only child's 20%, or the whole contribution. */
+export function driveCgefShare(
+  snapshot: Pick<CGDriveSnapshot, "designation" | "cgef">,
+  totals: { toTeam: number; toDesignee: number },
+): number {
+  if (!snapshot.cgef) return 0;
+  return snapshot.designation === "child" ? totals.toTeam : totals.toDesignee;
+}
+
+/** Where every cent of an order's contribution goes. */
+export function driveShares(
+  snapshot: Pick<CGDriveSnapshot, "designation" | "school" | "cgef">,
+  totals: { toChild: number; toTeam: number; toDesignee: number },
+): { guardian: number; school: number; cgef: number; league: number } {
+  const school = driveSchoolShare(snapshot, totals);
+  const cgef = driveCgefShare(snapshot, totals);
+  const league = Math.round((totals.toTeam + totals.toDesignee - school - cgef) * 100) / 100;
+  return { guardian: totals.toChild, school, cgef, league };
 }
 
 /** The amount credited to the school on this order: the 20% for a child, the whole contribution otherwise. */
@@ -262,6 +304,8 @@ export type CGRemittanceOrder = {
   activitySlug: string | null;
   activityName: string | null;
   schoolContribution: number;
+  cgefContribution: number;
+  cgefSource: string | null;
 };
 
 export type CGRemittanceActivity = { slug: string; name: string; total: number; orders: number };
@@ -338,4 +382,64 @@ export function remittanceCsv(group: CGRemittanceGroup): string {
 
 export function remittanceFileName(group: Pick<CGRemittanceGroup, "schoolSlug" | "driveQuarter">): string {
   return `center-grove-remittance-${group.schoolSlug}-${group.driveQuarter}.csv`;
+}
+
+// ---------------------------------------------------------------------------
+// Center Grove Education Foundation remittance (admin).
+// ---------------------------------------------------------------------------
+
+export type CGCgefRemittance = {
+  driveQuarter: string;
+  payeeName: string;
+  total: number;
+  orders: number;
+  /** From shoppers who designated nothing. */
+  undesignated: number;
+  /** From families who chose the foundation. */
+  chosen: number;
+  /** The 20% of Student-only children. */
+  studentOnly: number;
+};
+
+/** Per drive quarter: what goes to the foundation and where it came from. Paid orders of real accounts only. */
+export function cgefRemittance(orders: CGRemittanceOrder[], quarters: string[]): CGCgefRemittance[] {
+  const counted = orders.filter(
+    (o) =>
+      o.isDemo === false &&
+      (CG_PAID_ORDER_STATUSES as readonly string[]).includes(o.status) &&
+      toCents(o.cgefContribution) > 0,
+  );
+  const allQuarters = [...new Set([...quarters, ...counted.map((o) => o.driveQuarter)])].sort().reverse();
+  return allQuarters.map((quarter) => {
+    const own = counted.filter((o) => o.driveQuarter === quarter);
+    const sum = (source: CGCgefSource) =>
+      own.filter((o) => o.cgefSource === source).reduce((cents, o) => cents + toCents(o.cgefContribution), 0);
+    const chosen = sum("chosen");
+    const studentOnly = sum("student_only");
+    const total = own.reduce((cents, o) => cents + toCents(o.cgefContribution), 0);
+    return {
+      driveQuarter: quarter,
+      payeeName: CGEF_NAME,
+      total: total / 100,
+      orders: own.length,
+      // Anything without a recorded reason counts as undesignated.
+      undesignated: (total - chosen - studentOnly) / 100,
+      chosen: chosen / 100,
+      studentOnly: studentOnly / 100,
+    };
+  });
+}
+
+/** The foundation's remittance for one quarter as a CSV. */
+export function cgefRemittanceCsv(group: CGCgefRemittance): string {
+  const rows: string[][] = [["Payee", "Drive quarter", "Source", "Amount"]];
+  rows.push([group.payeeName, group.driveQuarter, "Shoppers with no designation", group.undesignated.toFixed(2)]);
+  rows.push([group.payeeName, group.driveQuarter, "Families who chose the foundation", group.chosen.toFixed(2)]);
+  rows.push([group.payeeName, group.driveQuarter, "Student-only children (20% share)", group.studentOnly.toFixed(2)]);
+  rows.push([group.payeeName, group.driveQuarter, `Total (${group.orders} ${group.orders === 1 ? "order" : "orders"})`, group.total.toFixed(2)]);
+  return rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+
+export function cgefRemittanceFileName(group: Pick<CGCgefRemittance, "driveQuarter">): string {
+  return `center-grove-remittance-cgef-${group.driveQuarter}.csv`;
 }

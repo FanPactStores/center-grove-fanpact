@@ -12,6 +12,7 @@ import {
   type SetSchoolResult,
 } from "./cg-account.server";
 import { splitTeamKey, type CGChildDTO } from "./cg-account-shared";
+import { resolveChildTarget } from "./cg-students.server";
 import {
   checkChild,
   confirmChild,
@@ -82,6 +83,8 @@ export const cgConfirmChildSchool = createServerFn({ method: "POST" })
 const designationInput = z.object({
   type: z.enum(["alliance", "program", "team", "child"]),
   targetId: z.string().max(200).nullable(),
+  /** A family code, when the choice is a student joined through the family's link or code. */
+  supportCode: z.string().max(20).optional(),
 });
 
 export type CGSaveDesignationResult = { ok: true } | { ok: false; reason: "invalid_target" };
@@ -119,14 +122,10 @@ export const cgSaveDesignation = createServerFn({ method: "POST" })
       if (!data.targetId || !z.string().uuid().safeParse(data.targetId).success) {
         return { ok: false, reason: "invalid_target" };
       }
-      const { data: child } = await supabase
-        .from("cg_children")
-        .select("id, status")
-        .eq("id", data.targetId)
-        .eq("guardian_user_id", userId)
-        .maybeSingle();
-      if (!child || child.status === "rejected") return { ok: false, reason: "invalid_target" };
-      targetId = child.id;
+      // The family's own child, or a student this account may support (cg-students.ts decides).
+      const allowed = await resolveChildTarget(userId, data.targetId, data.supportCode ?? null);
+      if (!allowed) return { ok: false, reason: "invalid_target" };
+      targetId = data.targetId;
     }
 
     const { error } = await supabase

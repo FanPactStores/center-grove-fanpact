@@ -31,3 +31,14 @@
 - [x] Signed-in Designate (pages, dialog, green bar) saves the account and everyday designation together.
 - [x] Sign-in question when the browser and account differ; child option first in the dialog.
 - [x] Checklist bar and review screen worded like the green bar.
+
+# Center Grove Education Foundation and supporting a student
+
+- [x] CGEF replaces the Alliance Fund everywhere; CGEF payee; school pages and dialog offer General Fund, activities and CGEF.
+- [x] Child "Direct my school share to" gains "Student only - Center Grove Education Foundation".
+- [x] Remittance: CGEF section (undesignated / chose it / Student-only) with its own CSV.
+- [x] Guardian consent checkbox, personal support link /center-grove/s/[CODE] with copy, text and regenerate.
+- [x] "Find a student": signed-in accounts only, exact full name, limited per visitor (owner's answer).
+- [x] Register: "A student (I'm family or a friend)" with Find a student and family code.
+- [x] "My students" quick switch, supporter name checkbox, guardian "Supporters" count and total.
+- [x] Tests for the contribution rules, consent, codes and saved students.

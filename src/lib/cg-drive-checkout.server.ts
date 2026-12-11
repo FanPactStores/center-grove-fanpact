@@ -8,7 +8,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 import type { CGDesignationType } from "./cg-account-shared";
 import { loadProgramRows } from "./cg-account.server";
-import { driveDesigneeSnapshot, driveSchoolShare, type CGDriveSnapshot, type CGSnapshotChild } from "./cg-schools";
+import { driveCgefShare, driveDesigneeSnapshot, driveSchoolShare, type CGDriveSnapshot, type CGSnapshotChild } from "./cg-schools";
+import { supportedSnapshotChild } from "./cg-students.server";
 import { driveTotals, CG_DRIVE_MINIMUM } from "./cg-drive-list";
 import {
   driveCartAsItems,
@@ -108,7 +109,8 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
       .eq("guardian_user_id", userId)
       .maybeSingle();
     if (found.error) throw new Error("We couldn't confirm your child's designation. Please try again.");
-    child = found.data;
+    // Not this family's own child: a student this account supports, re-checked right now.
+    child = found.data ?? (await supportedSnapshotChild(userId, designation.target_id));
   }
   const rows = await loadProgramRows();
   const snapshot = driveDesigneeSnapshot({ designation: designation ?? null, child, ...rows });
@@ -239,6 +241,8 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
       school_activity_slug: snapshot.school?.activitySlug ?? null,
       school_activity_name: snapshot.school?.activityName ?? null,
       school_contribution: driveSchoolShare(snapshot, totals),
+      cgef_contribution: driveCgefShare(snapshot, totals),
+      cgef_source: snapshot.cgef,
       subtotal: quote.subtotal,
       fee: quote.fee,
       tax: 0,

@@ -9,6 +9,7 @@ import type { CGCatalog } from "@/lib/cg-account-queries";
 import { tidyName, type CGChildDTO } from "@/lib/cg-account-shared";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { CGChildSchoolForm } from "./CGChildSchoolForm";
+import { CGChildConsent } from "./CGStudents";
 
 const PENDING_MESSAGE =
   "Thanks! A program admin will confirm this link. Contributions are saved in the meantime.";
@@ -192,6 +193,7 @@ export function CGAddChild({
       {phase.k === "school" && (
         <div className="space-y-4">
           <CGNotice tone={phase.child.status === "verified" ? "success" : "info"}>{phase.note}</CGNotice>
+          <CGChildConsent child={phase.child} />
           <p className="text-sm font-semibold">Which school does {phase.child.firstName} attend?</p>
           <CGChildSchoolForm
             catalog={catalog}

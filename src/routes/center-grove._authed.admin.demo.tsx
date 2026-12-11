@@ -34,7 +34,7 @@ function DemoAdminNotFound() {
   return <CGAccountProblem message="We couldn't find that page." />;
 }
 
-const ROWS: CGDemoKind[] = ["children", "teamChanges", "designations", "driveLists", "driveOrders"];
+const ROWS: CGDemoKind[] = ["children", "teamChanges", "savedStudents", "designations", "driveLists", "driveOrders"];
 const summaryKey = ["cg", "demo-summary"] as const;
 
 function Counts({ summary }: { summary: CGDemoSummary }) {

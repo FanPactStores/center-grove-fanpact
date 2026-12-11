@@ -1,13 +1,22 @@
 // Server-only: reads paid drive orders for the school remittance report. Uses the
 // admin client, so every caller must have confirmed the request comes from an admin.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { CG_PAID_ORDER_STATUSES, remittanceReport, type CGRemittanceGroup, type CGRemittanceOrder } from "./cg-schools";
+import {
+  CG_PAID_ORDER_STATUSES,
+  cgefRemittance,
+  remittanceReport,
+  type CGCgefRemittance,
+  type CGRemittanceGroup,
+  type CGRemittanceOrder,
+} from "./cg-schools";
 
 /** The drive quarter orders are currently recorded under (see cg-drive-checkout.server.ts). */
 const CURRENT_QUARTER = "2027-Q1";
 const PAGE = 1000;
 
-export async function loadRemittance(): Promise<CGRemittanceGroup[]> {
+export type CGRemittance = { groups: CGRemittanceGroup[]; cgef: CGCgefRemittance[] };
+
+export async function loadRemittance(): Promise<CGRemittance> {
   const schools = await supabaseAdmin
     .from("cg_programs")
     .select("slug, name, payee_name, level")
@@ -21,12 +30,11 @@ export async function loadRemittance(): Promise<CGRemittanceGroup[]> {
     const { data, error } = await supabaseAdmin
       .from("cg_drive_orders")
       .select(
-        "status, is_demo, drive_quarter, school_slug, school_name, school_payee_name, school_activity_slug, school_activity_name, school_contribution",
+        "status, is_demo, drive_quarter, school_slug, school_name, school_payee_name, school_activity_slug, school_activity_name, school_contribution, cgef_contribution, cgef_source",
       )
       // Demo accounts never count; remittanceReport applies the same rule again.
       .eq("is_demo", false)
       .in("status", [...CG_PAID_ORDER_STATUSES])
-      .not("school_slug", "is", null)
       .order("created_at")
       .range(from, from + PAGE - 1);
     if (error) throw new Error(`loading orders failed: ${error.message}`);
@@ -41,6 +49,8 @@ export async function loadRemittance(): Promise<CGRemittanceGroup[]> {
         activitySlug: o.school_activity_slug,
         activityName: o.school_activity_name,
         schoolContribution: o.school_contribution,
+        cgefContribution: o.cgef_contribution,
+        cgefSource: o.cgef_source,
       });
     }
     if (data.length < PAGE) break;
@@ -49,5 +59,8 @@ export async function loadRemittance(): Promise<CGRemittanceGroup[]> {
   const list = schools.data
     .sort((a, b) => (levelOrder[a.level ?? ""] ?? 9) - (levelOrder[b.level ?? ""] ?? 9))
     .map((s) => ({ slug: s.slug, name: s.name, payeeName: s.payee_name ?? `${s.name} Extracurricular Account` }));
-  return remittanceReport(orders, list, [CURRENT_QUARTER]);
+  return {
+    groups: remittanceReport(orders, list, [CURRENT_QUARTER]),
+    cgef: cgefRemittance(orders, [CURRENT_QUARTER]),
+  };
 }

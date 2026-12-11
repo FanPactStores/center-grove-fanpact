@@ -75,7 +75,9 @@ describe("Pantry Drive countdown strip", () => {
 
 describe("everyday contribution badge name", () => {
   it("shortens the designee", () => {
-    expect(cgDesigneeShortName("Center Grove Community Alliance Fund")).toBe("Alliance Fund");
+    expect(cgDesigneeShortName("Center Grove Education Foundation")).toBe("CGEF");
+    // A browser that still holds the old default fund name shows the new one.
+    expect(cgDesigneeShortName("Center Grove Community Alliance Fund")).toBe("CGEF");
     expect(cgDesigneeShortName("Center Grove Baseball 10U")).toBe("Baseball 10U");
     expect(cgDesigneeShortName("Trojans Football")).toBe("Trojans Football");
   });

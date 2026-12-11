@@ -45,6 +45,8 @@ function memoryStore(emails: Record<string, string | null>) {
         activities: [],
         shareActivitySlug: "general",
         schoolConfirmedAt: null,
+        searchConsent: false,
+        supportCode: `CODE${saved.length + 1}`,
       };
       saved.push(child);
       return child;

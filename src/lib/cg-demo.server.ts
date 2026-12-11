@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { CGDemoAccount, CGDemoKind, CGDemoStore } from "./cg-demo";
 
 const OWNER = {
+  // Students a demo account supports. Other accounts' links to a demo child go with the child.
+  savedStudents: { table: "cg_supported_students", column: "user_id" },
   children: { table: "cg_children", column: "guardian_user_id" },
   designations: { table: "cg_designations", column: "user_id" },
   driveLists: { table: "cg_drive_lists", column: "user_id" },

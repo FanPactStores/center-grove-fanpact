@@ -3,7 +3,7 @@ import { cgCurrentDesignation } from "@/lib/cg-designation";
 import { cgDesigneeShortName } from "@/lib/cg-drive-phase";
 import { usd } from "@/lib/format";
 
-/** Center Grove everyday product cards: "+$3.75 to Alliance Fund" instead of "+$3.75". */
+/** Center Grove everyday product cards: "+$3.75 to CGEF" instead of "+$3.75". */
 export function CGContributionBadge({ amount }: { amount: number }) {
   const designation = cgCurrentDesignation(useDesignation("center-grove").designation);
   return (

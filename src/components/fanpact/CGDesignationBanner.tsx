@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cgMeQuery } from "@/lib/cg-account-queries";
+import { cgMeQuery, mePeople } from "@/lib/cg-account-queries";
 import type { CGDesignationDTO } from "@/lib/cg-account-shared";
 import { useCGSession } from "@/lib/cg-auth";
 import {
   CG_GENERAL_DESIGNATION,
   cgChoiceFromDesignation,
+  cgClearsOnSignOut,
   cgDesignationFromChoice,
+  cgSupportCodeOf,
   isCGChildDesignation,
   reconcileCGDesignation,
 } from "@/lib/cg-designation";
@@ -36,7 +38,7 @@ const writeSynced = (userId: string | null) => {
   }
 };
 
-type Ask = { browser: Designation; browserChoice: CGDesignationDTO; account: Designation };
+type Ask = { browser: Designation; browserChoice: CGDesignationDTO; supportCode: string | null; account: Designation };
 
 /**
  * Keeps the browser's everyday designation and the account's saved one the
@@ -62,16 +64,18 @@ function useCGDesignationSync() {
     if (!userId) {
       writeSynced(null);
       setAsk(null);
-      // A child's name never stays behind in a signed-out browser.
-      if (isCGChildDesignation(current)) clearDesignation("center-grove");
+      // A child's name never stays behind in a signed-out browser (a family's own link is the one exception).
+      if (cgClearsOnSignOut(current)) clearDesignation("center-grove");
       return;
     }
     if (!me || me.userId !== userId || fetching || saving.current) return;
 
     const raw = isCustom ? cgChoiceFromDesignation(current) : null;
-    // A child choice only counts when the child belongs to this family.
-    const browserChoice = raw?.type === "child" && !me.children.some((c) => c.id === raw.targetId) ? null : raw;
-    const account = cgDesignationFromChoice(me.designation, me.children);
+    // An own-child choice only counts when the child belongs to this family; a student choice is checked by the server.
+    const browserChoice =
+      raw?.type === "child" && isCGChildDesignation(current) && !me.children.some((c) => c.id === raw.targetId) ? null : raw;
+    const supportCode = cgSupportCodeOf(current);
+    const account = cgDesignationFromChoice(me.designation, mePeople(me));
     const decision = reconcileCGDesignation({
       browser: browserChoice,
       account: me.designation,
@@ -82,7 +86,7 @@ function useCGDesignationSync() {
       setAsk((prev) =>
         prev && prev.browser.code === current.code && prev.account.code === account.code
           ? prev
-          : { browser: current, browserChoice, account },
+          : { browser: current, browserChoice, supportCode, account },
       );
       return;
     }
@@ -90,7 +94,7 @@ function useCGDesignationSync() {
 
     if (decision === "browser" && browserChoice) {
       saving.current = true;
-      saveAccount(browserChoice)
+      (supportCode ? saveAccount(browserChoice, supportCode) : saveAccount(browserChoice))
         .then((result) => {
           writeSynced(userId);
           // Not a choice the account accepts: fall back to what the account holds.
@@ -115,7 +119,9 @@ function useCGDesignationSync() {
     if (!ask || !userId) return;
     setBusy(true);
     try {
-      const result = await saveAccount(ask.browserChoice);
+      const result = ask.supportCode
+        ? await saveAccount(ask.browserChoice, ask.supportCode)
+        : await saveAccount(ask.browserChoice);
       writeSynced(userId);
       if (!result.ok) setDesignation("center-grove", ask.account);
       setAsk(null);

@@ -5,11 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { usd } from "@/lib/format";
 import {
-  ALLIANCE_FUND_NAME,
+  CGEF_NAME,
   cgCatalogQuery,
   cgMeQuery,
-  childShareLabel,
-} from "@/lib/cg-account-queries";
+  childShareLabel, mePeople } from "@/lib/cg-account-queries";
 import { cgDesignationFromChoice } from "@/lib/cg-designation";
 import {
   applyHousehold,
@@ -125,18 +124,23 @@ export function useDriveContribution(): { ready: boolean; contribution: CGDriveC
   const contribution = useMemo((): CGDriveContribution => {
     const me = meQuery.data;
     const catalog = catalogQuery.data;
-    if (!me || !catalog) return { child: null, designee: ALLIANCE_FUND_NAME };
+    if (!me || !catalog) return { child: null, designee: CGEF_NAME };
     if (me.designation?.type === "child") {
       const child = me.children.find((c) => c.id === me.designation?.targetId && c.status !== "rejected");
-      if (!child) return { child: null, designee: ALLIANCE_FUND_NAME };
-      return {
-        // The 20% goes to the child's school (the Alliance fund until a school is chosen).
-        child: { firstName: child.firstName, team: childShareLabel(catalog, child) },
-        designee: "",
-      };
+      if (child) {
+        return {
+          // The 20% goes to the child's school (the foundation for a Student-only child or until a school is chosen).
+          child: { firstName: child.firstName, team: childShareLabel(catalog, child) },
+          designee: "",
+        };
+      }
+      // Someone else's student this account supports: the same 80/20, without the school's details.
+      const student = me.students.find((s) => s.id === me.designation?.targetId);
+      if (student) return { child: { firstName: student.firstName, team: student.shareName }, designee: "" };
+      return { child: null, designee: CGEF_NAME };
     }
     // Worded exactly like the green bar.
-    return { child: null, designee: cgDesignationFromChoice(me.designation, me.children).name };
+    return { child: null, designee: cgDesignationFromChoice(me.designation, mePeople(me)).name };
   }, [meQuery.data, catalogQuery.data]);
   return { ready: meQuery.data !== undefined && catalogQuery.data !== undefined, contribution };
 }

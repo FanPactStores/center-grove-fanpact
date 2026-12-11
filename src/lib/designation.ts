@@ -107,7 +107,7 @@ function cgIndex(): StoreDesignationIndex {
       players: [],
     })),
   }));
-  return flatten("center-grove", "Center Grove Community Alliance Fund", groups);
+  return flatten("center-grove", "Center Grove Education Foundation", groups);
 }
 
 function legacyIndex(): StoreDesignationIndex {
@@ -221,7 +221,7 @@ export function getDesignationIndex(storeId: StoreId): StoreDesignationIndex {
 export const DEFAULT_FUND_NAMES: Record<StoreId, string> = {
   butler: "Butler Athletics Community Fund",
   missouri: "Mizzou Athletics Community Fund",
-  "center-grove": "Center Grove Community Alliance Fund",
+  "center-grove": "Center Grove Education Foundation",
   legacy: "Legacy Performance Academy Fund",
   assa: "All-Star Sports Academy Fund",
   "cmn-st-johns": "HSHS St. John's Children's Hospital Greatest Needs Fund",
