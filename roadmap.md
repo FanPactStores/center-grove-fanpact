@@ -42,3 +42,8 @@
 - [x] Register: "A student (I'm family or a friend)" with Find a student and family code.
 - [x] "My students" quick switch, supporter name checkbox, guardian "Supporters" count and total.
 - [x] Tests for the contribution rules, consent, codes and saved students.
+
+# Center Grove thank-you and drive counter
+
+- [x] Thank-you panel on the first choice and at the end of registration; "Now supporting ... - Undo" notice on later changes; green bar highlight; old list pop-up removed.
+- [x] Pantry Drive contribution counter (server-computed, threshold, demo switch) on the home panel and the drive page; admin settings on Pantry Drive dates.

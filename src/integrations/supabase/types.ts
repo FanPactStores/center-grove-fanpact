@@ -489,6 +489,8 @@ export type Database = {
       cg_drives: {
         Row: {
           closes_at: string
+          counter_include_demo: boolean
+          counter_threshold: number
           created_at: string
           demo_phase: string
           id: string
@@ -501,6 +503,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           closes_at: string
+          counter_include_demo?: boolean
+          counter_threshold?: number
           created_at?: string
           demo_phase?: string
           id: string
@@ -512,6 +516,8 @@ export type Database = {
         }
         Update: {
           closes_at?: string
+          counter_include_demo?: boolean
+          counter_threshold?: number
           created_at?: string
           demo_phase?: string
           id?: string

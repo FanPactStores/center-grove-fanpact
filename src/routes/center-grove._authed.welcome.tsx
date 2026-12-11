@@ -1,6 +1,5 @@
 import { Link, createFileRoute, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CGAddChild } from "@/components/fanpact/CGAddChild";
@@ -12,7 +11,9 @@ import {
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
 import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
-import { cgSaveDesignation } from "@/lib/cg-account.functions";
+import { cgChildDesignation } from "@/lib/cg-designation";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
+import { CG_DRIVE_PATH } from "@/lib/cg-thanks";
 import { cgCatalogQuery, cgMeQuery } from "@/lib/cg-account-queries";
 import { useCGSession } from "@/lib/cg-auth";
 import { parseHouseholdHint } from "@/lib/cg-drive-list";
@@ -50,18 +51,11 @@ function WelcomeNotFound() {
 
 function WelcomePage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { data: catalog } = useSuspenseQuery(cgCatalogQuery);
   const { data: me } = useSuspenseQuery(cgMeQuery);
-  const saveDesignation = useServerFn(cgSaveDesignation);
+  const { set: designate } = useCGDesignation();
   const [step, setStep] = useState<"supporting" | "children">("supporting");
   const [added, setAdded] = useState(0);
-
-  // "My child" was chosen before any child existed: point the designation at the first one added.
-  const designateChild = useMutation({
-    mutationFn: (childId: string) => saveDesignation({ data: { type: "child", targetId: childId } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cg", "me"] }),
-  });
 
   // Came from "Build my list": finish on the list's household step with the same numbers.
   const { session } = useCGSession();
@@ -70,6 +64,13 @@ function WelcomePage() {
     void (householdHint
       ? navigate({ to: "/center-grove/pantry-drive", search: householdHint })
       : navigate({ to: "/center-grove/account" }));
+  // Registration ends with the thank-you panel; its "Start shopping" leads to the list they were building.
+  const returnTo = householdHint
+    ? `${CG_DRIVE_PATH}?${new URLSearchParams(
+        Object.entries(householdHint).map(([key, value]) => [key, String(value)]),
+      ).toString()}`
+    : undefined;
+  const thanks = { celebrate: true, ...(returnTo ? { returnTo } : {}) };
 
   if (step === "supporting") {
     return (
@@ -84,6 +85,8 @@ function WelcomePage() {
             children={me.children}
             current={me.designation}
             submitLabel="Continue"
+            celebrate
+            {...(returnTo ? { returnTo } : {})}
             onSaved={(type) => (type === "child" ? setStep("children") : toDashboard())}
             onChooseNewChild={() => setStep("children")}
           />
@@ -104,7 +107,8 @@ function WelcomePage() {
           onChildSaved={(child) => {
             setAdded((n) => n + 1);
             if (me.designation?.type !== "child" && child.status !== "rejected") {
-              designateChild.mutate(child.id);
+              // "My child" was chosen before any child existed: the first one added becomes the designation.
+              void designate(cgChildDesignation(child), thanks);
             }
           }}
         />

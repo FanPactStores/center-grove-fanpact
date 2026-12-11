@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { CGCard, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
 import { CGDriveChecklist } from "@/components/fanpact/CGDriveChecklist";
+import { CGDriveCounter } from "@/components/fanpact/CGDriveCounter";
 import { useCGSession } from "@/lib/cg-auth";
 import { parseHouseholdHint } from "@/lib/cg-drive-list";
 
@@ -58,6 +59,7 @@ function PantryDrivePage() {
       title="Your Pantry Drive list"
       intro="Stock up on a quarter's worth of everyday essentials. Every item on your list contributes to the program, team or child you support."
     >
+      <CGDriveCounter tone="light" />
       {!ready ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : !session ? (

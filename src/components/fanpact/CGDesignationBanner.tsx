@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,10 +17,13 @@ import {
   reconcileCGDesignation,
 } from "@/lib/cg-designation";
 import { useCGDesignation, useSaveCGAccountChoice } from "@/lib/cg-designation-hooks";
+import { CG_THANKS_FLASH_MS, CG_THANKS_NOTICE_MS, changeNoticeText } from "@/lib/cg-thanks";
+import { announceCGThanks, clearCGThanks, rememberShoppingPage, useCGThanksPending } from "@/lib/cg-thanks-store";
 import { clearDesignation, setDesignation, useDesignation, type Designation } from "@/lib/designation";
 import { cgButtonStyle } from "./CGAccountUI";
 import { CGDesignationModal } from "./CGDesignationModal";
 import { StarterModal } from "./StarterModal";
+import { CGThanksPanel } from "./CGThanksPanel";
 
 /** Which login this browser's designation was last settled with. */
 const SYNCED_KEY = "cg-designation-synced-user";
@@ -124,6 +129,7 @@ function useCGDesignationSync() {
         : await saveAccount(ask.browserChoice);
       writeSynced(userId);
       if (!result.ok) setDesignation("center-grove", ask.account);
+      else announceCGThanks({ kind: "notice", designation: ask.browser, previous: ask.account });
       setAsk(null);
     } catch {
       // Left open so the family can try again.
@@ -135,6 +141,7 @@ function useCGDesignationSync() {
     if (!ask || !userId) return;
     writeSynced(userId);
     setDesignation("center-grove", ask.account);
+    announceCGThanks({ kind: "notice", designation: ask.account, previous: ask.browser });
     setAsk(null);
   };
 
@@ -147,17 +154,55 @@ export function CGDesignationBanner() {
   const { ask, busy, useBrowser, keepAccount } = useCGDesignationSync();
   const [open, setOpen] = useState(false);
   const [starterOpen, setStarterOpen] = useState(false);
+  const pending = useCGThanksPending();
+  const [flash, setFlash] = useState(false);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const highlight = () => {
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    setFlash(true);
+    flashTimer.current = setTimeout(() => setFlash(false), CG_THANKS_FLASH_MS);
+  };
+  useEffect(() => () => {
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+  }, []);
+
+  // "Start shopping" returns to the last product, shop, cart or checklist page of this tab.
+  const href = useLocation({ select: (location) => location.href });
+  useEffect(() => rememberShoppingPage(href), [href]);
+
+  // A later change: a small notice with Undo, and the bar lights up to show where the choice lives.
+  const setRef = useRef(set);
+  setRef.current = set;
+  useEffect(() => {
+    if (!pending || pending.kind !== "notice") return;
+    const { previous } = pending;
+    toast(changeNoticeText(pending.designation), {
+      id: "cg-designation-notice",
+      duration: CG_THANKS_NOTICE_MS,
+      action: {
+        label: "Undo",
+        onClick: () =>
+          void setRef.current(previous, { quiet: true }).then((restored) => {
+            if (restored) highlight();
+          }),
+      },
+    });
+    clearCGThanks(pending.id);
+    highlight();
+  }, [pending]);
 
   return (
     <>
       <div
-        className="border-b text-xs"
+        className="border-b text-xs transition-[background-color,box-shadow] duration-500"
         style={{
-          background: "color-mix(in oklab, var(--community) 12%, white)",
+          background: `color-mix(in oklab, var(--community) ${flash ? 34 : 12}%, white)`,
           borderColor: "color-mix(in oklab, var(--community) 30%, white)",
+          boxShadow: flash ? "inset 0 0 0 2px var(--community)" : "inset 0 0 0 0 transparent",
           color: "var(--ink)",
         }}
         data-testid="cg-designation-bar"
+        data-highlight={flash ? "on" : "off"}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
@@ -186,12 +231,21 @@ export function CGDesignationBanner() {
         onClose={() => setOpen(false)}
         onConfirm={(d) => {
           setOpen(false);
-          void set(d).then((saved) => {
-            if (saved) setStarterOpen(true);
-          });
+          // The thank-you panel or the Undo notice follows; no second pop-up.
+          void set(d);
         }}
         title="Choose your Center Grove designation"
       />
+      {pending?.kind === "panel" && !ask ? (
+        <CGThanksPanel
+          event={pending}
+          onClose={() => {
+            clearCGThanks(pending.id);
+            highlight();
+          }}
+          onBuildList={() => setStarterOpen(true)}
+        />
+      ) : null}
       <StarterModal open={starterOpen} storeId="center-grove" onClose={() => setStarterOpen(false)} />
       {ask ? (
         <div

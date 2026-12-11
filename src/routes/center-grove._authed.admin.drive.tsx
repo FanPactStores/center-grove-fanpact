@@ -1,7 +1,14 @@
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cgButtonStyle } from "@/components/fanpact/CGAccountUI";
+import { cgDriveCounterKey } from "@/components/fanpact/CGDriveCounter";
+import { cgDriveCounterAdmin, cgSetDriveCounter } from "@/lib/cg-drive-counter.functions";
+import { usd } from "@/lib/format";
 import { CGAccountProblem, CGCard, CGNotice, CGPageShell } from "@/components/fanpact/CGAccountUI";
 import { cgMyAdminRoleQuery } from "@/lib/cg-account-queries";
 import {
@@ -116,6 +123,113 @@ function DriveAdminPage() {
         </fieldset>
         {save.isPending ? <p className="mt-3 text-sm text-muted-foreground">Saving…</p> : null}
       </CGCard>
+
+      <CounterSettings />
     </CGPageShell>
+  );
+}
+
+const counterAdminKey = ["cg", "drive-counter-admin"] as const;
+
+/** The public "raised this drive" counter: when the amount appears, and whether demo orders count (demos only). */
+function CounterSettings() {
+  const queryClient = useQueryClient();
+  const load = useServerFn(cgDriveCounterAdmin);
+  const saveSettings = useServerFn(cgSetDriveCounter);
+  const settings = useQuery({ queryKey: counterAdminKey, queryFn: () => load(), staleTime: 0 });
+  const [threshold, setThreshold] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const save = useMutation({
+    mutationFn: (next: { threshold: number; includeDemo: boolean }) => saveSettings({ data: next }),
+    onMutate: () => {
+      setError(null);
+      setSaved(false);
+    },
+    onError: (e) => setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again."),
+    onSuccess: (result) => {
+      if (!result.ok) setError("This page is for program admins only.");
+    },
+    // "Saved" appears once the page shows the stored values again.
+    onSettled: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: counterAdminKey }),
+        queryClient.invalidateQueries({ queryKey: cgDriveCounterKey }),
+      ]);
+      if (result?.ok) setSaved(true);
+    },
+  });
+
+  if (settings.isPending) {
+    return (
+      <CGCard title="Contribution counter">
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      </CGCard>
+    );
+  }
+  if (settings.isError) {
+    return (
+      <CGCard title="Contribution counter">
+        <CGNotice tone="error">We couldn't load the counter settings. Please refresh to try again.</CGNotice>
+      </CGCard>
+    );
+  }
+  const current = settings.data;
+  const value = threshold ?? String(current.threshold);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const amount = Number(value);
+    if (value.trim() === "" || !Number.isFinite(amount) || amount < 0 || amount > 1_000_000) {
+      return setError("Enter the threshold as a dollar amount, such as 500.");
+    }
+    save.mutate({ threshold: amount, includeDemo: current.includeDemo });
+  };
+
+  return (
+    <CGCard title="Contribution counter">
+      <p className="text-sm text-muted-foreground">
+        Families see how much this drive has raised once the total reaches the threshold. Below it they see "Be one of
+        the first families to join this drive."
+      </p>
+      <p className="mt-3 text-sm font-semibold" data-testid="cg-counter-admin-total">
+        Counted so far: {usd(current.total)} from {current.families} {current.families === 1 ? "family" : "families"}
+        {current.includeDemo ? " (demo orders included)" : ""}
+      </p>
+      {error ? <div className="mt-3"><CGNotice tone="error">{error}</CGNotice></div> : null}
+      {saved ? <div className="mt-3"><CGNotice tone="success">Counter settings saved.</CGNotice></div> : null}
+      <form onSubmit={submit} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:max-w-sm">
+        <div className="min-w-0 space-y-1.5">
+          <Label htmlFor="cg-counter-threshold">Show the amount from ($)</Label>
+          <Input
+            id="cg-counter-threshold"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.01"
+            value={value}
+            onChange={(e) => setThreshold(e.target.value)}
+          />
+        </div>
+        <Button type="submit" disabled={save.isPending} style={cgButtonStyle}>
+          {save.isPending ? "Saving…" : "Save"}
+        </Button>
+      </form>
+      <label className="mt-5 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-border px-4 py-3 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1"
+          // Shows the new choice at once; the saved value takes over when the save has finished.
+          checked={save.isPending && save.variables ? save.variables.includeDemo : current.includeDemo}
+          disabled={save.isPending}
+          onChange={(e) => save.mutate({ threshold: current.threshold, includeDemo: e.target.checked })}
+        />
+        <span>
+          <span className="block font-semibold">Include demo orders in the counter (demo only)</span>
+          <span className="block text-xs text-muted-foreground">
+            For demonstrations. Leave off for the real drive: demo orders never count toward reports or payouts.
+          </span>
+        </span>
+      </label>
+    </CGCard>
   );
 }

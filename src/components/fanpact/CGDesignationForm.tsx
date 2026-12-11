@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { cgSaveDesignation } from "@/lib/cg-account.functions";
+import { cgDesignationFromChoice } from "@/lib/cg-designation";
 import {
   catalogLeagues,
   catalogSchools,
@@ -44,6 +42,8 @@ export function CGDesignationForm({
   submitLabel = "Save",
   onSaved,
   onChooseNewChild,
+  celebrate = false,
+  returnTo,
 }: {
   catalog: CGCatalog;
   children: CGChildDTO[];
@@ -52,9 +52,11 @@ export function CGDesignationForm({
   onSaved: (type: CGDesignationType | "student") => void;
   /** When set, "My child" with no children yet hands over to the add-child step. */
   onChooseNewChild?: () => void;
+  /** The end of registration: saving always shows the thank-you panel. */
+  celebrate?: boolean;
+  /** Where the panel's "Start shopping" leads when the visitor was headed somewhere. */
+  returnTo?: string;
 }) {
-  const queryClient = useQueryClient();
-  const save = useServerFn(cgSaveDesignation);
   const eligible = children.filter((c) => c.status !== "rejected");
   const schools = catalogSchools(catalog);
   const leagues = catalogLeagues(catalog);
@@ -87,20 +89,27 @@ export function CGDesignationForm({
   );
   const [error, setError] = useState<string | null>(null);
 
-  const mutation = useMutation({
-    mutationFn: (input: { type: CGDesignationType; targetId: string | null }) => save({ data: input }),
-    onMutate: () => setError(null),
-    onError: (e) =>
-      setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again."),
-    onSuccess: (result, input) => {
-      if (!result.ok) {
+  // Every choice goes through the one-designation hook: account, everyday shopping and the thank-you together.
+  const mutation = {
+    isPending: designating,
+    mutate: (input: { type: CGDesignationType; targetId: string | null }) => {
+      setError(null);
+      const designation = cgDesignationFromChoice(
+        input,
+        eligible.map((c) => ({ id: c.id, firstName: c.firstName, status: c.status })),
+      );
+      if (designation.kind === "general" && input.type !== "alliance") {
         setError("That choice isn't available. Please pick another.");
         return;
       }
-      void queryClient.invalidateQueries({ queryKey: ["cg", "me"] });
-      onSaved(input.type);
+      void designate(designation, { ...(celebrate ? { celebrate: true } : {}), ...(returnTo ? { returnTo } : {}) }).then(
+        (saved) => {
+          if (saved) onSaved(input.type);
+          else setError("We couldn't save your choice. Please try again.");
+        },
+      );
     },
-  });
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -225,7 +234,7 @@ export function CGDesignationForm({
                 <div className="mt-3">
                   <CGStudentPicker
                     onPick={(d) =>
-                      void designate(d).then((saved) => {
+                      void designate(d, { ...(celebrate ? { celebrate: true } : {}), ...(returnTo ? { returnTo } : {}) }).then((saved) => {
                         if (saved) onSaved("student");
                       })
                     }

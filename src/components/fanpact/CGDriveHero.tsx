@@ -6,6 +6,7 @@ import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCGSession } from "@/lib/cg-auth";
 import { driveDateLabel, driveDateRangeLabel, driveDayLabel, type CGDrive, type CGDrivePhase } from "@/lib/cg-drive-phase";
 import { cgDriveNotifyMe } from "@/lib/cg-drive-phase.functions";
+import { CGDriveCounter } from "./CGDriveCounter";
 
 const primary =
   "inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold uppercase tracking-wider shadow-lg disabled:opacity-60";
@@ -140,6 +141,9 @@ export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGD
                   Create your account
                 </Link>
               </div>
+              <div className="mt-5">
+                <CGDriveCounter tone="dark" />
+              </div>
             </div>
             <div className="rounded-xl border border-white/15 bg-white/5 p-5 sm:p-6" data-testid="cg-drive-explainer">
               <h3 className="font-display text-xl tracking-tight text-white sm:text-2xl">{DRIVE_INTRO_HEADING}</h3>
@@ -175,6 +179,9 @@ export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGD
               <p className="mt-4 max-w-xl text-base text-white/85 md:text-lg">
                 Buying together lets us buy by the case, so you pay less than retail and more goes to your student.
               </p>
+              <div className="mt-5 max-w-xl">
+                <CGDriveCounter tone="dark" />
+              </div>
               <HouseholdQuestion />
               <p className="mt-4 text-sm text-white/85">
                 Just need a few things?{" "}
@@ -190,6 +197,9 @@ export function CGDrivePanel({ phase, drive }: { phase: CGDrivePhase; drive: CGD
                   Shop everyday products
                 </Link>
                 <NotifyMe />
+                <div className="w-full max-w-xl">
+                  <CGDriveCounter tone="dark" />
+                </div>
               </div>
             )}
           </div>
