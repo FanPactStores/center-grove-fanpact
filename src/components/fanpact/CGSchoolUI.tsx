@@ -5,6 +5,20 @@ import { CG_ORGS } from "@/data/center-grove-orgs";
 import type { Designation } from "@/lib/designation";
 import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import { isCGDesignee } from "@/lib/cg-thanks";
+import { useCGSettings } from "@/lib/cg-settings";
+
+/** What a league page shows while "Summer youth leagues on this storefront" is off. */
+export function CGLeaguesOff() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-24 text-center lg:px-8" data-testid="cg-leagues-off">
+      <h1 className="font-display text-4xl tracking-tight">Summer youth leagues aren't on this storefront right now</h1>
+      <p className="mt-4 text-muted-foreground">You can support a Center Grove school or one of its activities.</p>
+      <Link to="/center-grove/schools" className="mt-6 inline-block text-sm font-semibold underline">
+        Choose a school
+      </Link>
+    </main>
+  );
+}
 
 export { cgActivityDesignation, cgSchoolDesignation } from "@/lib/cg-designation";
 
@@ -48,6 +62,7 @@ const cardClass =
 
 /** The 9 school cards, optionally followed by a 10th "Summer Youth Leagues" card. */
 export function CGSchoolCards({ withLeagues = false }: { withLeagues?: boolean }) {
+  const leaguesOn = useCGSettings().show.homeCard;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-testid="cg-school-cards">
       {CG_SCHOOLS.map((school) => (
@@ -74,7 +89,7 @@ export function CGSchoolCards({ withLeagues = false }: { withLeagues?: boolean }
           </div>
         </Link>
       ))}
-      {withLeagues ? (
+      {withLeagues && leaguesOn ? (
         <Link
           to="/center-grove/summer-youth-leagues"
           className={cardClass}

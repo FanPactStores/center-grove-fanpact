@@ -354,7 +354,7 @@ export function CGAddChild({
               <CGChildConsent child={phase.child} />
               <p className="text-sm font-semibold">
                 {phase.child.schoolSlug
-                  ? `Check ${phase.child.firstName}'s school and choose where the school share goes:`
+                  ? `Check ${phase.child.firstName}'s grade and choose where ${phase.child.firstName}'s 20% goes:`
                   : `Which school does ${phase.child.firstName} attend?`}
               </p>
               <CGChildSchoolForm

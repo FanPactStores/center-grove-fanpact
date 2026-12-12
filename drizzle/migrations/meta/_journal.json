@@ -127,6 +127,13 @@
       "when": 1797093347128,
       "tag": "0017_cg_claim_disputes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797095799332,
+      "tag": "0018_cg_summer_leagues_and_child_changes",
+      "breakpoints": true
     }
   ]
 }

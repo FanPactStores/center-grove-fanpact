@@ -1,3 +1,5 @@
+import { CGLeaguesOff } from "@/components/fanpact/CGSchoolUI";
+import { useCGSettings } from "@/lib/cg-settings";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { getCGOrg, type CGTeam } from "@/data/center-grove-orgs";
@@ -35,6 +37,8 @@ function NotFoundView() {
 
 function OrgDetail() {
   const { org } = Route.useLoaderData();
+  const { show } = useCGSettings();
+  if (!show.page) return <CGLeaguesOff />;
   return (
     <main>
       <section

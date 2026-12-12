@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CGLeaguesSection } from "@/components/fanpact/CGSchoolUI";
+import { CGLeaguesOff, CGLeaguesSection } from "@/components/fanpact/CGSchoolUI";
+import { useCGSettings } from "@/lib/cg-settings";
 
 export const Route = createFileRoute("/center-grove/summer-youth-leagues")({
   head: () => ({
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/center-grove/summer-youth-leagues")({
 });
 
 function SummerYouthLeagues() {
+  const { show } = useCGSettings();
+  if (!show.page) return <CGLeaguesOff />;
   return (
     <main className="bg-background">
       <section style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}>

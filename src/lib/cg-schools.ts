@@ -6,6 +6,7 @@
  */
 import { CGEF_NAME, CGEF_SLUG, splitTeamKey, studentLabel, type CGDesignationType, cgChildCanEarn } from "./cg-account-shared";
 import { cgActivityDisplayName, cgGeneralFundName } from "../data/center-grove-schools";
+import { activeSummerLeague, type CGStoreSettings } from "./cg-summer";
 
 export const CG_GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
 export type CGGrade = (typeof CG_GRADES)[number];
@@ -139,6 +140,8 @@ export type CGDriveSnapshot = {
   childShareName: string | null;
   /** Set only when a league team was designated directly. */
   leagueTeam: { programSlug: string; teamSlug: string } | null;
+  /** Set when a designated child's 20% is credited to a summer league (a summer switch). */
+  childLeague: { programSlug: string; programName: string; teamSlug: string | null; teamName: string | null } | null;
   /** Set when any part of the contribution is credited to a school. */
   school: CGDriveSchoolSnapshot | null;
   /** Why part of this order goes to the foundation; null when none of it does. */
@@ -157,6 +160,10 @@ export type CGSnapshotChild = {
   share_activity_slug: string | null;
   /** True while the school has asked for this link to be rechecked: nothing new is earned. */
   recheck?: boolean;
+  /** A summer switch: the league, the team if known and its last day (rules in cg-summer.ts). */
+  summer_league_slug?: string | null;
+  summer_team_slug?: string | null;
+  summer_until?: string | null;
   /** True when the shopper is family or a friend, not the guardian: they only ever see "Alex T.". */
   supporter?: boolean;
 };
@@ -186,6 +193,7 @@ function schoolSnapshot(
  * Builds the designee snapshot for an order from the family's saved choice.
  * - Child: 80% to the guardian, 20% to the child's school, credited to the chosen activity.
  *   A Student-only child (or one with no school yet) sends the 20% to the foundation.
+ *   During a summer switch (leagues on, before the league's season ends) the 20% goes to the league.
  * - School or school activity: 100% there (a school on its own is credited to its General Fund).
  * - League, league team or the foundation: 100% there.
  * - No designation, anything unknown, a rejected child or a child under recheck: the Center Grove Education Foundation.
@@ -196,6 +204,8 @@ export function driveDesigneeSnapshot(input: {
   child: CGSnapshotChild | null;
   programs: CGProgramRow[];
   teams: CGTeamRow[];
+  /** The purchase date (Central) and the storefront settings: together they decide whether a summer switch applies. */
+  summer?: { today: string; settings: CGStoreSettings };
 }): CGDriveSnapshot {
   const fallback: CGDriveSnapshot = {
     designation: "alliance",
@@ -205,6 +215,7 @@ export function driveDesigneeSnapshot(input: {
     childFirstName: null,
     childShareName: null,
     leagueTeam: null,
+    childLeague: null,
     school: null,
     cgef: "undesignated",
   };
@@ -250,6 +261,39 @@ export function driveDesigneeSnapshot(input: {
     childFirstName: child.first_name,
     cgef: null,
   };
+  // A summer switch: the 20% is credited to the league on the day of the purchase.
+  const summer = input.summer
+    ? activeSummerLeague(
+        {
+          summerLeagueSlug: child.summer_league_slug ?? null,
+          summerTeamSlug: child.summer_team_slug ?? null,
+          summerUntil: child.summer_until ?? null,
+        },
+        input.summer.today,
+        input.summer.settings,
+      )
+    : null;
+  const league = summer ? programs.find((p) => p.slug === summer.leagueSlug && p.kind === "league") : undefined;
+  if (summer && league) {
+    const team = summer.teamSlug
+      ? teams.find((t) => t.program_slug === league.slug && t.slug === summer.teamSlug)
+      : undefined;
+    return {
+      ...base,
+      // A supporter is not told which league.
+      childShareName: child.supporter
+        ? `${child.first_name}'s summer league`
+        : team
+          ? `${team.name} · ${league.short_name}`
+          : league.name,
+      childLeague: {
+        programSlug: league.slug,
+        programName: league.name,
+        teamSlug: team?.slug ?? null,
+        teamName: team?.name ?? null,
+      },
+    };
+  }
   const school = programs.find((p) => p.slug === child.school_slug && p.kind === "school");
   // Student only, or no school yet: the 20% goes to the foundation.
   if (!school || child.share_activity_slug === CG_STUDENT_ONLY_SLUG) {

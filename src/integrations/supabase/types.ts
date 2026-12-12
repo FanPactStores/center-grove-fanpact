@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      cg_child_changes: {
+        Row: {
+          actor_user_id: string | null
+          changed_at: string
+          child_id: string
+          field: string
+          id: string
+          new_value: string | null
+          old_value: string | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          changed_at?: string
+          child_id: string
+          field: string
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          source: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          changed_at?: string
+          child_id?: string
+          field?: string
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_child_changes_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "cg_children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cg_child_guardians: {
         Row: {
           child_id: string
@@ -66,6 +108,11 @@ export type Database = {
           search_consent_at: string | null
           share_activity_slug: string
           status: string
+          summer_answered_year: number | null
+          summer_auto: boolean
+          summer_league_slug: string | null
+          summer_team_slug: string | null
+          summer_until: string | null
           support_code: string
           team_slug: string | null
           verified_at: string | null
@@ -93,6 +140,11 @@ export type Database = {
           search_consent_at?: string | null
           share_activity_slug?: string
           status?: string
+          summer_answered_year?: number | null
+          summer_auto?: boolean
+          summer_league_slug?: string | null
+          summer_team_slug?: string | null
+          summer_until?: string | null
           support_code?: string
           team_slug?: string | null
           verified_at?: string | null
@@ -119,6 +171,11 @@ export type Database = {
           search_consent_at?: string | null
           share_activity_slug?: string
           status?: string
+          summer_answered_year?: number | null
+          summer_auto?: boolean
+          summer_league_slug?: string | null
+          summer_team_slug?: string | null
+          summer_until?: string | null
           support_code?: string
           team_slug?: string | null
           verified_at?: string | null
@@ -842,6 +899,8 @@ export type Database = {
           name: string
           payee_name: string | null
           payout_method: string
+          season_end: string | null
+          season_start: string | null
           short_name: string
           slug: string
           stripe_account_id: string | null
@@ -857,6 +916,8 @@ export type Database = {
           name: string
           payee_name?: string | null
           payout_method?: string
+          season_end?: string | null
+          season_start?: string | null
           short_name: string
           slug: string
           stripe_account_id?: string | null
@@ -871,6 +932,8 @@ export type Database = {
           name?: string
           payee_name?: string | null
           payout_method?: string
+          season_end?: string | null
+          season_start?: string | null
           short_name?: string
           slug?: string
           stripe_account_id?: string | null
@@ -926,6 +989,31 @@ export type Database = {
         Update: {
           avg_quarterly_spend?: number | null
           section?: string
+        }
+        Relationships: []
+      }
+      cg_store_settings: {
+        Row: {
+          leagues_enabled: boolean
+          store_id: string
+          summer_reminder_date: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          leagues_enabled?: boolean
+          store_id: string
+          summer_reminder_date?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          leagues_enabled?: boolean
+          store_id?: string
+          summer_reminder_date?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -1092,6 +1180,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cg_apply_child_change: {
+        Args: { _child: string; _log: Json; _patch: Json }
+        Returns: boolean
+      }
       cg_claim_batch_counts: {
         Args: Record<PropertyKey, never>
         Returns: {

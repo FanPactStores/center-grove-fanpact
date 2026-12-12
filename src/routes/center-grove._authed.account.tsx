@@ -17,6 +17,8 @@ import { CGDriveOrders } from "@/components/fanpact/CGDriveOrders";
 import { CGChildSchoolForm } from "@/components/fanpact/CGChildSchoolForm";
 import { CGChildConsent, CGChildSharing, CGStudentPicker } from "@/components/fanpact/CGStudents";
 import { CGChildGuardians } from "@/components/fanpact/CGGuardians";
+import { CGChildSummer } from "@/components/fanpact/CGSummer";
+import { useCGSettings } from "@/lib/cg-settings";
 import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import { cgConfirmChildSchool } from "@/lib/cg-account.functions";
 import {
@@ -109,6 +111,9 @@ function AccountPage() {
             <Link to="/center-grove/admin/claim-codes" className="text-sm font-semibold underline">
               Family codes
             </Link>
+            <Link to="/center-grove/admin/changes" className="text-sm font-semibold underline">
+              School changes
+            </Link>
           </>
         ) : null}
         {isAdmin === true ? (
@@ -130,6 +135,12 @@ function AccountPage() {
             </Link>
             <Link to="/center-grove/admin/remittance" className="text-sm font-semibold underline">
               School remittance
+            </Link>
+            <Link to="/center-grove/admin/settings" className="text-sm font-semibold underline">
+              Storefront settings
+            </Link>
+            <Link to="/center-grove/admin/changes" className="text-sm font-semibold underline">
+              Change log
             </Link>
             <Link to="/center-grove/admin/demo" className="text-sm font-semibold underline">
               Demo tools
@@ -247,6 +258,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
   const [error, setError] = useState<string | null>(null);
   // Checked against the visitor's clock after the page has loaded (this page never renders on the server).
   const due = needsSchoolConfirmation(child, Date.now());
+  const { settings, today } = useCGSettings();
   const hasSchool = !!child.schoolSlug && !!child.grade;
   const activityNames = programTeams(catalog, child.schoolSlug ?? "")
     .filter((a) => child.activities.includes(a.slug))
@@ -283,7 +295,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
           <div className="truncate text-sm text-muted-foreground">{childSchoolLabel(catalog, child)}</div>
           {hasSchool ? (
             <div className="text-xs text-muted-foreground">
-              School share goes to {childShareLabel(catalog, child)}
+              {child.firstName}'s 20% goes to {childShareLabel(catalog, child, { today, settings })}
               {activityNames.length > 0 ? ` · Activities: ${activityNames.join(", ")}` : ""}
             </div>
           ) : null}
@@ -298,7 +310,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
               setEditing(true);
             }}
           >
-            {hasSchool ? "Change school" : "Choose school"}
+            {hasSchool ? "Change school, grade or 20%" : "Choose school"}
           </Button>
         ) : null}
       </div>
@@ -341,6 +353,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
       ) : null}
       {message ? <CGNotice tone="success">{message}</CGNotice> : null}
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+      {!editing ? <CGChildSummer child={child} catalog={catalog} /> : null}
       {/* The personal link is for verified children; consent can be given while a child is still pending. */}
       {child.status === "verified" ? <CGChildSharing child={child} /> : null}
       {child.status === "verified" ? <CGChildGuardians child={child} /> : null}

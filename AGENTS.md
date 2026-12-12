@@ -32,7 +32,7 @@
 - "Reset demo data" is `resetDemoData(store)` in `src/lib/cg-demo.ts` (tested; real store in `cg-demo.server.ts`); only `demoAccountIds` decides whose rows go; never logins or roster rows.
 - Schools and leagues share `cg_programs` (`kind`) and `cg_teams` (activities carry a `category`). `src/data/center-grove-schools.ts` is the public copy (the seed migration was generated from it; change both together). One template each (`center-grove.schools.$school.index.tsx`, `.$activity.tsx`); `center-grove.$schoolCode.tsx` redirects short links. Why: the tables are for signed-in families only; no page file per school.
 - School rules (grades, school choice, August confirmation, designee snapshot, remittance) are the pure functions in `src/lib/cg-schools.ts` (tested); checkout and remittance only call them.
-- A child's school fields are written only by `setChildSchool` / `confirmChildSchool` (or a claim code); `program_slug` / `team_slug` / `cg_team_changes` are retired. Roster school and grade reach a child only on a verified match.
+- A child's school, grade and 20% target change only through `applyChildChange` (`cg-child-change.server.ts`: update plus `childChangeEntries` log rows, all or nothing), called by `setChildSchool`, a claim code or the summer functions; `program_slug` / `team_slug` / `cg_team_changes` are retired. Roster school and grade reach a child only on a verified match. Why: every change must be logged with its source.
 - Remittance reads orders only after an admin check, filtering `is_demo = false` in the query and in `remittanceReport`.
 - A route with child routes renders `<Outlet />` or is an `.index.tsx` file.
 - One CG designation: Designate calls `useCGDesignation().set`, never `useDesignation("center-grove").set`; rules live in `src/lib/cg-designation.ts` (tested). Why: bar and orders agree.
@@ -46,3 +46,4 @@
 - Child may be designated or earn: `cgChildCanEarn`.
 - School-scoped admin functions check `loadAdminScope` and filter with `canManageSchool` / `withinScope`. Why: a school admin sees only their school.
 - `cg_children.guardian_user_id` = payout guardian; others in `cg_child_guardians`; rules `src/lib/cg-guardians.ts` (tested); ownership via `isGuardianOf`.
+- Summer leagues: rules in `src/lib/cg-summer.ts` (tested). League elements show only via `useCGSettings().show`; settings are server-only (`loadStoreSettings`). Where a child's 20% goes on a date is `activeSummerLeague`, never the stored columns alone. Daily job: `/api/public/jobs/cg-summer`.

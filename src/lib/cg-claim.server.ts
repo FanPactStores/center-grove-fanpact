@@ -4,6 +4,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
+import { applyChildChange, shareRowToState } from "./cg-child-change.server";
+import { childChangeEntries, endSummerSwitch } from "./cg-summer";
 import { CHILD_COLS, findOwnChild, getConfirmedEmail, loadProgramRows, toChild } from "./cg-account.server";
 import { tidyName } from "./cg-account-shared";
 import {
@@ -112,14 +114,38 @@ export const cgClaimStore: CGClaimStore = {
       grade: input.grade,
       school_confirmed_at: now,
     };
+    if (input.existingChildId) {
+      // A pending child of this guardian: the code's school and grade replace what was there, and that is logged.
+      const current = await supabaseAdmin
+        .from("cg_children")
+        .select(CHILD_COLS)
+        .eq("id", input.existingChildId)
+        .eq("guardian_user_id", input.userId)
+        .single();
+      if (current.error || !current.data) throw new Error(`saving child failed: ${current.error?.message ?? "no row"}`);
+      const before = shareRowToState(current.data);
+      const patch = {
+        schoolSlug: input.schoolSlug,
+        grade: input.grade,
+        shareActivitySlug: CG_GENERAL_SLUG,
+        ...endSummerSwitch(before),
+      };
+      await applyChildChange(
+        input.existingChildId,
+        patch,
+        childChangeEntries(before, { ...before, ...patch }, "guardian", input.userId),
+        {
+          status: "verified",
+          verified_via: "claim_code",
+          verified_at: now,
+          guardian_attested_at: now,
+          school_confirmed_at: now,
+          activities: [],
+        },
+      );
+    }
     const saved = input.existingChildId
-      ? await supabaseAdmin
-          .from("cg_children")
-          .update({ ...verified, activities: [], share_activity_slug: CG_GENERAL_SLUG })
-          .eq("id", input.existingChildId)
-          .eq("guardian_user_id", input.userId)
-          .select(CHILD_COLS)
-          .single()
+      ? await supabaseAdmin.from("cg_children").select(CHILD_COLS).eq("id", input.existingChildId).single()
       : await supabaseAdmin
           .from("cg_children")
           .insert({

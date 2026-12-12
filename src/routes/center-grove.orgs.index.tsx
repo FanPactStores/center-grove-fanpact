@@ -1,3 +1,5 @@
+import { CGLeaguesOff } from "@/components/fanpact/CGSchoolUI";
+import { useCGSettings } from "@/lib/cg-settings";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { CG_ORGS } from "@/data/center-grove-orgs";
@@ -13,6 +15,8 @@ export const Route = createFileRoute("/center-grove/orgs/")({
 });
 
 function OrgsIndex() {
+  const { show } = useCGSettings();
+  if (!show.page) return <CGLeaguesOff />;
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 lg:px-8">
       <div className="max-w-2xl">

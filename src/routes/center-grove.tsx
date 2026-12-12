@@ -3,11 +3,18 @@ import { CauseStoreFooter } from "@/components/fanpact/CauseStoreChrome";
 import { CGStoreHeader } from "@/components/fanpact/CGStoreHeader";
 import { CGDriveStrip } from "@/components/fanpact/CGDriveStrip";
 import { cgDriveStatusQuery } from "@/lib/cg-drive-status";
+import { cgSettingsQuery } from "@/lib/cg-settings";
 import { STORES } from "@/data/stores";
 
 export const Route = createFileRoute("/center-grove")({
   // The drive calendar never fails the page: an unreadable drive reads as "closed".
-  loader: ({ context }) => context.queryClient.ensureQueryData(cgDriveStatusQuery),
+  loader: async ({ context }) => {
+    // Neither read ever fails the page: no settings means nothing about leagues is shown.
+    await Promise.all([
+      context.queryClient.ensureQueryData(cgDriveStatusQuery),
+      context.queryClient.ensureQueryData(cgSettingsQuery),
+    ]);
+  },
   component: CenterGroveLayout,
 });
 

@@ -32,6 +32,14 @@ export type CGChildDTO = {
   verifiedVia: CGVerifiedVia | null;
   /** True while the school has asked for this link to be rechecked (the family code was unlinked). */
   recheck?: boolean;
+  /** A summer switch (rules in cg-summer.ts): the league, the team if known, and its last day. */
+  summerLeagueSlug: string | null;
+  summerTeamSlug: string | null;
+  summerUntil: string | null;
+  /** "Do this automatically every summer". */
+  summerAuto: boolean;
+  /** The year the family last answered the summer reminder. */
+  summerAnsweredYear: number | null;
 };
 
 /**

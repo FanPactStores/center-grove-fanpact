@@ -10,8 +10,10 @@ import { CGDesignationBanner } from "./CGDesignationBanner";
 import { onCGAuthEvent, useCGSession } from "@/lib/cg-auth";
 import { CGCartMenu } from "./CGCartMenu";
 import { Button } from "@/components/ui/button";
+import { useCGSettings } from "@/lib/cg-settings";
+import { cgNavItems } from "@/lib/cg-summer";
 
-const NAV = [
+const ALL_NAV = [
   { label: "SHOP", to: "/center-grove/shop" },
   { label: "SCHOOLS", to: "/center-grove/schools" },
   { label: "LEAGUES", to: "/center-grove/summer-youth-leagues" },
@@ -26,6 +28,8 @@ const NAV = [
  */
 export function CGStoreHeader() {
   const store = STORES["center-grove"];
+  // "Leagues" follows the storefront's summer leagues switch.
+  const NAV = cgNavItems(ALL_NAV, useCGSettings().settings);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { session } = useCGSession();
   const signedIn = !!session;

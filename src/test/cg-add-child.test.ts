@@ -1,3 +1,4 @@
+import { CG_NO_SUMMER } from "../lib/cg-summer";
 import { describe, expect, it, vi } from "vitest";
 import {
   matchRoster,
@@ -48,6 +49,7 @@ function memoryStore(emails: Record<string, string | null>) {
         searchConsent: false,
         supportCode: `CODE${saved.length + 1}`,
         payoutGuardian: true,
+        ...CG_NO_SUMMER,
         verifiedVia: status === "verified" ? "roster" : null,
       };
       saved.push(child);

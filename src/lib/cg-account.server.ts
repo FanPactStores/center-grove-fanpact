@@ -10,7 +10,24 @@ import {
   type CGVerifiedVia,
   type RosterOutcome,
 } from "./cg-account-shared";
-import { validateSchoolChoice, type CGProgramRow, type CGSchoolChoice, type CGTeamRow } from "./cg-schools";
+import {
+  CG_GENERAL_SLUG,
+  needsSchoolConfirmation,
+  validateSchoolChoice,
+  type CGProgramRow,
+  type CGSchoolChoice,
+  type CGTeamRow,
+} from "./cg-schools";
+import { applyChildChange, loadStoreSettings, shareRowToState } from "./cg-child-change.server";
+import {
+  centralDate,
+  childChangeEntries,
+  endSummerSwitch,
+  parseLeagueShareKey,
+  schoolFromCode,
+  summerSwitch,
+  type CGChildSharePatch,
+} from "./cg-summer";
 
 type ChildRow = {
   id: string;
@@ -27,10 +44,15 @@ type ChildRow = {
   guardian_user_id: string;
   verified_via: string | null;
   recheck_requested_at: string | null;
+  summer_league_slug: string | null;
+  summer_team_slug: string | null;
+  summer_until: string | null;
+  summer_auto: boolean;
+  summer_answered_year: number | null;
 };
 
 export const CHILD_COLS =
-  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at";
+  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year";
 
 /** `viewerId` is the account the child is being shown to. */
 export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
@@ -49,6 +71,11 @@ export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
     payoutGuardian: row.guardian_user_id === viewerId,
     verifiedVia: row.status === "verified" ? (row.verified_via as CGVerifiedVia | null) : null,
     recheck: row.status === "pending" && row.recheck_requested_at !== null,
+    summerLeagueSlug: row.summer_league_slug,
+    summerTeamSlug: row.summer_team_slug,
+    summerUntil: row.summer_until,
+    summerAuto: row.summer_auto,
+    summerAnsweredYear: row.summer_answered_year,
   };
 }
 
@@ -168,41 +195,76 @@ export async function loadProgramRows(): Promise<{ programs: CGProgramRow[]; tea
 
 export type SetSchoolResult =
   | { ok: true; child: CGChildDTO }
-  | { ok: false; reason: "not_found" | "school" | "grade" | "activity" };
+  | { ok: false; reason: "not_found" | "school" | "grade" | "activity" | "school_locked" | "leagues_off" | "league" | "team" };
 
-/** Saves a child's school, grade, activities and where the school share goes. Also counts as confirming them. */
+/**
+ * Saves a child's school, grade, activities and where the 20% goes (a school
+ * option, or a summer league until its season ends). Also counts as confirming
+ * school and grade. Every change is logged with the guardian as its source.
+ */
 export async function setChildSchool(
   userId: string,
   childId: string,
   choice: CGSchoolChoice,
 ): Promise<SetSchoolResult> {
-  const { data: child, error } = await supabaseAdmin
+  const { data: row, error } = await supabaseAdmin
     .from("cg_children")
-    .select("id")
+    .select(CHILD_COLS)
     .eq("id", childId)
     .eq("guardian_user_id", userId)
     .maybeSingle();
   if (error) throw new Error("We couldn't update the school right now. Please try again.");
-  if (!child) return { ok: false, reason: "not_found" };
+  if (!row) return { ok: false, reason: "not_found" };
+  const child = toChild(row, userId);
+  const before = shareRowToState(row);
 
+  // The school from a family code is not asked for again until the next August confirmation.
+  if (schoolFromCode(child, needsSchoolConfirmation(child, Date.now())) && choice.schoolSlug !== child.schoolSlug) {
+    return { ok: false, reason: "school_locked" };
+  }
+
+  // A league option keeps the school choice as it was, to switch back to.
+  const league = parseLeagueShareKey(choice.shareActivitySlug);
+  const schoolShare = league
+    ? choice.schoolSlug === before.schoolSlug
+      ? before.shareActivitySlug
+      : CG_GENERAL_SLUG
+    : choice.shareActivitySlug;
   const rows = await loadProgramRows();
-  const checked = validateSchoolChoice(choice, rows.programs, rows.teams);
+  const checked = validateSchoolChoice({ ...choice, shareActivitySlug: schoolShare }, rows.programs, rows.teams);
   if (!checked.ok) return checked;
 
-  const { data: updated, error: updateError } = await supabaseAdmin
-    .from("cg_children")
-    .update({
-      school_slug: checked.value.schoolSlug,
-      grade: checked.value.grade,
+  const school: CGChildSharePatch = {
+    schoolSlug: checked.value.schoolSlug,
+    grade: checked.value.grade,
+    shareActivitySlug: checked.value.shareActivitySlug,
+  };
+  let summer: CGChildSharePatch;
+  if (league) {
+    const switched = summerSwitch(
+      before,
+      league,
+      centralDate(Date.now()),
+      await loadStoreSettings(),
+      rows.teams.filter((t) => t.program_slug === league.leagueSlug).map((t) => t.slug),
+    );
+    if (!switched.ok) return switched;
+    summer = switched.patch;
+  } else {
+    summer = endSummerSwitch(before);
+  }
+  const patch = { ...school, ...summer };
+  try {
+    await applyChildChange(childId, patch, childChangeEntries(before, { ...before, ...patch }, "guardian", userId), {
       activities: checked.value.activities,
-      share_activity_slug: checked.value.shareActivitySlug,
       school_confirmed_at: new Date().toISOString(),
-    })
-    .eq("id", childId)
-    .eq("guardian_user_id", userId)
-    .select(CHILD_COLS)
-    .single();
-  if (updateError || !updated) throw new Error("We couldn't update the school right now. Please try again.");
+    });
+  } catch (cause) {
+    console.error("[cg] saving a child's school failed", cause instanceof Error ? cause.message : cause);
+    throw new Error("We couldn't update the school right now. Please try again.");
+  }
+  const { data: updated, error: readError } = await supabaseAdmin.from("cg_children").select(CHILD_COLS).eq("id", childId).single();
+  if (readError || !updated) throw new Error("We couldn't update the school right now. Please try again.");
   return { ok: true, child: toChild(updated, userId) };
 }
 

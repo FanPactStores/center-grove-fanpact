@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { GraduationCap, ShoppingBag } from "lucide-react";
 import heroAsset from "@/assets/cg-schools-hero.jpg.asset.json";
+import { useCGSettings } from "@/lib/cg-settings";
 import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
 
 /**
@@ -8,6 +9,7 @@ import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
  * pill, logo, large display line, tagline, body and two buttons over the photo collage.
  */
 export function CGBrandHero() {
+  const leaguesOn = useCGSettings().show.page;
   return (
     <section className="relative isolate overflow-hidden" data-testid="cg-brand-hero">
       <img
@@ -38,7 +40,7 @@ export function CGBrandHero() {
             <span>Athletics.</span>
             <span>Performing Arts.</span>
             <span>School Clubs.</span>
-            <span>Summer Youth Leagues.</span>
+            {leaguesOn ? <span>Summer Youth Leagues.</span> : null}
           </div>
           <p className="mt-6 max-w-2xl text-base text-white/90 md:text-lg">
             60% of net earnings flows to the youth participants and programs you choose. No extra cost. No behavior

@@ -14,6 +14,7 @@ import { cgAdminRoleQuery } from "./cg-admin-role";
 import type { CGPersonLike } from "./cg-designation";
 import { CG_GENERAL_SLUG, CG_STUDENT_ONLY_SLUG, gradeLabel, schoolShareLabel } from "./cg-schools";
 import { cgMyStudents } from "./cg-students.functions";
+import { activeSummerLeague, type CGStoreSettings } from "./cg-summer";
 import type { CGStudentDTO } from "./cg-students";
 import { cgActivityDisplayName } from "../data/center-grove-schools";
 
@@ -137,7 +138,7 @@ export const cgMeQuery = queryOptions({
     const joinedIds = joined.data.map((r) => r.child_id);
     const childRows = supabase
       .from("cg_children")
-      .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at");
+      .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year");
     const [children, designation, students] = await Promise.all([
       // Admins can read every child; the dashboard only ever shows the guardian's own.
       (joinedIds.length > 0
@@ -171,6 +172,11 @@ export const cgMeQuery = queryOptions({
         payoutGuardian: r.guardian_user_id === user.id,
         verifiedVia: r.status === "verified" ? (r.verified_via as CGVerifiedVia | null) : null,
         recheck: r.status === "pending" && r.recheck_requested_at !== null,
+        summerLeagueSlug: r.summer_league_slug,
+        summerTeamSlug: r.summer_team_slug,
+        summerUntil: r.summer_until,
+        summerAuto: r.summer_auto,
+        summerAnsweredYear: r.summer_answered_year,
       })),
       students,
       designation: designation.data
@@ -205,8 +211,30 @@ export function childSchoolLabel(catalog: CGCatalog, child: Pick<CGChildDTO, "sc
 /** Where a designated child's school share (20%) goes; the foundation for a Student-only child or until a school is chosen. */
 export function childShareLabel(
   catalog: CGCatalog,
-  child: Pick<CGChildDTO, "schoolSlug" | "shareActivitySlug">,
+  child: Pick<CGChildDTO, "schoolSlug" | "shareActivitySlug"> &
+    Partial<Pick<CGChildDTO, "summerLeagueSlug" | "summerTeamSlug" | "summerUntil">>,
+  /** Pass today's date and the storefront settings so a summer switch is shown while it lasts. */
+  summer?: { today: string; settings: CGStoreSettings },
 ): string {
+  const league = summer
+    ? activeSummerLeague(
+        {
+          summerLeagueSlug: child.summerLeagueSlug ?? null,
+          summerTeamSlug: child.summerTeamSlug ?? null,
+          summerUntil: child.summerUntil ?? null,
+        },
+        summer.today,
+        summer.settings,
+      )
+    : null;
+  if (league) {
+    return (
+      teamLabel(catalog, league.leagueSlug, league.teamSlug) ??
+      catalog.programs.find((p) => p.slug === league.leagueSlug)?.name ??
+      summer?.settings.leagues.find((l) => l.slug === league.leagueSlug)?.name ??
+      CGEF_NAME
+    );
+  }
   const school = catalog.programs.find((p) => p.slug === child.schoolSlug && p.kind === "school");
   if (!school || child.shareActivitySlug === CG_STUDENT_ONLY_SLUG) return CGEF_NAME;
   const own = programTeams(catalog, school.slug);

@@ -24,6 +24,8 @@ import {
 } from "@/lib/cg-thanks";
 import { lastShoppingPage } from "@/lib/cg-thanks-store";
 import { cgButtonStyle } from "./CGAccountUI";
+import { useCGSettings } from "@/lib/cg-settings";
+import { summerLeagueName } from "@/lib/cg-summer";
 import { CGChildSharing } from "./CGStudents";
 
 /**
@@ -45,6 +47,7 @@ export function CGThanksPanel({
   const { session } = useCGSession();
   const signedIn = session !== null;
   const { phase } = useCGDrive();
+  const { settings, today } = useCGSettings();
   const me = useQuery({ ...cgMeQuery, enabled: signedIn });
   const [sharing, setSharing] = useState(false);
 
@@ -68,7 +71,8 @@ export function CGThanksPanel({
     ...(mine?.children ?? []).map((c) => ({
       id: c.id,
       firstName: c.firstName,
-      shareName: cgChildShareName(c),
+      // During a summer switch the 20% goes to the league.
+      shareName: summerLeagueName(c, today, settings) ?? cgChildShareName(c),
       canShare: c.status === "verified" && c.supportCode !== "",
     })),
     ...(mine?.students ?? []).map((s) => ({ id: s.id, firstName: s.firstName, shareName: s.shareName, canShare: false })),

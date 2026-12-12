@@ -1,5 +1,7 @@
 // Server-only Pantry Drive checkout. Every price and contribution is rebuilt
 // from the catalog and the family's own designation before Stripe is called.
+import { loadStoreSettings } from "./cg-child-change.server";
+import { centralDate } from "./cg-summer";
 import { driveOrdering } from "./cg-drive-phase";
 import { readDriveStatus } from "./cg-drive-phase.server";
 import Stripe from "stripe";
@@ -108,7 +110,7 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
     const found = own
       ? await supabase
           .from("cg_children")
-          .select("id, first_name, last_name, status, school_slug, share_activity_slug, recheck_requested_at")
+          .select("id, first_name, last_name, status, school_slug, share_activity_slug, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until")
           .eq("id", designation.target_id)
           .maybeSingle()
       : { data: null, error: null };
@@ -119,14 +121,23 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
         { ...found.data, recheck: found.data.recheck_requested_at !== null }
       : await supportedSnapshotChild(userId, designation.target_id);
   }
-  const rows = await loadProgramRows();
-  const snapshot = driveDesigneeSnapshot({ designation: designation ?? null, child, ...rows });
+  const [rows, settings] = await Promise.all([loadProgramRows(), loadStoreSettings()]);
+  // The share target is fixed at purchase time: a summer order credits the league, a school-year order the school.
+  const snapshot = driveDesigneeSnapshot({
+    designation: designation ?? null,
+    child,
+    ...rows,
+    summer: { today: centralDate(Date.now()), settings },
+  });
+  const payoutTeam =
+    snapshot.leagueTeam ??
+    (snapshot.childLeague?.teamSlug
+      ? { programSlug: snapshot.childLeague.programSlug, teamSlug: snapshot.childLeague.teamSlug }
+      : null);
   return {
     ...snapshot,
     // Schools are paid by ACH or check; only a league team designated directly has a payout account.
-    teamStripeAccountId: snapshot.leagueTeam
-      ? await teamPayoutAccount(snapshot.leagueTeam.programSlug, snapshot.leagueTeam.teamSlug)
-      : null,
+    teamStripeAccountId: payoutTeam ? await teamPayoutAccount(payoutTeam.programSlug, payoutTeam.teamSlug) : null,
   };
 }
 
@@ -241,6 +252,9 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
       child_first_name: snapshot.childFirstName,
       // child_team_name keeps its old meaning for display: where the 20% goes.
       child_team_name: snapshot.childShareName,
+      // Set only when the child's 20% is credited to a summer league.
+      child_program_slug: snapshot.childLeague?.programSlug ?? null,
+      child_team_slug: snapshot.childLeague?.teamSlug ?? null,
       team_stripe_account_id: snapshot.teamStripeAccountId,
       school_slug: snapshot.school?.slug ?? null,
       school_name: snapshot.school?.name ?? null,

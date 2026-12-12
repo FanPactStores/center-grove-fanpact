@@ -1,6 +1,8 @@
 // Server-only: family and friends supporting a student. Uses the admin client,
 // so every caller must have verified who is asking first. The rules themselves
 // (who may be found, who may support whom, the limit) are in cg-students.ts.
+import { loadStoreSettings } from "./cg-child-change.server";
+import { CG_SETTINGS_UNKNOWN, activeSummerLeague, centralDate } from "./cg-summer";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getCGSchool } from "@/data/center-grove-schools";
 import { CGEF_NAME, normalizeName, cgChildCanEarn } from "./cg-account-shared";
@@ -29,7 +31,7 @@ import {
 } from "./cg-students";
 
 const STUDENT_COLS =
-  "id, guardian_user_id, first_name, last_name, status, search_consent, support_code, school_slug, grade, share_activity_slug, is_demo, recheck_requested_at";
+  "id, guardian_user_id, first_name, last_name, status, search_consent, support_code, school_slug, grade, share_activity_slug, is_demo, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until";
 
 type StudentRow = {
   id: string;
@@ -44,9 +46,19 @@ type StudentRow = {
   share_activity_slug: string;
   is_demo: boolean | null;
   recheck_requested_at: string | null;
+  summer_league_slug: string | null;
+  summer_team_slug: string | null;
+  summer_until: string | null;
 };
 
-const toRecord = (row: StudentRow): CGStudentRecord & { guardianUserId: string; shareActivitySlug: string; recheck: boolean } => ({
+type SummerFields = { summerLeagueSlug: string | null; summerTeamSlug: string | null; summerUntil: string | null };
+
+const toRecord = (
+  row: StudentRow,
+): CGStudentRecord & { guardianUserId: string; shareActivitySlug: string; recheck: boolean } & SummerFields => ({
+  summerLeagueSlug: row.summer_league_slug,
+  summerTeamSlug: row.summer_team_slug,
+  summerUntil: row.summer_until,
   id: row.id,
   guardianUserId: row.guardian_user_id,
   firstName: row.first_name,
@@ -169,6 +181,9 @@ export async function supportedSnapshotChild(userId: string, childId: string): P
     status: child.status,
     school_slug: child.schoolSlug,
     share_activity_slug: child.shareActivitySlug,
+    summer_league_slug: child.summerLeagueSlug,
+    summer_team_slug: child.summerTeamSlug,
+    summer_until: child.summerUntil,
     supporter: true,
   };
 }
@@ -188,12 +203,18 @@ export async function listMyStudents(userId: string): Promise<CGStudentDTO[]> {
     .in("id", saved.data.map((r) => r.child_id));
   if (children.error) throw new Error("We couldn't load your students just now. Please try again.");
   const rows = saved.data.map((r) => ({ childId: r.child_id, via: r.added_via as CGStudentVia, showName: r.show_name }));
+  // Optional: without the settings a summer switch is simply not mentioned here (the order still follows it).
+  const settings = await loadStoreSettings().catch(() => CG_SETTINGS_UNKNOWN);
+  const today = centralDate(Date.now());
   return visibleStudents(rows, children.data.map(toRecord)).map(({ saved: row, child }) => ({
     ...toResult(child),
     via: row.via,
     showName: row.showName,
-    shareName:
-      !child.schoolSlug || child.shareActivitySlug === CG_STUDENT_ONLY_SLUG ? CGEF_NAME : `${child.firstName}'s school`,
+    shareName: activeSummerLeague(child, today, settings)
+      ? `${child.firstName}'s summer league`
+      : !child.schoolSlug || child.shareActivitySlug === CG_STUDENT_ONLY_SLUG
+        ? CGEF_NAME
+        : `${child.firstName}'s school`,
   }));
 }
 

@@ -7,7 +7,26 @@ import { cgSetChildSchool } from "@/lib/cg-account.functions";
 import { catalogSchools, programTeams, type CGCatalog } from "@/lib/cg-account-queries";
 import type { CGChildDTO } from "@/lib/cg-account-shared";
 import { CGEF_NAME } from "@/lib/cg-account-shared";
-import { CG_GENERAL_SLUG, CG_STUDENT_ONLY_LABEL, CG_STUDENT_ONLY_SLUG, gradeLabel, gradesForLevel } from "@/lib/cg-schools";
+import {
+  CG_GENERAL_SLUG,
+  CG_STUDENT_ONLY_LABEL,
+  CG_STUDENT_ONLY_SLUG,
+  gradeLabel,
+  gradesForLevel,
+  needsSchoolConfirmation,
+} from "@/lib/cg-schools";
+import { catalogLeagues } from "@/lib/cg-account-queries";
+import { useCGSettings } from "@/lib/cg-settings";
+import {
+  cgShareChoiceLabel,
+  currentShareOption,
+  dayLabel,
+  leagueShareKey,
+  nextSeasonEnd,
+  parseLeagueShareKey,
+  schoolFromCode,
+  schoolFromCodeLabel,
+} from "@/lib/cg-summer";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
 
 export const cgSelectClass =
@@ -18,11 +37,16 @@ const REASON: Record<string, string> = {
   school: "Choose one of the Center Grove schools.",
   grade: "Choose a grade that school teaches.",
   activity: "That activity isn't available at this school. Please pick another.",
+  school_locked: "This school comes from your family code. Ask your school office if it has changed.",
+  leagues_off: "Summer youth leagues aren't available right now. Please pick another option.",
+  league: "That league isn't available. Please pick another option.",
+  team: "That team isn't available. Please pick another option.",
 };
 
 /**
  * A child's school (required), grade, activities (display only) and
- * "Direct my school share to". Saving also confirms school and grade.
+ * "Direct [first name]'s 20% to". Saving also confirms school and grade.
+ * A school that came from a family code is shown read-only, not asked for.
  */
 export function CGChildSchoolForm({
   catalog,
@@ -43,7 +67,13 @@ export function CGChildSchoolForm({
   const [schoolSlug, setSchoolSlug] = useState(child.schoolSlug ?? "");
   const [grade, setGrade] = useState(child.grade ?? "");
   const [activities, setActivities] = useState<string[]>(child.activities);
-  const [share, setShare] = useState(child.shareActivitySlug || CG_GENERAL_SLUG);
+  const { settings, show, today } = useCGSettings();
+  const [share, setShare] = useState(() => currentShareOption(child, today, settings));
+  // From a family code: shown, not asked for, until the next August confirmation.
+  const [locked] = useState(() => schoolFromCode(child, needsSchoolConfirmation(child, Date.now())));
+  const leagues = show.shareOptions ? catalogLeagues(catalog).filter((l) => settings.leagues.some((x) => x.slug === l.slug)) : [];
+  const shareLeague = parseLeagueShareKey(share);
+  const shareSeason = shareLeague ? settings.leagues.find((l) => l.slug === shareLeague.leagueSlug) : undefined;
   const [error, setError] = useState<string | null>(null);
   const id = `cg-school-${child.id}`;
 
@@ -90,6 +120,11 @@ export function CGChildSchoolForm({
       <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-school`}>School</Label>
+          {locked && school ? (
+            <p id={`${id}-school`} className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm" data-testid="cg-school-from-code">
+              {schoolFromCodeLabel(school.name)}
+            </p>
+          ) : (
           <select id={`${id}-school`} value={schoolSlug} onChange={(e) => pickSchool(e.target.value)} className={cgSelectClass} required>
             <option value="" disabled>
               Choose a school
@@ -100,6 +135,7 @@ export function CGChildSchoolForm({
               </option>
             ))}
           </select>
+          )}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-grade`}>Grade</Label>
@@ -138,19 +174,34 @@ export function CGChildSchoolForm({
 
       {school ? (
         <div className="space-y-1.5">
-          <Label htmlFor={`${id}-share`}>Direct my school share to</Label>
+          <Label htmlFor={`${id}-share`}>{cgShareChoiceLabel(child.firstName)}</Label>
           <select id={`${id}-share`} value={share} onChange={(e) => setShare(e.target.value)} className={cgSelectClass}>
-            {own.map((a) => (
-              <option key={a.slug} value={a.slug}>
-                {a.name}
-              </option>
-            ))}
+            <optgroup label={school.name}>
+              {own.map((a) => (
+                <option key={a.slug} value={a.slug}>
+                  {a.name}
+                </option>
+              ))}
+            </optgroup>
             <option value={CG_STUDENT_ONLY_SLUG}>{CG_STUDENT_ONLY_LABEL}</option>
+            {leagues.map((l) => (
+              <optgroup key={l.slug} label={`Summer league: ${l.name}`}>
+                <option value={leagueShareKey(l.slug, null)}>{l.shortName} (whole league)</option>
+                {programTeams(catalog, l.slug).map((t) => (
+                  <option key={t.slug} value={leagueShareKey(l.slug, t.slug)}>
+                    {t.name} · {l.shortName}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            {share === CG_STUDENT_ONLY_SLUG
-              ? `For students not in an extracurricular: when you support ${child.firstName}, 20% of each contribution goes to the ${CGEF_NAME}.`
-              : `When you support ${child.firstName}, 20% of each contribution goes to ${school.name}, credited to this choice.`}
+            {shareSeason
+              ? `When you support ${child.firstName}, 20% of each contribution goes to this league until ${dayLabel(nextSeasonEnd(shareSeason, today))}, then back to ${child.firstName}'s school choice.`
+              : share === CG_STUDENT_ONLY_SLUG
+                ? `For students not in an extracurricular: when you support ${child.firstName}, 20% of each contribution goes to the ${CGEF_NAME}.`
+                : `When you support ${child.firstName}, 20% of each contribution goes to ${school.name}, credited to this choice.`}{" "}
+            You can change this any time.
           </p>
         </div>
       ) : null}

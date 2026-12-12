@@ -1,3 +1,4 @@
+import { CG_NO_SUMMER } from "../lib/cg-summer";
 import { describe, expect, it, vi } from "vitest";
 import { matchRoster, normalizeName, tidyName, type CGChildDTO, type RosterRow } from "../lib/cg-account-shared";
 import { checkChild, confirmChild, type CGAddChildStore } from "../lib/cg-add-child";
@@ -96,6 +97,7 @@ function memory(options: { emails?: Record<string, string | null>; codes?: Array
         searchConsent: false,
         supportCode: `SUP${children.length + 1}`,
         payoutGuardian: true,
+        ...CG_NO_SUMMER,
         verifiedVia: "claim_code",
         via: "claim_code",
       };
@@ -354,6 +356,7 @@ describe("Center Grove: 'I don't have a code' still uses the private roster", ()
         searchConsent: false,
         supportCode: "SUP",
         payoutGuardian: true,
+        ...CG_NO_SUMMER,
         verifiedVia: status === "verified" ? "roster" : null,
       };
     },

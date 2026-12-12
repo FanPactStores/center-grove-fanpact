@@ -1,3 +1,4 @@
+import { useCGSettings } from "@/lib/cg-settings";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cgChildCanEarn } from "@/lib/cg-account-shared";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -122,7 +123,9 @@ export type CGDriveContribution = { child: { firstName: string; team: string } |
 export function useDriveContribution(): { ready: boolean; contribution: CGDriveContribution } {
   const meQuery = useQuery(cgMeQuery);
   const catalogQuery = useQuery(cgCatalogQuery);
+  const { settings, today } = useCGSettings();
   const contribution = useMemo((): CGDriveContribution => {
+    const summer = { today, settings };
     const me = meQuery.data;
     const catalog = catalogQuery.data;
     if (!me || !catalog) return { child: null, designee: CGEF_NAME };
@@ -131,7 +134,7 @@ export function useDriveContribution(): { ready: boolean; contribution: CGDriveC
       if (child) {
         return {
           // The 20% goes to the child's school (the foundation for a Student-only child or until a school is chosen).
-          child: { firstName: child.firstName, team: childShareLabel(catalog, child) },
+          child: { firstName: child.firstName, team: childShareLabel(catalog, child, summer) },
           designee: "",
         };
       }
@@ -142,7 +145,7 @@ export function useDriveContribution(): { ready: boolean; contribution: CGDriveC
     }
     // Worded exactly like the green bar.
     return { child: null, designee: cgDesignationFromChoice(me.designation, mePeople(me)).name };
-  }, [meQuery.data, catalogQuery.data]);
+  }, [meQuery.data, catalogQuery.data, today, settings]);
   return { ready: meQuery.data !== undefined && catalogQuery.data !== undefined, contribution };
 }
 

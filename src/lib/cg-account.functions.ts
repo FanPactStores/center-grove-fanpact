@@ -17,6 +17,8 @@ import { splitTeamKey, type CGChildDTO } from "./cg-account-shared";
 import { resolveChildTarget } from "./cg-students.server";
 import { canManageSchool, withinScope } from "./cg-claim";
 import { loadAdminScope } from "./cg-claim.server";
+import { loadStoreSettings } from "./cg-child-change.server";
+import { leagueElements } from "./cg-summer";
 import {
   checkChild,
   confirmChild,
@@ -61,7 +63,8 @@ const schoolInput = z.object({
   schoolSlug: z.string().min(1).max(40),
   grade: z.string().min(1).max(2),
   activities: z.array(z.string().min(1).max(80)).max(40),
-  shareActivitySlug: z.string().max(80),
+  /** A school option, or "league:..." for a summer league (and team). */
+  shareActivitySlug: z.string().max(170),
 });
 
 export type CGSetSchoolResult = SetSchoolResult;
@@ -86,6 +89,9 @@ export const cgConfirmChildSchool = createServerFn({ method: "POST" })
     return child ? { ok: true, child } : { ok: false };
   });
 
+/** While "Summer youth leagues on this storefront" is off, a league or league team can't be chosen. */
+const leaguesOn = async () => leagueElements(await loadStoreSettings()).designationOption;
+
 const designationInput = z.object({
   type: z.enum(["alliance", "program", "team", "child"]),
   targetId: z.string().max(200).nullable(),
@@ -106,11 +112,12 @@ export const cgSaveDesignation = createServerFn({ method: "POST" })
       if (!data.targetId) return { ok: false, reason: "invalid_target" };
       const { data: program } = await supabase
         .from("cg_programs")
-        .select("slug")
+        .select("slug, kind")
         .eq("slug", data.targetId)
         .eq("active", true)
         .maybeSingle();
       if (!program) return { ok: false, reason: "invalid_target" };
+      if (program.kind === "league" && !(await leaguesOn())) return { ok: false, reason: "invalid_target" };
       targetId = program.slug;
     } else if (data.type === "team") {
       const parts = data.targetId ? splitTeamKey(data.targetId) : null;
@@ -123,6 +130,8 @@ export const cgSaveDesignation = createServerFn({ method: "POST" })
         .eq("active", true)
         .maybeSingle();
       if (!team) return { ok: false, reason: "invalid_target" };
+      const { data: owner } = await supabase.from("cg_programs").select("kind").eq("slug", parts.programSlug).maybeSingle();
+      if (owner?.kind === "league" && !(await leaguesOn())) return { ok: false, reason: "invalid_target" };
       targetId = data.targetId;
     } else if (data.type === "child") {
       if (!data.targetId || !z.string().uuid().safeParse(data.targetId).success) {

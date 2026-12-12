@@ -1,3 +1,4 @@
+import { useCGSettings } from "@/lib/cg-settings";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { cgDesignationFromChoice } from "@/lib/cg-designation";
@@ -58,6 +59,7 @@ export function CGDesignationForm({
   /** Where the panel's "Start shopping" leads when the visitor was headed somewhere. */
   returnTo?: string;
 }) {
+  const leaguesOn = useCGSettings().show.designationOption;
   const eligible = children.filter(cgChildCanEarn);
   const schools = catalogSchools(catalog);
   const leagues = catalogLeagues(catalog);
@@ -74,7 +76,7 @@ export function CGDesignationForm({
         : "student"
       : currentKind === "school"
         ? "school"
-        : currentKind === "league"
+        : currentKind === "league" && leaguesOn
           ? "league"
           : "cgef";
   // A student goes through the one-designation hook: account and everyday shopping together.
@@ -135,7 +137,7 @@ export function CGDesignationForm({
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
       <fieldset className="space-y-2">
         <legend className="sr-only">Who are you supporting?</legend>
-        {OPTIONS.map((o) => {
+        {OPTIONS.filter((o) => o.type !== "league" || leaguesOn).map((o) => {
           const active = type === o.type;
           return (
             <div

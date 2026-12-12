@@ -59,3 +59,13 @@
 - [x] Dispute fix: "Unlink this claim" with a reason, child to pending and no new earnings, recheck message, one replacement code, history log.
 - [ ] Reassign or release contributions held for an unlinked child: no screen yet; waiting on the owner asking for it.
 - [ ] Guardian invite sent as an email from FanPact: waiting on the owner setting up an email domain (today it opens the guardian's own email app).
+
+# Center Grove summer leagues switch and change log
+
+- [x] School shown read-only from the family code; grade still asked.
+- [x] Storefront setting "Summer youth leagues on this storefront", summer reminder date and league season dates on the admin Storefront settings page.
+- [x] Summer reminder on the dashboard, "Switch for the summer" / "No thanks", "Direct [first name]'s 20% to" with league options, automatic switch back, "Do this automatically every summer" (daily job).
+- [x] Orders record the share target at purchase time (league in summer, school otherwise).
+- [x] Change log: full history per child for FanPact admins, school move counts for school admins, league switch counts for FanPact admins.
+- [ ] Summer reminder by email: waiting on the owner setting up an email domain.
+

@@ -1,3 +1,4 @@
+import { useCGSettings } from "@/lib/cg-settings";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { GraduationCap, Search, X, Users } from "lucide-react";
@@ -56,12 +57,14 @@ export function CGDesignationModal({
   const { session } = useCGSession();
   const meQuery = useQuery({ ...cgMeQuery, enabled: open && session !== null });
 
+  const leaguesOn = useCGSettings().show.dialogTab;
+
   if (!open) return null;
 
   const verifiedChildren = session ? (meQuery.data?.children ?? []).filter((c) => c.status === "verified") : [];
   const general = CG_GENERAL_DESIGNATION;
   const q = query.trim().toLowerCase();
-  const searchResults = q ? searchCGTeams(q) : [];
+  const searchResults = q && leaguesOn ? searchCGTeams(q) : [];
   const schoolResults = q ? searchCGActivities(q) : [];
   const matches = searchResults.length + schoolResults.length;
   const activeOrg = CG_ORGS.find((o) => o.slug === tab) ?? CG_ORGS[0];
@@ -185,7 +188,7 @@ export function CGDesignationModal({
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a school, activity, league or team..."
+              placeholder={leaguesOn ? "Search a school, activity, league or team..." : "Search a school or activity..."}
               className="w-full rounded-md border border-border bg-[var(--surface)] py-2 pl-9 pr-3 text-sm outline-none focus:border-[var(--brand-accent)]"
             />
           </div>
@@ -199,7 +202,7 @@ export function CGDesignationModal({
               </div>
               {matches === 0 ? (
                 <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-                  No schools, activities, leagues or teams found. Try a different name.
+                  {leaguesOn ? "No schools, activities, leagues or teams found." : "No schools or activities found."} Try a different name.
                 </p>
               ) : (
                 <ul className="space-y-2">
@@ -233,14 +236,20 @@ export function CGDesignationModal({
                   })}
                 </ul>
               ) : null}
-              <div role="tablist" aria-label="Designation type" className="grid shrink-0 grid-cols-3 border-b border-border">
+              <div
+                role="tablist"
+                aria-label="Designation type"
+                className={`grid shrink-0 border-b border-border ${leaguesOn ? "grid-cols-3" : "grid-cols-2"}`}
+              >
                 {(
                   [
                     ["schools", "Schools"],
                     ["leagues", "Summer Youth Leagues"],
                     ["students", "Find a student"],
                   ] as const
-                ).map(([id, label]) => (
+                )
+                  .filter(([id]) => id !== "leagues" || leaguesOn)
+                  .map(([id, label]) => (
                   <button
                     key={id}
                     role="tab"
@@ -257,7 +266,7 @@ export function CGDesignationModal({
                   </button>
                 ))}
               </div>
-              {section === "schools" ? (
+              {section === "schools" || (section === "leagues" && !leaguesOn) ? (
                 <>
                   <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-border bg-muted/20 px-3 py-2">
                     {CG_SCHOOLS.map((s) => (
