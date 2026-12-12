@@ -38,9 +38,9 @@
 - One CG designation: Designate calls `useCGDesignation().set`, never `useDesignation("center-grove").set`; rules live in `src/lib/cg-designation.ts` (tested). Why: bar and orders agree.
 - A school's General activity keeps slug `general`; name it via `cgActivityDisplayName` and show browser-saved designations via `cgCurrentDesignation`. Why: renames must reach old data.
 - CG home essentials tiles: `CGEverydayEssentialsGrid` + tested `essentialsTileCells`.
-- CGEF: no designation = type `alliance`; chosen = program `cgef` (kind `foundation`). Rules: `driveDesigneeSnapshot`, `driveShares`, `cgefRemittance` (tested).
+- CGEF: no designation = type `alliance`; chosen = program `cgef` (kind `foundation`).
 - Supporting a student: rules in `src/lib/cg-students.ts` (tested); tables server-only; a supporter's browser gets only `CGStudentDTO`. Non-own child: `resolveChildTarget` / `supportedSnapshotChild`.
-- `/center-grove/s/$code` is permanent; `cgFindStudent` requires sign-in.
+- `/center-grove/s/$code` is permanent.
 - Designation thank-you: `src/lib/cg-thanks.ts` (tested), shown by `CGDesignationBanner`; no other pop-up after a designation.
 - Drive counter: server-only `driveCounterLine` (tested); its demo switch is the only `is_demo` exception.
 - Claim codes: rules in `src/lib/cg-claim.ts` (tested); code tables server-only; `/center-grove/claim/$code` is permanent.
