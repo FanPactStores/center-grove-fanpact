@@ -13,10 +13,17 @@ import {
 } from "@/lib/cg-email-confirmation";
 import { parseClaimCode } from "@/lib/cg-claim";
 import { parseInviteToken } from "@/lib/cg-guardians";
+import { useQueryClient } from "@tanstack/react-query";
+import { cgMeQuery } from "@/lib/cg-account-queries";
+import { CG_CART_PATH, CG_CHECKOUT_SIGN_IN_MESSAGE, afterSignIn, parseCheckoutCart, type CGCheckoutCart } from "@/lib/cg-checkout";
+import { clearCheckoutCart } from "@/lib/cg-claim-store";
+import { cgChoiceFromDesignation } from "@/lib/cg-designation";
+import { useDesignation } from "@/lib/designation";
 
 type SignInSearch = {
   confirmation?: "invalid";
-  next?: "pantry-drive";
+  /** "Build my list", or a cart the visitor was checking out. */
+  next?: "pantry-drive" | CGCheckoutCart;
   adults?: number;
   children?: number;
   /** A family code or guardian invite to go back to once signed in. */
@@ -41,6 +48,8 @@ export const Route = createFileRoute("/center-grove/sign-in")({
       ...(search["confirmation"] === "invalid" || hasCGConfirmationLinkError(search) ? { confirmation: "invalid" as const } : {}),
       // "Build my list" on the home page: sign in, then land on the household step with the numbers.
       ...(search["next"] === "pantry-drive" ? { next: "pantry-drive" as const } : {}),
+      // A checkout button: sign in, then back to that cart.
+      ...(parseCheckoutCart(search["next"]) ? { next: parseCheckoutCart(search["next"]) as CGCheckoutCart } : {}),
       ...(adults !== undefined ? { adults } : {}),
       ...(children !== undefined ? { children } : {}),
     };
@@ -71,19 +80,40 @@ function SignInPage() {
   const [resent, setResent] = useState(false);
 
   const { next, adults, children, claim, invite } = search;
-  const goOn = () => {
+  const queryClient = useQueryClient();
+  const { designation: browserDesignation, isCustom } = useDesignation("center-grove");
+  const browserPick = isCustom && cgChoiceFromDesignation(browserDesignation) !== null;
+  const goOn = async () => {
+    // Choose once: has this account ever chosen who it supports? A failed read never blocks
+    // sign-in (checkout asks again); a guardian invite or family code settles the choice itself.
+    let chosen = true;
+    if (!invite && !claim) {
+      try {
+        chosen = (await queryClient.fetchQuery({ ...cgMeQuery, staleTime: 0 })).designationChosen;
+      } catch {
+        chosen = true;
+      }
+    }
+    const household = { ...(adults !== undefined ? { adults } : {}), ...(children !== undefined ? { children } : {}) };
+    const target = afterSignIn({ chosen, browserPick, invite: invite ?? null, claim: claim ?? null, next: next ?? null });
     // Came from a guardian invite or a family code link: back to it, still carrying it.
-    if (invite) return navigate({ to: "/center-grove/guardian-invite/$token", params: { token: invite }, replace: true });
-    if (claim) return navigate({ to: "/center-grove/claim/$code", params: { code: claim }, replace: true });
-    if (next === "pantry-drive") {
+    if (target.to === "invite") {
+      return navigate({ to: "/center-grove/guardian-invite/$token", params: { token: target.token }, replace: true });
+    }
+    if (target.to === "claim") return navigate({ to: "/center-grove/claim/$code", params: { code: target.code }, replace: true });
+    if (target.to === "choose") {
       return navigate({
-        to: "/center-grove/pantry-drive",
-        search: { ...(adults !== undefined ? { adults } : {}), ...(children !== undefined ? { children } : {}) },
+        to: "/center-grove/welcome",
+        search: { prompt: "choose", ...(target.next ? { next: target.next } : {}), ...household },
         replace: true,
       });
     }
-    return navigate({ to: "/center-grove/account", replace: true });
+    clearCheckoutCart();
+    if (target.to === "pantry-drive") return navigate({ to: "/center-grove/pantry-drive", search: household, replace: true });
+    if (target.to === "account") return navigate({ to: "/center-grove/account", replace: true });
+    return navigate({ to: CG_CART_PATH[target.to], replace: true });
   };
+  const toCheckOut = next === "cart" || next === "drive-cart";
 
   // Already signed in: go straight on (the dashboard, or the list that sent them here).
   useEffect(() => {
@@ -153,7 +183,7 @@ function SignInPage() {
     <CGPageShell
       eyebrow="Center Grove account"
       title="Sign in"
-      intro="Accounts are only needed for the Pantry Drive. Everyday shopping stays open to everyone."
+      intro={toCheckOut ? CG_CHECKOUT_SIGN_IN_MESSAGE : "Browsing is open to everyone. You need a free account to check out."}
     >
       <CGCard>
         <form onSubmit={submit} className="space-y-4">
@@ -220,6 +250,7 @@ function SignInPage() {
               ...(children !== undefined ? { children } : {}),
               ...(claim ? { claim } : {}),
               ...(invite ? { invite } : {}),
+              ...(toCheckOut ? { next } : {}),
             }}
             className="font-semibold text-foreground underline"
           >

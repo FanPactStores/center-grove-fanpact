@@ -141,6 +141,20 @@
       "when": 1797097183030,
       "tag": "0019_cg_leagues_off_moves_and_code_school",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797099230965,
+      "tag": "0020_cg_designation_chosen_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797099248505,
+      "tag": "0021_cg_account_flags_policy_tune",
+      "breakpoints": true
     }
   ]
 }

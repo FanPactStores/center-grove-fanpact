@@ -6,8 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { cgCheckChild, cgConfirmChild } from "@/lib/cg-account.functions";
-import type { CGCatalog } from "@/lib/cg-account-queries";
-import { tidyName, type CGChildDTO } from "@/lib/cg-account-shared";
+import { cgMeQuery, mePeople, type CGCatalog } from "@/lib/cg-account-queries";
+import { cgChildCanEarn, tidyName, type CGChildDTO } from "@/lib/cg-account-shared";
+import { childLinkedChoice, supportInsteadQuestion } from "@/lib/cg-checkout";
+import { cgChildDesignation, cgCurrentDesignation, cgDesignationFromChoice } from "@/lib/cg-designation";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import {
   CG_CLAIM_LIMITED_MESSAGE,
   CG_CLAIM_PROBLEM_MESSAGE,
@@ -45,6 +48,7 @@ export function CGAddChild({
   initialCode,
   onChildSaved,
   onDone,
+  returnTo,
 }: {
   catalog: CGCatalog;
   /** A code from a claim link, already filled in. */
@@ -53,6 +57,8 @@ export function CGAddChild({
   onChildSaved?: (child: CGChildDTO) => void;
   /** Called once the guardian has saved this child's school. */
   onDone?: () => void;
+  /** Where the thank-you panel's "Start shopping" leads when the family was headed somewhere. */
+  returnTo?: string;
 }) {
   const queryClient = useQueryClient();
   const check = useServerFn(cgCheckChild);
@@ -80,10 +86,37 @@ export function CGAddChild({
     setError(message);
   };
 
-  const saved = (child: CGChildDTO, note: string) => {
+  // Choose once: a newly linked child becomes the designation only when the account never chose;
+  // otherwise the family is asked once whether to switch.
+  const { set: designate, pending: designating } = useCGDesignation();
+  const [ask, setAsk] = useState<{ child: CGChildDTO; current: string } | null>(null);
+  const linked = async (child: CGChildDTO) => {
+    let me;
+    try {
+      me = await queryClient.fetchQuery({ ...cgMeQuery, staleTime: 0 });
+    } catch {
+      return; // Unknown account state: nothing is changed.
+    }
+    const decision = childLinkedChoice({
+      chosen: me.designationChosen,
+      current: me.designation,
+      childId: child.id,
+      canEarn: cgChildCanEarn(child),
+    });
+    if (decision === "set") {
+      void designate(cgChildDesignation(child), { celebrate: true, ...(returnTo ? { returnTo } : {}) });
+    } else if (decision === "ask") {
+      const people = mePeople(me);
+      const current = cgCurrentDesignation(cgDesignationFromChoice(me.designation, people), people, catalog).name;
+      setAsk({ child, current });
+    }
+  };
+
+  const saved = (child: CGChildDTO, note: string, justLinked = true) => {
     setPhase({ k: "school", child, note });
     void refresh();
     onChildSaved?.(child);
+    if (justLinked) void linked(child);
   };
   const clear = () => {
     setError(null);
@@ -103,7 +136,7 @@ export function CGAddChild({
         setCode("");
         saved(result.child, `${result.child.firstName} ${result.child.lastName} is verified and linked to your account.`);
       } else if (result.outcome === "exists") {
-        saved(result.child, `${result.child.firstName} ${result.child.lastName} is already verified on your account. Your code was not used.`);
+        saved(result.child, `${result.child.firstName} ${result.child.lastName} is already verified on your account. Your code was not used.`, false);
       } else if (result.outcome === "invalid") {
         setCodeProblem(
           `${CG_CLAIM_PROBLEM_MESSAGE[result.reason]}${
@@ -126,7 +159,7 @@ export function CGAddChild({
       if (result.outcome === "match") setPhase({ k: "confirm", ...input });
       else if (result.outcome === "pending") saved(result.child, PENDING_MESSAGE);
       else if (result.outcome === "exists") {
-        saved(result.child, `${result.child.firstName} ${result.child.lastName} is already on your account.`);
+        saved(result.child, `${result.child.firstName} ${result.child.lastName} is already on your account.`, false);
       } else if (result.outcome === "none") setPhase({ k: "none" });
       else if (result.outcome === "error") stepFailed(result.step, result.message);
       else setError("Please confirm your email address first, then try again.");
@@ -225,6 +258,41 @@ export function CGAddChild({
   return (
     <div className="space-y-4" data-testid="cg-add-child">
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+      {ask ? (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="cg-support-instead-title"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4"
+          data-testid="cg-support-instead"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-[var(--surface)] p-6 text-foreground shadow-2xl">
+            <h2 id="cg-support-instead-title" className="font-display text-2xl tracking-tight">
+              {supportInsteadQuestion(ask.child.firstName, ask.current)}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your choice applies to everyday shopping and the Pantry Drive. You can change it any time.
+            </p>
+            <div className="mt-5 grid gap-2">
+              <Button
+                disabled={designating}
+                style={cgButtonStyle}
+                className="h-auto whitespace-normal py-2.5"
+                onClick={() => {
+                  const { child } = ask;
+                  setAsk(null);
+                  void designate(cgChildDesignation(child));
+                }}
+              >
+                Support {ask.child.firstName}
+              </Button>
+              <Button variant="outline" className="h-auto whitespace-normal py-2.5" onClick={() => setAsk(null)}>
+                Keep {ask.current}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {phase.k === "code" && (
         <form onSubmit={submitCode} className="space-y-4" noValidate>

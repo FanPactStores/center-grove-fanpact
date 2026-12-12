@@ -1,5 +1,4 @@
 import { Link, createFileRoute, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
-import { cgChildCanEarn } from "@/lib/cg-account-shared";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,17 +11,34 @@ import {
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
 import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
-import { cgChildDesignation } from "@/lib/cg-designation";
-import { useCGDesignation } from "@/lib/cg-designation-hooks";
+import { supabase } from "@/integrations/supabase/client";
+import { CG_CART_PATH, parseCheckoutCart, type CGCheckoutCart } from "@/lib/cg-checkout";
 import { CG_DRIVE_PATH } from "@/lib/cg-thanks";
 import { cgCatalogQuery, cgMeQuery } from "@/lib/cg-account-queries";
 import { useCGSession } from "@/lib/cg-auth";
 import { parseHouseholdHint } from "@/lib/cg-drive-list";
 import { pendingClaimCode } from "@/lib/cg-claim";
-import { readClaimCode, readGuardianInvite } from "@/lib/cg-claim-store";
+import { clearCheckoutCart, readCheckoutCart, readClaimCode, readGuardianInvite } from "@/lib/cg-claim-store";
 import { parseInviteToken } from "@/lib/cg-guardians";
 
+type WelcomeSearch = {
+  /** Where the family was headed: a cart they were checking out, or the Pantry Drive list. */
+  next?: CGCheckoutCart | "pantry-drive";
+  /** A signed-in account that has not chosen yet (not a fresh registration). */
+  prompt?: "choose";
+  adults?: number;
+  children?: number;
+};
+
 export const Route = createFileRoute("/center-grove/_authed/welcome")({
+  validateSearch: (search: Record<string, unknown>): WelcomeSearch => {
+    const next = search["next"] === "pantry-drive" ? ("pantry-drive" as const) : parseCheckoutCart(search["next"]);
+    return {
+      ...(next ? { next } : {}),
+      ...(search["prompt"] === "choose" ? { prompt: "choose" as const } : {}),
+      ...(parseHouseholdHint(search) ?? {}),
+    };
+  },
   head: () => ({
     meta: [
       { title: "Welcome — Center Grove × FanPact" },
@@ -57,7 +73,7 @@ function WelcomePage() {
   const navigate = useNavigate();
   const { data: catalog } = useSuspenseQuery(cgCatalogQuery);
   const { data: me } = useSuspenseQuery(cgMeQuery);
-  const { set: designate } = useCGDesignation();
+  const search = Route.useSearch();
   const [added, setAdded] = useState(0);
 
   // Came from "Build my list": finish on the list's household step with the same numbers.
@@ -80,25 +96,37 @@ function WelcomePage() {
   useEffect(() => {
     if (invite) void navigate({ to: "/center-grove/guardian-invite/$token", params: { token: invite }, replace: true });
   }, [invite, navigate]);
-  const householdHint = parseHouseholdHint(session?.user.user_metadata["cg_household"]);
-  const toDashboard = () =>
-    void (householdHint
-      ? navigate({ to: "/center-grove/pantry-drive", search: householdHint })
-      : navigate({ to: "/center-grove/account" }));
-  // Registration ends with the thank-you panel; its "Start shopping" leads to the list they were building.
-  const returnTo = householdHint
-    ? `${CG_DRIVE_PATH}?${new URLSearchParams(
-        Object.entries(householdHint).map(([key, value]) => [key, String(value)]),
-      ).toString()}`
-    : undefined;
-  const thanks = { celebrate: true, ...(returnTo ? { returnTo } : {}) };
+  const householdHint = parseHouseholdHint(search) ?? parseHouseholdHint(metadata["cg_household"]);
+  // Came from a checkout button: the cart is where this ends. The link carries it; a new
+  // registration keeps it in this browser and on the account across the confirmation email.
+  const accountCart = parseCheckoutCart(metadata["cg_next"]);
+  const cart = (search.next !== "pantry-drive" ? search.next : undefined) ?? readCheckoutCart() ?? accountCart;
+  const toDashboard = () => {
+    if (cart) {
+      clearCheckoutCart();
+      if (accountCart) void supabase.auth.updateUser({ data: { cg_next: null } });
+      return void navigate({ to: CG_CART_PATH[cart] });
+    }
+    if (householdHint) return void navigate({ to: "/center-grove/pantry-drive", search: householdHint });
+    if (search.next === "pantry-drive") return void navigate({ to: "/center-grove/pantry-drive" });
+    void navigate({ to: "/center-grove/account" });
+  };
+  // This ends with the thank-you panel; its "Start shopping" leads to the cart or list they were headed to.
+  const returnTo = cart
+    ? CG_CART_PATH[cart]
+    : householdHint
+      ? `${CG_DRIVE_PATH}?${new URLSearchParams(
+          Object.entries(householdHint).map(([key, value]) => [key, String(value)]),
+        ).toString()}`
+      : undefined;
+  const returning = search.prompt === "choose";
 
   if (step === "supporting") {
     return (
       <CGPageShell
-        eyebrow="Step 2 of 3"
+        eyebrow={returning ? "Before you continue" : "Step 2 of 3"}
         title="Who are you supporting?"
-        intro={`Welcome${me.firstName ? `, ${me.firstName}` : ""}. Choose where your Pantry Drive contributions go. You can change this any time.`}
+        intro={`Welcome${me.firstName ? `, ${me.firstName}` : ""}. Choose who your purchases support, for everyday shopping and the Pantry Drive. You can change this any time.`}
       >
         <CGCard>
           <CGDesignationForm
@@ -126,18 +154,14 @@ function WelcomePage() {
         <CGAddChild
           catalog={catalog}
           {...(claimCode ? { initialCode: claimCode } : {})}
-          onChildSaved={(child) => {
-            setAdded((n) => n + 1);
-            if (me.designation?.type !== "child" && cgChildCanEarn(child)) {
-              // "My child" was chosen before any child existed: the first one added becomes the designation.
-              void designate(cgChildDesignation(child), thanks);
-            }
-          }}
+          {...(returnTo ? { returnTo } : {})}
+          // A newly linked child becomes the designation when the account has not chosen yet (CGAddChild).
+          onChildSaved={() => setAdded((n) => n + 1)}
         />
       </CGCard>
       <div className="flex flex-wrap items-center gap-3">
         <Button onClick={toDashboard} style={cgButtonStyle}>
-          {householdHint ? "Continue to my list" : added > 0 ? "Go to my dashboard" : "Skip for now"}
+          {cart ? "Continue to my cart" : householdHint ? "Continue to my list" : added > 0 ? "Go to my dashboard" : "Skip for now"}
         </Button>
         <p className="text-xs text-muted-foreground">
           You can add another child from your dashboard at any time.

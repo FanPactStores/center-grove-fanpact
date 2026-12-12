@@ -24,6 +24,8 @@ function memory(status = "verified") {
   const children: CGGuardianChild[] = [{ id: "alex", firstName: "Alex", lastName: "Testerson", status, payoutGuardianId: "mom" }];
   const links: Array<{ childId: string; userId: string }> = [];
   const invites: Array<CGInvite & { email: string }> = [];
+  /** Accounts that have chosen who they support, and the child they chose (or another choice). */
+  const designations: Record<string, string> = {};
   const store: CGGuardianStore = {
     confirmedEmail: async (userId) => emails[userId] ?? null,
     child: async (id) => children.find((c) => c.id === id) ?? null,
@@ -35,6 +37,8 @@ function memory(status = "verified") {
       const invite = invites.find((i) => i.token === token);
       if (invite) invite.acceptedBy = userId;
     },
+    designationChosen: async (userId) => userId in designations,
+    designateChild: async (userId, childId) => void (designations[userId] = childId),
     swapPayout: async (childId, fromUserId, toUserId) => {
       const child = children.find((c) => c.id === childId);
       if (!child) throw new Error("no child");
@@ -44,7 +48,7 @@ function memory(status = "verified") {
     },
   };
   const role = async (userId: string) => guardianRole(children[0] ?? null, await store.otherGuardians("alex"), userId);
-  return { store, children, links, invites, role };
+  return { store, children, links, invites, role, designations };
 }
 
 async function invited() {
@@ -74,7 +78,7 @@ describe("Center Grove: second guardian invite", () => {
   it("the invited guardian, once signed in, joins the child and can see, designate and share", async () => {
     const { store, role } = memory();
     await createGuardianInvite(store, "mom", { childId: "alex", email: "", token: TOKEN }, NOW);
-    expect(await acceptGuardianInvite(store, "dad", TOKEN, NOW + 1000)).toEqual({ ok: true, childId: "alex", already: false });
+    expect(await acceptGuardianInvite(store, "dad", TOKEN, NOW + 1000)).toEqual({ ok: true, childId: "alex", already: false, designated: true });
     const dad = await role("dad");
     expect(dad).toBe("guardian");
     for (const action of ["view", "designate", "share"] as const) expect(guardianCan(dad, action)).toBe(true);
@@ -94,7 +98,7 @@ describe("Center Grove: second guardian invite", () => {
     const m = await invited();
     expect(await acceptGuardianInvite(m.store, "gran", TOKEN, NOW + 2000)).toEqual({ ok: false, reason: "used" });
     // Opening it again as the guardian who joined is harmless.
-    expect(await acceptGuardianInvite(m.store, "dad", TOKEN, NOW + 2000)).toEqual({ ok: true, childId: "alex", already: true });
+    expect(await acceptGuardianInvite(m.store, "dad", TOKEN, NOW + 2000)).toEqual({ ok: true, childId: "alex", already: true, designated: false });
 
     const late = memory();
     await createGuardianInvite(late.store, "mom", { childId: "alex", email: "", token: TOKEN }, NOW);
@@ -146,5 +150,33 @@ describe("Center Grove: payout guardian handover", () => {
     expect(await handOverPayout(store, "mom", "alex", "gran")).toEqual({ ok: false, reason: "not_guardian" });
     expect(await handOverPayout(store, "mom", "alex", "mom")).toEqual({ ok: false, reason: "not_guardian" });
     expect(children[0]?.payoutGuardianId).toBe("mom");
+  });
+});
+
+describe("Center Grove: an invited guardian's designation", () => {
+  it("a guardian who has not chosen yet gets the invited child, marked as chosen", async () => {
+    const m = memory();
+    await createGuardianInvite(m.store, "mom", { childId: "alex", email: "dad@example.com", token: TOKEN }, NOW);
+    const result = await acceptGuardianInvite(m.store, "dad", TOKEN, NOW + 1000);
+    expect(result).toEqual({ ok: true, childId: "alex", already: false, designated: true });
+    expect(m.designations["dad"]).toBe("alex");
+    expect(await m.store.designationChosen("dad")).toBe(true);
+  });
+
+  it("an earlier choice is never replaced by an invite", async () => {
+    const m = memory();
+    m.designations["dad"] = "cghs-band";
+    await createGuardianInvite(m.store, "mom", { childId: "alex", email: "dad@example.com", token: TOKEN }, NOW);
+    const result = await acceptGuardianInvite(m.store, "dad", TOKEN, NOW + 1000);
+    expect(result).toEqual({ ok: true, childId: "alex", already: false, designated: false });
+    expect(m.designations["dad"]).toBe("cghs-band");
+  });
+
+  it("opening the link again, or a refused invite, designates nothing", async () => {
+    const m = await invited();
+    delete m.designations["dad"];
+    expect(await acceptGuardianInvite(m.store, "dad", TOKEN, NOW + 2000)).toEqual({ ok: true, childId: "alex", already: true, designated: false });
+    expect(await acceptGuardianInvite(m.store, "gran", TOKEN, NOW + 2000)).toEqual({ ok: false, reason: "used" });
+    expect(m.designations).toEqual({});
   });
 });

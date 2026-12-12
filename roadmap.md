@@ -74,3 +74,11 @@
 - [x] School from a family code can be changed by the payout guardian any time from the dashboard; logged as usual.
 - [x] Switching summer leagues off moves league designations to the foundation and children's 20% to the school General Fund, logged "automatic - leagues turned off", with a one-time dashboard notice.
 - [x] Leagues off: a child returns to the saved school choice (General Fund only when none); signed-out league choices become the foundation with a small notice; designation moves in the Change log with "Families" / "Children".
+
+# Center Grove sign in to buy and choose once
+
+- [x] Checkout (everyday and Pantry Drive) requires sign-in and returns to the cart, intact; exact message shown.
+- [x] "Designation chosen" flag per account; unchosen accounts are sent to "Who are you supporting?" on sign-in and before checkout.
+- [x] Family code: child becomes the designation only when not chosen yet, otherwise "Support [first name] instead of [current choice]?".
+- [x] Guardian invite: an unchosen guardian gets the invited child and the thank-you panel.
+- [x] Signed-out green bar reads "Sign in to choose who you support"; a signed-out pick is saved at sign-in.

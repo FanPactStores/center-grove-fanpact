@@ -27,7 +27,7 @@ export function useSaveCGAccountChoice() {
           // A newly joined student must be in the account data before anything reads the new choice.
           await queryClient.invalidateQueries({ queryKey: cgMeQuery.queryKey });
         } else {
-          queryClient.setQueryData<CGMe>(cgMeQuery.queryKey, (me) => (me ? { ...me, designation: choice } : me));
+          queryClient.setQueryData<CGMe>(cgMeQuery.queryKey, (me) => (me ? { ...me, designation: choice, designationChosen: true } : me));
         }
       }
       return result;

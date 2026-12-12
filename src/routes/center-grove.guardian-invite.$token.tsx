@@ -9,6 +9,9 @@ import { useCGSession } from "@/lib/cg-auth";
 import { clearGuardianInvite, rememberGuardianInvite } from "@/lib/cg-claim-store";
 import { parseInviteToken, type CGInviteProblem } from "@/lib/cg-guardians";
 import { cgAcceptGuardianInvite, cgPreviewGuardianInvite } from "@/lib/cg-guardians.functions";
+import { cgChildDesignation } from "@/lib/cg-designation";
+import { announceCGThanks, markBrowserChosen } from "@/lib/cg-thanks-store";
+import { setDesignation } from "@/lib/designation";
 
 /** A guardian invite link: /center-grove/guardian-invite/[TOKEN]. Sign-in or registration comes first and keeps it. */
 export const Route = createFileRoute("/center-grove/guardian-invite/$token")({
@@ -68,6 +71,13 @@ function GuardianInvitePage() {
       if (!result.ok) return setProblem(PROBLEM[result.reason]);
       finished();
       setJoined(true);
+      // A guardian who had not chosen yet now supports the invited child: say thank you.
+      if (result.designated && lookup.data?.ok) {
+        const designation = cgChildDesignation({ id: result.childId, firstName: lookup.data.firstName });
+        setDesignation("center-grove", designation);
+        markBrowserChosen();
+        announceCGThanks({ kind: "panel", designation });
+      }
     },
   });
   const invite = lookup.data;

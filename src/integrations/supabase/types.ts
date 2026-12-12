@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      cg_account_flags: {
+        Row: {
+          designation_chosen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          designation_chosen_at?: string
+          user_id: string
+        }
+        Update: {
+          designation_chosen_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cg_child_changes: {
         Row: {
           actor_user_id: string | null

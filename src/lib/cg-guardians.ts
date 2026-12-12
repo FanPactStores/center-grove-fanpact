@@ -87,6 +87,10 @@ export type CGGuardianStore = {
   markAccepted(token: string, userId: string, at: number): Promise<void>;
   /** Makes `toUserId` the payout guardian and `fromUserId` an ordinary guardian. */
   swapPayout(childId: string, fromUserId: string, toUserId: string, toEmail: string): Promise<void>;
+  /** Has this account ever chosen who it supports? */
+  designationChosen(userId: string): Promise<boolean>;
+  /** Saves the child as this account's designation (which also marks the account as chosen). */
+  designateChild(userId: string, childId: string): Promise<void>;
 };
 
 export function guardianRole(child: CGGuardianChild | null, others: string[], userId: string): CGGuardianRole | null {
@@ -156,9 +160,15 @@ export async function previewInvite(store: CGGuardianStore, userId: string, toke
   };
 }
 
-export type CGAcceptInviteResult = { ok: true; childId: string; already: boolean } | { ok: false; reason: CGInviteProblem };
+export type CGAcceptInviteResult =
+  | { ok: true; childId: string; already: boolean; /** The child became this account's designation. */ designated: boolean }
+  | { ok: false; reason: CGInviteProblem };
 
-/** The invited guardian, signed in with a confirmed email, joins the child. An invite works once. */
+/**
+ * The invited guardian, signed in with a confirmed email, joins the child. An invite works once.
+ * A guardian who has not chosen who to support yet gets the invited child as the designation;
+ * an earlier choice is never replaced.
+ */
 export async function acceptGuardianInvite(
   store: CGGuardianStore,
   userId: string,
@@ -172,7 +182,12 @@ export async function acceptGuardianInvite(
     await store.addGuardian(checked.child.id, userId);
     await store.markAccepted(checked.invite.token, userId, now);
   }
-  return { ok: true, childId: checked.child.id, already: checked.already };
+  let designated = false;
+  if (!checked.already && !(await store.designationChosen(userId))) {
+    await store.designateChild(userId, checked.child.id);
+    designated = true;
+  }
+  return { ok: true, childId: checked.child.id, already: checked.already, designated };
 }
 
 export type CGHandOverResult = { ok: true } | { ok: false; reason: "not_payout" | "not_guardian" | "unconfirmed" };

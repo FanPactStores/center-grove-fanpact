@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
+import { CG_SIGNED_OUT_BAR_LABEL } from "@/lib/cg-checkout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -164,6 +165,9 @@ function useCGDesignationSync() {
 /** Center Grove's green bar: one designation for everyday shopping and the Pantry Drive. */
 export function CGDesignationBanner() {
   const { designation, isCustom, set } = useCGDesignation();
+  const { ready: sessionReady, session } = useCGSession();
+  // Signed out, nothing is applied to an order: the bar invites to sign in and shows the pick this browser holds.
+  const signedOut = sessionReady && session === null;
   const { ask, busy, useBrowser, keepAccount } = useCGDesignationSync();
   const [open, setOpen] = useState(false);
   const [starterOpen, setStarterOpen] = useState(false);
@@ -209,13 +213,29 @@ export function CGDesignationBanner() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Target className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--community)" }} />
-            <span className="truncate">
-              <span className="text-muted-foreground">Contributing to:</span>{" "}
-              <span className="font-semibold" style={{ color: "var(--community)" }} data-testid="cg-designation-bar-name">
-                {designation.name}
+            {signedOut ? (
+              <span className="truncate" data-testid="cg-designation-bar-signed-out">
+                <Link to="/center-grove/sign-in" className="font-semibold underline" style={{ color: "var(--community)" }}>
+                  {CG_SIGNED_OUT_BAR_LABEL}
+                </Link>
+                {isCustom ? (
+                  <span className="ml-1 text-muted-foreground">
+                    · Your pick:{" "}
+                    <span className="font-semibold" data-testid="cg-designation-bar-name">
+                      {designation.name}
+                    </span>
+                  </span>
+                ) : null}
               </span>
-              {designation.subtitle && <span className="ml-1 text-muted-foreground">· {designation.subtitle}</span>}
-            </span>
+            ) : (
+              <span className="truncate">
+                <span className="text-muted-foreground">Contributing to:</span>{" "}
+                <span className="font-semibold" style={{ color: "var(--community)" }} data-testid="cg-designation-bar-name">
+                  {designation.name}
+                </span>
+                {designation.subtitle && <span className="ml-1 text-muted-foreground">· {designation.subtitle}</span>}
+              </span>
+            )}
           </div>
           <button
             onClick={() => setOpen(true)}

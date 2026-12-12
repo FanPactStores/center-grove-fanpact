@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { CGCard, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
 import { CGDriveCart } from "@/components/fanpact/CGDriveCart";
 import { useCGSession } from "@/lib/cg-auth";
+import { CG_CHECKOUT_SIGN_IN_MESSAGE } from "@/lib/cg-checkout";
 
 export const Route = createFileRoute("/center-grove/pantry-drive/cart")({
   head: () => ({
@@ -27,13 +28,13 @@ function PantryDriveCartPage() {
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : !session ? (
         <CGCard title="Sign in to continue">
-          <p className="text-sm text-muted-foreground">Sign in to see your family's Pantry Drive list and order.</p>
+          <p className="text-sm text-muted-foreground" data-testid="cg-checkout-sign-in-note">{CG_CHECKOUT_SIGN_IN_MESSAGE}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button asChild style={cgButtonStyle}>
-              <Link to="/center-grove/sign-in">Sign in</Link>
+              <Link to="/center-grove/sign-in" search={{ next: "drive-cart" }}>Sign in</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/center-grove/register">Create account</Link>
+              <Link to="/center-grove/register" search={{ next: "drive-cart" }}>Create account</Link>
             </Button>
           </div>
         </CGCard>

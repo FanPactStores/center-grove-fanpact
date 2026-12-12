@@ -1,6 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { cgMeQuery } from "@/lib/cg-account-queries";
+import { useCGSession } from "@/lib/cg-auth";
+import { CG_CHECKOUT_SIGN_IN_MESSAGE, checkoutGate } from "@/lib/cg-checkout";
 import { PRODUCTS, productImage } from "@/data/products";
 import { STORES } from "@/data/stores";
 import { ContributionCallout } from "@/components/fanpact/ContributionCallout";
@@ -15,12 +19,67 @@ export const Route = createFileRoute("/center-grove/cart")({
   component: ButlerCart,
 });
 
+/** The cart is kept in this browser so it is still there after signing in or creating an account. */
+const CART_KEY = "cg-everyday-cart";
+type SavedLine = { slug: string; qty: number };
+function readSavedCart(): SavedLine[] | null {
+  try {
+    const raw: unknown = JSON.parse(window.localStorage.getItem(CART_KEY) ?? "null");
+    if (!Array.isArray(raw)) return null;
+    const lines = raw.flatMap((line: unknown): SavedLine[] => {
+      if (typeof line !== "object" || line === null) return [];
+      const { slug, qty } = line as Record<string, unknown>;
+      return typeof slug === "string" && typeof qty === "number" && Number.isInteger(qty) && qty >= 1 && qty <= 99
+        ? [{ slug, qty }]
+        : [];
+    });
+    return lines.length > 0 ? lines : null;
+  } catch {
+    return null;
+  }
+}
+function writeSavedCart(lines: SavedLine[]) {
+  try {
+    if (lines.length > 0) window.localStorage.setItem(CART_KEY, JSON.stringify(lines));
+    else window.localStorage.removeItem(CART_KEY);
+  } catch {
+    // Storage unavailable: the cart simply starts over.
+  }
+}
+
 function ButlerCart() {
   const store = STORES["center-grove"];
   const initial = ["tide-pods-original-81ct", "gatorade-thirst-quencher-variety-24pk", "nike-dri-fit-training-tee"]
     .map((s) => ({ product: PRODUCTS.find((p) => p.slug === s)!, qty: s === "nike-dri-fit-training-tee" ? 2 : 1 }))
     .filter((i) => i.product);
   const [items, setItems] = useState(initial);
+  // Bring back the cart as it was left (for example before signing in to check out).
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!restored.current) {
+      restored.current = true;
+      const saved = readSavedCart();
+      if (saved) {
+        setItems(
+          saved.flatMap(({ slug, qty }) => {
+            const product = PRODUCTS.find((p) => p.slug === slug);
+            return product ? [{ product, qty }] : [];
+          }),
+        );
+        return;
+      }
+    }
+    writeSavedCart(items.map((i) => ({ slug: i.product.slug, qty: i.qty })));
+  }, [items]);
+  // Sign in to buy, and choose once: the rules are checkoutGate.
+  const { ready, session } = useCGSession();
+  const signedIn = session !== null;
+  const me = useQuery({ ...cgMeQuery, enabled: signedIn });
+  const gate = checkoutGate({
+    signedIn,
+    chosen: me.data && me.data.userId === session?.user.id ? me.data.designationChosen : undefined,
+    cart: "cart",
+  });
   const { designation, set: setDesignation } = useCGDesignation();
   const [pickerOpen, setPickerOpen] = useState(false);
   const navigate = useNavigate();
@@ -107,15 +166,31 @@ function ButlerCart() {
                 size="lg"
                 className="mt-5 w-full"
                 style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
-                onClick={() =>
-                  navigate({
+                disabled={!ready || gate.step === "wait"}
+                onClick={() => {
+                  if (gate.step === "sign-in") return void navigate({ to: "/center-grove/sign-in", search: { next: gate.next } });
+                  if (gate.step === "choose") {
+                    return void navigate({ to: "/center-grove/welcome", search: { prompt: "choose", next: gate.next } });
+                  }
+                  if (gate.step !== "checkout") return;
+                  void navigate({
                     to: "/center-grove/checkout-confirmation",
                     search: { amount: contribution, total },
-                  })
-                }
+                  });
+                }}
               >
                 Checkout
               </Button>
+              {ready && !signedIn ? (
+                <p className="mt-3 text-center text-sm text-muted-foreground" data-testid="cg-checkout-sign-in-note">
+                  {CG_CHECKOUT_SIGN_IN_MESSAGE}
+                </p>
+              ) : null}
+              {signedIn && me.isError ? (
+                <p className="mt-3 text-center text-sm text-destructive">
+                  We couldn't check your account just now. Please reload the page.
+                </p>
+              ) : null}
               <p className="mt-3 text-center text-[11px] text-muted-foreground">
                 Demo checkout — no payment will be captured.
               </p>

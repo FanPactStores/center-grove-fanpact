@@ -1,9 +1,9 @@
-import { useCGSettings } from "@/lib/cg-settings";
-import { cgCurrentDesignation } from "@/lib/cg-designation";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useCGSession } from "@/lib/cg-auth";
+import { useCGDesignation } from "@/lib/cg-designation-hooks";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { STORES } from "@/data/stores";
-import { useDesignation } from "@/lib/designation";
 import { useMyList } from "@/lib/my-list";
 import { Button } from "@/components/ui/button";
 import { FanPactLogo } from "@/components/fanpact/FanPactLogo";
@@ -26,8 +26,20 @@ function Confirmation() {
   const { count: listCount } = useMyList("center-grove");
   // Cart items aren't passed through search params; show count from the user's list as a proxy
   const listMatches = listCount;
-  const { leaguesOff } = useCGSettings();
-  const designation = cgCurrentDesignation(useDesignation("center-grove").designation, [], undefined, { leaguesOff });
+  // Orders belong to a signed-in account: the designee is the account's choice, never a browser-only one.
+  const { designation } = useCGDesignation();
+  const { ready, session } = useCGSession();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (ready && !session) void navigate({ to: "/center-grove/sign-in", search: { next: "cart" }, replace: true });
+  }, [ready, session, navigate]);
+  if (!session) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 lg:px-8">
+        <p className="text-sm text-muted-foreground">One moment…</p>
+      </main>
+    );
+  }
 
   const isGeneral = designation.kind === "general";
   const message = isGeneral

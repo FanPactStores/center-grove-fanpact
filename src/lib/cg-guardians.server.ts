@@ -92,6 +92,18 @@ export const cgGuardianStore: CGGuardianStore = {
     const removed = await supabaseAdmin.from("cg_child_guardians").delete().eq("child_id", childId).eq("user_id", toUserId);
     if (added.error || removed.error) throw new Error(FAILED);
   },
+  designationChosen: async (userId) => {
+    const { data, error } = await supabaseAdmin.from("cg_account_flags").select("user_id").eq("user_id", userId).maybeSingle();
+    if (error) throw new Error(FAILED);
+    return data !== null;
+  },
+  designateChild: async (userId, childId) => {
+    // The trigger on cg_designations marks the account as chosen.
+    const { error } = await supabaseAdmin
+      .from("cg_designations")
+      .upsert({ user_id: userId, type: "child", target_id: childId, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (error) throw new Error(FAILED);
+  },
 };
 
 async function emailOf(userId: string): Promise<string> {

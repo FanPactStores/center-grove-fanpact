@@ -1,5 +1,6 @@
 // Server-only Pantry Drive checkout. Every price and contribution is rebuilt
 // from the catalog and the family's own designation before Stripe is called.
+import { CG_CHOOSE_FIRST_MESSAGE, checkoutGate } from "./cg-checkout";
 import { loadStoreSettings } from "./cg-child-change.server";
 import { centralDate } from "./cg-summer";
 import { driveOrdering } from "./cg-drive-phase";
@@ -203,6 +204,13 @@ export async function createDriveCheckout({ supabase, userId, origin }: Checkout
   const status = await readDriveStatus();
   const ordering = driveOrdering(status?.drive ?? null, Date.now());
   if (!ordering.canOrder) throw new Error(ordering.message ?? "The Pantry Drive is closed.");
+
+  // Choose once: an account that never chose who it supports is sent to "Who are you supporting?" first.
+  const flag = await supabase.from("cg_account_flags").select("user_id").eq("user_id", userId).maybeSingle();
+  if (flag.error) throw new Error("We couldn't confirm your designation. Please try again.");
+  if (checkoutGate({ signedIn: true, chosen: flag.data !== null, cart: "drive-cart" }).step !== "checkout") {
+    throw new Error(CG_CHOOSE_FIRST_MESSAGE);
+  }
 
   const saved = await supabase.from("cg_drive_lists").select("cart").eq("user_id", userId).maybeSingle();
   if (saved.error) throw new Error("We couldn't load your Pantry Drive cart. Please try again.");

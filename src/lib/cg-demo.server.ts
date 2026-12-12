@@ -67,6 +67,9 @@ async function run(kind: CGDemoKind, userIds: string[], mode: "count" | "remove"
   if (kind === "designations" && mode === "remove") {
     const log = await supabaseAdmin.from("cg_designation_changes").delete().in("user_id", userIds);
     if (log.error) throw new Error(`remove ${kind} failed: ${log.error.message}`);
+    // A demo account starts over as "has not chosen yet".
+    const flags = await supabaseAdmin.from("cg_account_flags").delete().in("user_id", userIds);
+    if (flags.error) throw new Error(`remove ${kind} failed: ${flags.error.message}`);
   }
   const query =
     mode === "count"

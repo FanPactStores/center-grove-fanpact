@@ -82,6 +82,8 @@ export type CGMe = {
   /** Students of other families this account supports, re-checked on every load. Only "Alex T." and what the guardian allows. */
   students: CGStudentDTO[];
   designation: CGDesignationDTO | null;
+  /** The account has chosen who it supports at least once (set by the database, never by the browser). */
+  designationChosen: boolean;
 };
 
 /** The family's own children and the students this account supports, as the designation rules need them. */
@@ -139,7 +141,7 @@ export const cgMeQuery = queryOptions({
     const childRows = supabase
       .from("cg_children")
       .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, code_school_slug, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year");
-    const [children, designation, students] = await Promise.all([
+    const [children, designation, students, chosen] = await Promise.all([
       // Admins can read every child; the dashboard only ever shows the guardian's own.
       (joinedIds.length > 0
         ? childRows.or(`guardian_user_id.eq.${user.id},id.in.(${joinedIds.join(",")})`)
@@ -148,7 +150,9 @@ export const cgMeQuery = queryOptions({
       supabase.from("cg_designations").select("type, target_id").eq("user_id", user.id).maybeSingle(),
       // Optional: a failed read hides the saved students instead of breaking the account.
       cgMyStudents().catch((): CGStudentDTO[] => []),
+      supabase.from("cg_account_flags").select("user_id").eq("user_id", user.id).maybeSingle(),
     ]);
+    if (chosen.error) throw new Error(chosen.error.message);
     if (children.error) throw new Error(children.error.message);
     if (designation.error) throw new Error(designation.error.message);
     const meta: Record<string, unknown> = user.user_metadata ?? {};
@@ -183,6 +187,7 @@ export const cgMeQuery = queryOptions({
       designation: designation.data
         ? { type: designation.data.type as CGDesignationType, targetId: designation.data.target_id }
         : null,
+      designationChosen: chosen.data !== null || designation.data !== null,
     };
   },
 });

@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { cgMeQuery } from "@/lib/cg-account-queries";
+import { checkoutGate } from "@/lib/cg-checkout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -32,6 +34,14 @@ export function CGDriveCart({ userId }: { userId: string }) {
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const { ordering } = useCGDrive();
+  const navigate = useNavigate();
+  // Choose once: an account that never chose is asked before checkout (the server checks again).
+  const me = useQuery(cgMeQuery);
+  const gate = checkoutGate({
+    signedIn: true,
+    chosen: me.data && me.data.userId === userId ? me.data.designationChosen : undefined,
+    cart: "drive-cart",
+  });
 
   const products = useMemo(() => (productsQuery.data ?? []).filter((p) => p.active), [productsQuery.data]);
   const lines = useMemo(() => cartQuery.data ?? [], [cartQuery.data]);
@@ -96,6 +106,10 @@ export function CGDriveCart({ userId }: { userId: string }) {
 
   const checkout = async () => {
     if (!ordering.canOrder) return;
+    if (gate.step === "choose") {
+      return void navigate({ to: "/center-grove/welcome", search: { prompt: "choose", next: gate.next } });
+    }
+    if (gate.step !== "checkout") return;
     setCheckingOut(true);
     setCheckoutError(null);
     try {
@@ -189,7 +203,7 @@ export function CGDriveCart({ userId }: { userId: string }) {
             size="lg"
             style={cgButtonStyle}
             className="w-full"
-            disabled={!ordering.canOrder || minimumMessage !== null || checkingOut || !feeQuery.data || feeQuery.isError}
+            disabled={!ordering.canOrder || minimumMessage !== null || checkingOut || !feeQuery.data || feeQuery.isError || gate.step === "wait"}
             onClick={() => void checkout()}
           >
             {checkingOut ? "Opening Stripe checkout…" : "Pantry Drive checkout"}
