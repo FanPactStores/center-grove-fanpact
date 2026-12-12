@@ -83,7 +83,7 @@ function ApprovalsPage() {
       width="max-w-3xl"
       eyebrow="Program admin"
       title="Pending children"
-      intro="These guardians had no family code and typed a name that is on the roster under a different email. Approve to verify the link, or reject it. School admins see their own school's children only."
+      intro="These guardians had no family code and typed a name that is on the roster under a different email. Approve to verify the link, or reject it. Children whose family code was unlinked for a recheck are listed here too: approve to restore the link, or reject it. School admins see their own school's children only."
     >
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
       <CGCard>
@@ -99,6 +99,11 @@ function ApprovalsPage() {
                     <div className="truncate text-base font-semibold">
                       {child.firstName} {child.lastName}
                     </div>
+                    {child.recheck ? (
+                      <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--destructive)" }}>
+                        Family code unlinked - recheck requested
+                      </div>
+                    ) : null}
                     <div className="truncate text-sm text-muted-foreground">
                       Requested by {child.guardianEmail || "unknown email"} ·{" "}
                       {childSchoolLabel(catalog, child)}

@@ -26,10 +26,11 @@ type ChildRow = {
   support_code: string;
   guardian_user_id: string;
   verified_via: string | null;
+  recheck_requested_at: string | null;
 };
 
 export const CHILD_COLS =
-  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via";
+  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at";
 
 /** `viewerId` is the account the child is being shown to. */
 export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
@@ -47,6 +48,7 @@ export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
     supportCode: row.support_code,
     payoutGuardian: row.guardian_user_id === viewerId,
     verifiedVia: row.status === "verified" ? (row.verified_via as CGVerifiedVia | null) : null,
+    recheck: row.status === "pending" && row.recheck_requested_at !== null,
   };
 }
 
@@ -239,13 +241,15 @@ export type PendingChildRow = {
   schoolSlug: string | null;
   grade: string | null;
   createdAt: string;
+  /** True when this child's family code was unlinked and the school asked for a recheck. */
+  recheck: boolean;
 };
 
 /** Every pending child. The caller must already be a verified admin and must filter to its own schools. */
 export async function listPendingChildren(): Promise<PendingChildRow[]> {
   const { data, error } = await supabaseAdmin
     .from("cg_children")
-    .select("id, first_name, last_name, guardian_email, school_slug, grade, created_at")
+    .select("id, first_name, last_name, guardian_email, school_slug, grade, created_at, recheck_requested_at")
     .eq("status", "pending")
     .order("created_at", { ascending: true });
   if (error) throw new Error("We couldn't load pending children right now. Please try again.");
@@ -257,6 +261,7 @@ export async function listPendingChildren(): Promise<PendingChildRow[]> {
     schoolSlug: r.school_slug,
     grade: r.grade,
     createdAt: r.created_at,
+    recheck: r.recheck_requested_at !== null,
   }));
 }
 

@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
+import { cgChildCanEarn } from "@/lib/cg-account-shared";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,7 @@ function WelcomePage() {
           {...(claimCode ? { initialCode: claimCode } : {})}
           onChildSaved={(child) => {
             setAdded((n) => n + 1);
-            if (me.designation?.type !== "child" && child.status !== "rejected") {
+            if (me.designation?.type !== "child" && cgChildCanEarn(child)) {
               // "My child" was chosen before any child existed: the first one added becomes the designation.
               void designate(cgChildDesignation(child), thanks);
             }

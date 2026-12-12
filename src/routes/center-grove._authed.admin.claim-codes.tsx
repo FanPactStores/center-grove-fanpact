@@ -5,18 +5,23 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { CGAccountProblem, CGCard, CGNotice, CGPageShell, cgButtonStyle } from "@/components/fanpact/CGAccountUI";
 import { cgSelectClass } from "@/components/fanpact/CGChildSchoolForm";
 import { cgMyAdminScopeQuery } from "@/lib/cg-account-queries";
 import {
   CG_BATCH_MAX,
+  CG_RECHECK_MESSAGE,
+  CG_UNLINK_REASON_MAX,
   claimCardsHtml,
   claimCodeActions,
+  claimDisputeActions,
   claimCodesCsv,
   claimFileName,
   claimLink,
   formatClaimCode,
   isClaimCode,
+  unlinkReason,
 } from "@/lib/cg-claim";
 import {
   cgAddSchoolAdmin,
@@ -24,8 +29,10 @@ import {
   cgClaimBatchCodes,
   cgCreateClaimBatch,
   cgFindClaimCode,
+  cgIssueDisputeReplacement,
   cgRemoveSchoolAdmin,
   cgReplaceClaimCode,
+  cgUnlinkClaim,
   cgVoidClaimCode,
 } from "@/lib/cg-claim.functions";
 import type { CGClaimBatchDTO, CGClaimCodeDetail } from "@/lib/cg-claim.server";
@@ -357,7 +364,9 @@ function FindCode({ schoolName, onChanged }: { schoolName: (slug: string) => str
           <p className="text-muted-foreground">
             {schoolName(found.schoolSlug)} · {found.batchLabel}
             {found.status === "claimed" && found.claimedAt ? ` · claimed ${day(found.claimedAt)}` : ""}
-            {found.status === "void" && found.voidedAt ? ` · void since ${day(found.voidedAt)}` : ""}
+            {found.status === "void" && found.voidedAt
+              ? ` · ${found.unlinked ? "unlinked" : "void since"} ${day(found.voidedAt)}`
+              : ""}
             {found.replacedBy ? ` · replaced by ${formatClaimCode(found.replacedBy)}` : ""}
           </p>
           {actions?.canVoid ? (
@@ -387,13 +396,33 @@ function FindCode({ schoolName, onChanged }: { schoolName: (slug: string) => str
                 Issue a replacement
               </Button>
             </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {found.status === "claimed"
-                ? "A claimed code stays with the student it linked."
-                : "A void code can't be used again."}
-            </p>
-          )}
+          ) : null}
+          {found.status === "void" ? <p className="text-xs text-muted-foreground">A void code can't be used again.</p> : null}
+          <CodeDispute
+            found={found}
+            onDone={(text) => {
+              setNote({ tone: "success", text });
+              onChanged();
+              search.mutate({ code: found.code, keepNote: true });
+            }}
+          />
+          {found.log.length > 0 ? (
+            <div className="space-y-1 border-t border-border pt-3" data-testid="cg-code-log">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">History</div>
+              <ul className="space-y-1 text-xs">
+                {found.log.map((entry) => (
+                  <li key={`${entry.at}-${entry.action}`} className="break-words">
+                    {day(entry.at)} ·{" "}
+                    {entry.action === "unlink"
+                      ? "Claim unlinked"
+                      : `Replacement issued${entry.replacementCode ? `: ${formatClaimCode(entry.replacementCode)}` : ""}`}{" "}
+                    by {entry.by} ({entry.role === "fanpact_admin" ? "FanPact admin" : "school admin"})
+                    {entry.reason ? `. Reason: ${entry.reason}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       ) : null}
       {note ? (
@@ -402,6 +431,130 @@ function FindCode({ schoolName, onChanged }: { schoolName: (slug: string) => str
         </div>
       ) : null}
     </CGCard>
+  );
+}
+
+const UNLINK_PROBLEM = {
+  forbidden: "You can't change codes for that school.",
+  reason: "Enter a reason for unlinking this claim.",
+  not_claimed: "That code is no longer claimed, so there is nothing to unlink.",
+} as const;
+
+/** The dispute fix for one code: unlink a claimed code (with a reason), then a replacement for the rightful family. */
+function CodeDispute({ found, onDone }: { found: CGClaimCodeDetail; onDone: (text: string) => void }) {
+  const unlink = useServerFn(cgUnlinkClaim);
+  const replace = useServerFn(cgIssueDisputeReplacement);
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const actions = claimDisputeActions(found);
+  const who = found.student ? `${found.student.firstName} ${found.student.lastName}` : "The student";
+
+  const unlinkMutation = useMutation({
+    mutationFn: (input: { code: string; reason: string }) => unlink({ data: input }),
+    onMutate: () => setError(null),
+    onError: (e) => setError(message(e)),
+    onSuccess: (result) => {
+      if (!result.ok) return setError(UNLINK_PROBLEM[result.reason]);
+      onDone(
+        `${formatClaimCode(found.code)} is unlinked. ${who} is now pending and earns nothing new until an admin approves or rejects the link under Pending children. You can now issue a replacement code for the rightful family.`,
+      );
+    },
+  });
+  const replaceMutation = useMutation({
+    mutationFn: (code: string) => replace({ data: { code } }),
+    onMutate: () => setError(null),
+    onError: (e) => setError(message(e)),
+    onSuccess: (result) => {
+      if (!result.ok) {
+        return setError(
+          result.reason === "forbidden"
+            ? UNLINK_PROBLEM.forbidden
+            : "A replacement code was already issued for this claim.",
+        );
+      }
+      onDone(`Replacement code for the rightful family: ${formatClaimCode(result.code)}.`);
+    },
+  });
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const why = unlinkReason(reason);
+    if (!why) return setError(UNLINK_PROBLEM.reason);
+    unlinkMutation.mutate({ code: found.code, reason: why });
+  };
+
+  if (!actions.canUnlink && !found.unlinked) return null;
+  return (
+    <div className="space-y-3" data-testid="cg-code-dispute">
+      {found.student ? (
+        <p className="break-words">
+          {found.unlinked ? "Was linked to " : "Linked to "}
+          <span className="font-semibold">
+            {found.student.firstName} {found.student.lastName}
+          </span>{" "}
+          by {found.student.guardianEmail || "unknown email"}
+        </p>
+      ) : null}
+      {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+      {actions.canUnlink && !open ? (
+        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+          Unlink this claim
+        </Button>
+      ) : null}
+      {actions.canUnlink && open ? (
+        <form onSubmit={submit} className="space-y-3 rounded-md border border-border p-3" noValidate>
+          <p className="text-xs text-muted-foreground">
+            The code stops working. {who} moves to pending and stops earning until an admin approves or rejects the
+            link under Pending children. The guardian will see: "{CG_RECHECK_MESSAGE}" Contributions already held for
+            the student are not changed.
+          </p>
+          <div className="space-y-1.5">
+            <Label htmlFor="cg-unlink-reason">Reason (required)</Label>
+            <Textarea
+              id="cg-unlink-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              maxLength={CG_UNLINK_REASON_MAX}
+              rows={3}
+              placeholder="For example: the school confirmed this code was sent home with a different student."
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" size="sm" disabled={unlinkMutation.isPending} style={cgButtonStyle}>
+              {unlinkMutation.isPending ? "Unlinking…" : "Unlink this claim"}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={unlinkMutation.isPending}
+              onClick={() => {
+                setOpen(false);
+                setError(null);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : null}
+      {actions.canIssueReplacement ? (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">
+            Give the rightful family a new code for the same school. It can be issued once.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={replaceMutation.isPending}
+            onClick={() => replaceMutation.mutate(found.code)}
+          >
+            {replaceMutation.isPending ? "Issuing…" : "Issue a replacement code"}
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

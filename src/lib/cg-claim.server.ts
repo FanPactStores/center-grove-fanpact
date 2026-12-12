@@ -16,6 +16,8 @@ import {
   type CGClaimCodeRow,
   type CGClaimStatus,
   type CGClaimStore,
+  type CGDisputeLogEntry,
+  type CGDisputeStore,
 } from "./cg-claim";
 import { CG_GENERAL_SLUG, validateSchoolChoice } from "./cg-schools";
 
@@ -238,16 +240,42 @@ export type CGClaimCodeDetail = CGClaimCodeRow & {
   claimedAt: string | null;
   voidedAt: string | null;
   replacedBy: string | null;
+  /** True when the claim was unlinked in a dispute. */
+  unlinked: boolean;
+  unlinkedAt: string | null;
+  /** The student this code linked (or linked before it was unlinked). Only for admins of that school. */
+  student: { firstName: string; lastName: string; guardianEmail: string } | null;
+  /** Who unlinked or replaced this code, and why. Oldest first. */
+  log: CGDisputeLogEntry[];
 };
 
 export async function claimCodeDetail(code: string): Promise<CGClaimCodeDetail | null> {
   const { data, error } = await supabaseAdmin
     .from("cg_claim_codes")
-    .select("code, school_slug, status, is_demo, batch_id, claimed_at, voided_at, replaced_by, cg_claim_batches(label)")
+    .select("code, school_slug, status, is_demo, batch_id, claimed_at, voided_at, replaced_by, unlinked_at, child_id, cg_claim_batches(label)")
     .eq("code", code)
     .maybeSingle();
   if (error) throw new Error("We couldn't look that code up right now. Please try again.");
   if (!data) return null;
+  let student: CGClaimCodeDetail["student"] = null;
+  if (data.child_id) {
+    const child = await supabaseAdmin
+      .from("cg_children")
+      .select("first_name, last_name, guardian_email")
+      .eq("id", data.child_id)
+      .maybeSingle();
+    if (child.error) throw new Error("We couldn't look that code up right now. Please try again.");
+    if (child.data) {
+      student = { firstName: child.data.first_name, lastName: child.data.last_name, guardianEmail: child.data.guardian_email };
+    }
+  }
+  const log = await supabaseAdmin
+    .from("cg_claim_disputes")
+    .select("created_at, action, actor_email, actor_role, reason, replacement_code")
+    .eq("code", code)
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (log.error) throw new Error("We couldn't look that code up right now. Please try again.");
   return {
     ...toRow(data),
     batchId: data.batch_id,
@@ -255,6 +283,17 @@ export async function claimCodeDetail(code: string): Promise<CGClaimCodeDetail |
     claimedAt: data.claimed_at,
     voidedAt: data.voided_at,
     replacedBy: data.replaced_by,
+    unlinked: data.unlinked_at !== null,
+    unlinkedAt: data.unlinked_at,
+    student,
+    log: log.data.map((r) => ({
+      at: r.created_at,
+      action: r.action as CGDisputeLogEntry["action"],
+      by: r.actor_email,
+      role: r.actor_role as CGDisputeLogEntry["role"],
+      reason: r.reason,
+      replacementCode: r.replacement_code,
+    })),
   };
 }
 
@@ -274,6 +313,41 @@ export function adminCodeStore(batchId: string): CGAdminCodeStore {
       const [code] = await insertCodes(batchId, like.schoolSlug, like.isDemo, 1);
       if (!code) throw new Error(FAILED);
       return code;
+    },
+  };
+}
+
+/**
+ * Disputes: unlink a claim and issue the replacement. Each write and its log
+ * entry happen together in one database function. The caller must have checked
+ * the admin's scope (unlinkClaim / issueDisputeReplacement do).
+ */
+export function disputeStore(batchId: string): CGDisputeStore {
+  const codes = adminCodeStore(batchId);
+  return {
+    addCode: codes.addCode,
+    voidCode: codes.voidCode,
+    unlink: async ({ code, reason, actor }) => {
+      const { data, error } = await supabaseAdmin.rpc("cg_unlink_claim", {
+        _code: code,
+        _reason: reason,
+        _actor: actor.userId,
+        _actor_email: actor.email,
+        _actor_role: actor.role,
+      });
+      if (error) throw new Error(FAILED);
+      return data === true;
+    },
+    recordReplacement: async ({ code, replacement, actor }) => {
+      const { data, error } = await supabaseAdmin.rpc("cg_replace_unlinked_claim", {
+        _code: code,
+        _replacement: replacement,
+        _actor: actor.userId,
+        _actor_email: actor.email,
+        _actor_role: actor.role,
+      });
+      if (error) throw new Error(FAILED);
+      return data === true;
     },
   };
 }

@@ -40,9 +40,9 @@
 - CG home essentials tiles: `CGEverydayEssentialsGrid` + tested `essentialsTileCells`.
 - CGEF: no designation = type `alliance`; chosen = program `cgef` (kind `foundation`).
 - Supporting a student: rules in `src/lib/cg-students.ts` (tested); tables server-only; a supporter's browser gets only `CGStudentDTO`. Non-own child: `resolveChildTarget` / `supportedSnapshotChild`.
-- `/center-grove/s/$code` is permanent.
 - Designation thank-you: `src/lib/cg-thanks.ts` (tested), shown by `CGDesignationBanner`; no other pop-up after a designation.
 - Drive counter: server-only `driveCounterLine` (tested); its demo switch is the only `is_demo` exception.
-- Claim codes: rules in `src/lib/cg-claim.ts` (tested); code tables server-only; `/center-grove/claim/$code` is permanent.
+- Claim codes and disputes: rules in `src/lib/cg-claim.ts` (tested); code and log tables server-only; `/center-grove/claim/$code` and `/s/$code` are permanent.
+- Child may be designated or earn: `cgChildCanEarn`.
 - School-scoped admin functions check `loadAdminScope` and filter with `canManageSchool` / `withinScope`. Why: a school admin sees only their school.
 - `cg_children.guardian_user_id` = payout guardian; others in `cg_child_guardians`; rules `src/lib/cg-guardians.ts` (tested); ownership via `isGuardianOf`.

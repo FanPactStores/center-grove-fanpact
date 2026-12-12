@@ -59,6 +59,7 @@ export type Database = {
           last_name: string
           last_norm: string | null
           program_slug: string | null
+          recheck_requested_at: string | null
           school_confirmed_at: string | null
           school_slug: string | null
           search_consent: boolean
@@ -85,6 +86,7 @@ export type Database = {
           last_name: string
           last_norm?: never
           program_slug?: string | null
+          recheck_requested_at?: string | null
           school_confirmed_at?: string | null
           school_slug?: string | null
           search_consent?: boolean
@@ -110,6 +112,7 @@ export type Database = {
           last_name?: string
           last_norm?: never
           program_slug?: string | null
+          recheck_requested_at?: string | null
           school_confirmed_at?: string | null
           school_slug?: string | null
           search_consent?: boolean
@@ -190,6 +193,7 @@ export type Database = {
           replaced_by: string | null
           school_slug: string
           status: string
+          unlinked_at: string | null
           voided_at: string | null
         }
         ComputedFields: never
@@ -204,6 +208,7 @@ export type Database = {
           replaced_by?: string | null
           school_slug: string
           status?: string
+          unlinked_at?: string | null
           voided_at?: string | null
         }
         Update: {
@@ -217,6 +222,7 @@ export type Database = {
           replaced_by?: string | null
           school_slug?: string
           status?: string
+          unlinked_at?: string | null
           voided_at?: string | null
         }
         Relationships: [
@@ -242,6 +248,55 @@ export type Database = {
             referencedColumns: ["slug"]
           },
         ]
+      }
+      cg_claim_disputes: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_role: string
+          actor_user_id: string
+          child_id: string | null
+          code: string
+          created_at: string
+          guardian_user_id: string | null
+          id: string
+          is_demo: boolean
+          reason: string
+          replacement_code: string | null
+          school_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          actor_role: string
+          actor_user_id: string
+          child_id?: string | null
+          code: string
+          created_at?: string
+          guardian_user_id?: string | null
+          id?: string
+          is_demo?: boolean
+          reason?: string
+          replacement_code?: string | null
+          school_slug: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_role?: string
+          actor_user_id?: string
+          child_id?: string | null
+          code?: string
+          created_at?: string
+          guardian_user_id?: string | null
+          id?: string
+          is_demo?: boolean
+          reason?: string
+          replacement_code?: string | null
+          school_slug?: string
+        }
+        Relationships: []
       }
       cg_designations: {
         Row: {
@@ -1066,6 +1121,26 @@ export type Database = {
       }
       cg_new_support_code: { Args: Record<PropertyKey, never>; Returns: string }
       cg_replace_drive_products: { Args: { _rows: Json }; Returns: number }
+      cg_replace_unlinked_claim: {
+        Args: {
+          _actor: string
+          _actor_email: string
+          _actor_role: string
+          _code: string
+          _replacement: string
+        }
+        Returns: boolean
+      }
+      cg_unlink_claim: {
+        Args: {
+          _actor: string
+          _actor_email: string
+          _actor_role: string
+          _code: string
+          _reason: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -154,7 +154,8 @@ export type CGPendingChild = {
   guardianEmail: string;
   schoolSlug: string | null;
   grade: string | null;
-  createdAt: string;
+  createdAt: string;  /** True when this child's family code was unlinked and the school asked for a recheck. */
+  recheck: boolean;
 };
 
 export type CGPendingListResult = { ok: true; children: CGPendingChild[] } | { ok: false };

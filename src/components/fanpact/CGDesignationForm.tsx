@@ -14,6 +14,7 @@ import {
   teamKey,
   type CGChildDTO,
   type CGDesignationDTO,
+  cgChildCanEarn,
   type CGDesignationType,
 } from "@/lib/cg-account-shared";
 import { CG_GENERAL_SLUG } from "@/lib/cg-schools";
@@ -57,7 +58,7 @@ export function CGDesignationForm({
   /** Where the panel's "Start shopping" leads when the visitor was headed somewhere. */
   returnTo?: string;
 }) {
-  const eligible = children.filter((c) => c.status !== "rejected");
+  const eligible = children.filter(cgChildCanEarn);
   const schools = catalogSchools(catalog);
   const leagues = catalogLeagues(catalog);
 

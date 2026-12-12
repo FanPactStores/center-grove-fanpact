@@ -3,7 +3,7 @@
 // (who may be found, who may support whom, the limit) are in cg-students.ts.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getCGSchool } from "@/data/center-grove-schools";
-import { CGEF_NAME, normalizeName } from "./cg-account-shared";
+import { CGEF_NAME, normalizeName, cgChildCanEarn } from "./cg-account-shared";
 import { CHILD_COLS, toChild } from "./cg-account.server";
 import { isGuardianOf } from "./cg-guardians.server";
 import type { CGChildDTO } from "./cg-account-shared";
@@ -29,7 +29,7 @@ import {
 } from "./cg-students";
 
 const STUDENT_COLS =
-  "id, guardian_user_id, first_name, last_name, status, search_consent, support_code, school_slug, grade, share_activity_slug, is_demo";
+  "id, guardian_user_id, first_name, last_name, status, search_consent, support_code, school_slug, grade, share_activity_slug, is_demo, recheck_requested_at";
 
 type StudentRow = {
   id: string;
@@ -43,9 +43,10 @@ type StudentRow = {
   grade: string | null;
   share_activity_slug: string;
   is_demo: boolean | null;
+  recheck_requested_at: string | null;
 };
 
-const toRecord = (row: StudentRow): CGStudentRecord & { guardianUserId: string; shareActivitySlug: string } => ({
+const toRecord = (row: StudentRow): CGStudentRecord & { guardianUserId: string; shareActivitySlug: string; recheck: boolean } => ({
   id: row.id,
   guardianUserId: row.guardian_user_id,
   firstName: row.first_name,
@@ -56,6 +57,7 @@ const toRecord = (row: StudentRow): CGStudentRecord & { guardianUserId: string; 
   schoolSlug: row.school_slug,
   grade: row.grade,
   shareActivitySlug: row.share_activity_slug,
+  recheck: row.recheck_requested_at !== null,
 });
 
 /** What a supporter's browser may receive. School and grade only with the guardian's consent. */
@@ -136,14 +138,14 @@ async function savedVia(userId: string, childId: string): Promise<CGStudentVia |
 }
 
 /**
- * May this account designate this child? Its own child (unless rejected), or a
+ * May this account designate this child? Its own child (unless rejected or under recheck), or a
  * student it may support; a newly found or joined student is remembered here.
  */
 export async function resolveChildTarget(userId: string, childId: string, code: string | null): Promise<boolean> {
   const child = await loadChild(childId);
   if (!child) return false;
   // The family's own child: the payout guardian or an additional guardian.
-  if (child.guardianUserId === userId || (await isGuardianOf(userId, childId))) return child.status !== "rejected";
+  if (child.guardianUserId === userId || (await isGuardianOf(userId, childId))) return cgChildCanEarn(child);
   const access = studentAccess({ child, saved: await savedVia(userId, childId), code });
   if (!access.allowed) return false;
   if (access.changed) {

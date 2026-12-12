@@ -30,7 +30,18 @@ export type CGChildDTO = {
   payoutGuardian: boolean;
   /** How the child was verified; null while pending or rejected. */
   verifiedVia: CGVerifiedVia | null;
+  /** True while the school has asked for this link to be rechecked (the family code was unlinked). */
+  recheck?: boolean;
 };
+
+/**
+ * May this child be designated and earn? Not when the link was rejected, and
+ * not while the school has asked for a recheck. A child simply waiting for an
+ * admin (pending) still can: those contributions are saved in the meantime.
+ */
+export function cgChildCanEarn(child: { status: string; recheck?: boolean }): boolean {
+  return child.status !== "rejected" && child.recheck !== true;
+}
 
 /** Where contributions go when a shopper designates nothing, and a choice of its own. */
 export const CGEF_NAME = "Center Grove Education Foundation";

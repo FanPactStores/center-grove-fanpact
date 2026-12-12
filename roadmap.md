@@ -56,4 +56,6 @@
 - [x] "I don't have a code" keeps the roster match; "Add to private roster" admin screen.
 - [x] Second guardian invite link, payout guardian and handover; verified-how recorded for audit.
 - [x] Demo codes (10 per school) on Demo tools; reset un-claims them.
+- [x] Dispute fix: "Unlink this claim" with a reason, child to pending and no new earnings, recheck message, one replacement code, history log.
+- [ ] Reassign or release contributions held for an unlinked child: no screen yet; waiting on the owner asking for it.
 - [ ] Guardian invite sent as an email from FanPact: waiting on the owner setting up an email domain (today it opens the guardian's own email app).

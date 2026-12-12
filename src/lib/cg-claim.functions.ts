@@ -1,16 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { addRosterEntry, loadProgramRows, type AddRosterResult } from "./cg-account.server";
+import { addRosterEntry, getConfirmedEmail, loadProgramRows, type AddRosterResult } from "./cg-account.server";
 import {
   CG_BATCH_MAX,
   canManageSchool,
   claimChild,
+  issueDisputeReplacement,
   parseClaimCode,
   replaceClaimCode,
+  unlinkClaim,
   voidClaimCode,
   withinScope,
   type CGClaimResult,
+  type CGDisputeReplaceResult,
+  type CGUnlinkResult,
   type CGReplaceResult,
   type CGVoidResult,
 } from "./cg-claim";
@@ -23,6 +27,7 @@ import {
   claimCodeDetail,
   createClaimBatch,
   createMissingDemoBatches,
+  disputeStore,
   listClaimBatches,
   listDemoClaimCodes,
   listSchoolAdmins,
@@ -159,6 +164,36 @@ export const cgReplaceClaimCode = createServerFn({ method: "POST" })
     const found = scope && code ? await claimCodeDetail(code) : null;
     if (!found || !canManageSchool(scope, found.schoolSlug)) return { ok: false, reason: "forbidden" };
     return replaceClaimCode(adminCodeStore(found.batchId), found);
+  });
+
+/**
+ * Dispute: "Unlink this claim". FanPact admins and that school's school admins,
+ * with a reason. The child moves to pending and earns nothing new until an
+ * admin resolves it; orders already placed are not touched.
+ */
+export const cgUnlinkClaim = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ code: z.string().trim().min(1).max(40), reason: z.string().max(2000) }).parse(d))
+  .handler(async ({ data, context }): Promise<CGUnlinkResult> => {
+    const scope = await loadAdminScope(context.supabase, context.userId);
+    const code = parseClaimCode(data.code);
+    const found = scope && code ? await claimCodeDetail(code) : null;
+    if (!found) return { ok: false, reason: "forbidden" };
+    const email = await getConfirmedEmail(context.userId);
+    return unlinkClaim(disputeStore(found.batchId), scope, { userId: context.userId, email }, found, data.reason);
+  });
+
+/** Dispute: "Issue a replacement code" for the rightful family, once the claim is unlinked. */
+export const cgIssueDisputeReplacement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => codeInput.parse(d))
+  .handler(async ({ data, context }): Promise<CGDisputeReplaceResult> => {
+    const scope = await loadAdminScope(context.supabase, context.userId);
+    const code = parseClaimCode(data.code);
+    const found = scope && code ? await claimCodeDetail(code) : null;
+    if (!found) return { ok: false, reason: "forbidden" };
+    const email = await getConfirmedEmail(context.userId);
+    return issueDisputeReplacement(disputeStore(found.batchId), scope, { userId: context.userId, email }, found);
   });
 
 /** FanPact admins only: assign a school admin by email. */

@@ -187,6 +187,14 @@ describe("Center Grove schools: the order snapshot", () => {
     expect(snap({ type: "child", target_id: "child-1" }, null).designeeName).toBe(CGEF_NAME);
   });
 
+  it("a child whose family code was unlinked earns nothing new until the recheck is resolved", () => {
+    const pending = { ...CHILD, status: "pending" };
+    // Simply waiting for an admin: contributions are saved in the meantime.
+    expect(snap({ type: "child", target_id: "child-1" }, pending).designation).toBe("child");
+    const rechecked = snap({ type: "child", target_id: "child-1" }, { ...pending, recheck: true });
+    expect(rechecked).toMatchObject({ designation: "alliance", childId: null, designeeName: CGEF_NAME, cgef: "undesignated" });
+  });
+
   it("a school on its own is credited to General; an activity to itself", () => {
     expect(snap({ type: "program", target_id: "mge" })).toMatchObject({
       designation: "program",

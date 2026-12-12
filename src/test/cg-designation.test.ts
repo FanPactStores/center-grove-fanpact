@@ -95,6 +95,8 @@ describe("browser designation <-> account choice", () => {
     expect(cgDesignationFromChoice({ type: "team", targetId: "cghs/nope" }, []).name).toBe(CGEF_NAME);
     expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, []).name).toBe(CGEF_NAME);
     expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, [{ ...alex, status: "rejected" }]).name).toBe(CGEF_NAME);
+    // The school asked for a recheck: the green bar stops naming the child, like the order does.
+    expect(cgDesignationFromChoice({ type: "child", targetId: ALEX_ID }, [{ ...alex, status: "pending", recheck: true }]).name).toBe(CGEF_NAME);
     expect(cgDesignationFromChoice(null, []).name).toBe(CGEF_NAME);
   });
 

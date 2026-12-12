@@ -108,13 +108,16 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
     const found = own
       ? await supabase
           .from("cg_children")
-          .select("id, first_name, last_name, status, school_slug, share_activity_slug")
+          .select("id, first_name, last_name, status, school_slug, share_activity_slug, recheck_requested_at")
           .eq("id", designation.target_id)
           .maybeSingle()
       : { data: null, error: null };
     if (found.error) throw new Error("We couldn't confirm your child's designation. Please try again.");
     // Not this family's own child: a student this account supports, re-checked right now.
-    child = found.data ?? (await supportedSnapshotChild(userId, designation.target_id));
+    child = found.data
+      ? // A child under recheck earns nothing new until the school resolves it.
+        { ...found.data, recheck: found.data.recheck_requested_at !== null }
+      : await supportedSnapshotChild(userId, designation.target_id);
   }
   const rows = await loadProgramRows();
   const snapshot = driveDesigneeSnapshot({ designation: designation ?? null, child, ...rows });

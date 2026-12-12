@@ -32,6 +32,7 @@ import {
 } from "@/lib/cg-account-queries";
 import type { CGChildDTO } from "@/lib/cg-account-shared";
 import { cgSignOut } from "@/lib/cg-auth";
+import { CG_RECHECK_MESSAGE } from "@/lib/cg-claim";
 import { CG_SCHOOL_REMINDER, needsSchoolConfirmation } from "@/lib/cg-schools";
 
 export const Route = createFileRoute("/center-grove/_authed/account")({
@@ -301,7 +302,12 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
           </Button>
         ) : null}
       </div>
-      {child.status === "pending" ? (
+      {child.status === "pending" && child.recheck ? (
+        <CGNotice>
+          <span data-testid="cg-child-recheck">{CG_RECHECK_MESSAGE}</span>
+        </CGNotice>
+      ) : null}
+      {child.status === "pending" && !child.recheck ? (
         <p className="text-xs text-muted-foreground">
           A program admin will confirm this link. Contributions are saved in the meantime.
         </p>

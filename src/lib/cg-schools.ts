@@ -4,7 +4,7 @@
  * who a drive order's contributions go to, and the school remittance report.
  * No database or browser APIs in here.
  */
-import { CGEF_NAME, CGEF_SLUG, splitTeamKey, studentLabel, type CGDesignationType } from "./cg-account-shared";
+import { CGEF_NAME, CGEF_SLUG, splitTeamKey, studentLabel, type CGDesignationType, cgChildCanEarn } from "./cg-account-shared";
 import { cgActivityDisplayName, cgGeneralFundName } from "../data/center-grove-schools";
 
 export const CG_GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
@@ -155,6 +155,8 @@ export type CGSnapshotChild = {
   status: string;
   school_slug: string | null;
   share_activity_slug: string | null;
+  /** True while the school has asked for this link to be rechecked: nothing new is earned. */
+  recheck?: boolean;
   /** True when the shopper is family or a friend, not the guardian: they only ever see "Alex T.". */
   supporter?: boolean;
 };
@@ -186,7 +188,7 @@ function schoolSnapshot(
  *   A Student-only child (or one with no school yet) sends the 20% to the foundation.
  * - School or school activity: 100% there (a school on its own is credited to its General Fund).
  * - League, league team or the foundation: 100% there.
- * - No designation, or anything unknown: the Center Grove Education Foundation.
+ * - No designation, anything unknown, a rejected child or a child under recheck: the Center Grove Education Foundation.
  */
 export function driveDesigneeSnapshot(input: {
   designation: { type: string; target_id: string | null } | null;
@@ -235,7 +237,7 @@ export function driveDesigneeSnapshot(input: {
     return { ...base, designeeName: team.name, leagueTeam: parts };
   }
 
-  if (designation.type !== "child" || !child || child.id !== designation.target_id || child.status === "rejected") {
+  if (designation.type !== "child" || !child || child.id !== designation.target_id || !cgChildCanEarn(child)) {
     return fallback;
   }
   const base = {

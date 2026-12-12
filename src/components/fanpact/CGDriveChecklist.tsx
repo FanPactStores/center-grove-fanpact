@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cgChildCanEarn } from "@/lib/cg-account-shared";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -126,7 +127,7 @@ export function useDriveContribution(): { ready: boolean; contribution: CGDriveC
     const catalog = catalogQuery.data;
     if (!me || !catalog) return { child: null, designee: CGEF_NAME };
     if (me.designation?.type === "child") {
-      const child = me.children.find((c) => c.id === me.designation?.targetId && c.status !== "rejected");
+      const child = me.children.find((c) => c.id === me.designation?.targetId && cgChildCanEarn(c));
       if (child) {
         return {
           // The 20% goes to the child's school (the foundation for a Student-only child or until a school is chosen).

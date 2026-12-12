@@ -15,6 +15,7 @@ import {
   CGEF_SLUG,
   splitTeamKey,
   teamKey,
+  cgChildCanEarn,
   type CGDesignationDTO,
 } from "./cg-account-shared";
 import type { Designation } from "./designation";
@@ -162,13 +163,13 @@ export function cgChoiceFromDesignation(d: Designation): CGDesignationDTO | null
 }
 
 /** A family's own child, or (with a label such as "Alex T.") a student this account supports. */
-export type CGPersonLike = { id: string; firstName: string; status: string; label?: string };
+export type CGPersonLike = { id: string; firstName: string; status: string; label?: string; recheck?: boolean };
 
 /** The browser designation for an account choice; anything unknown reads as no designation (the foundation). */
 export function cgDesignationFromChoice(choice: CGDesignationDTO | null, children: CGPersonLike[]): Designation {
   if (!choice || choice.type === "alliance" || !choice.targetId) return CG_GENERAL_DESIGNATION;
   if (choice.type === "child") {
-    const child = children.find((c) => c.id === choice.targetId && c.status !== "rejected");
+    const child = children.find((c) => c.id === choice.targetId && cgChildCanEarn(c));
     if (!child) return CG_GENERAL_DESIGNATION;
     return child.label ? cgStudentDesignation({ ...child, label: child.label }) : cgChildDesignation(child);
   }
@@ -204,7 +205,7 @@ export function cgCurrentDesignation(
   const choice = cgChoiceFromDesignation(d);
   if (!choice) return CG_GENERAL_DESIGNATION;
   if (choice.type === "child") {
-    const person = people.find((p) => p.id === choice.targetId && p.status !== "rejected");
+    const person = people.find((p) => p.id === choice.targetId && cgChildCanEarn(p));
     if (!person) return CG_GENERAL_DESIGNATION;
     const fresh = isCGStudentDesignation(d)
       ? person.label ? cgStudentDesignation({ ...person, label: person.label }) : null

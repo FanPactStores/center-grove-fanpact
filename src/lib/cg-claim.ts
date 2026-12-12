@@ -1,8 +1,8 @@
 /**
  * Center Grove: school-issued family codes ("claim codes"). Client-safe rules
  * shared by the browser, the server and the tests: what a code looks like, how
- * a guardian claims one, the failed-attempt limit, void and replacement, batch
- * counts, the CSV and printed cards, and who may manage which school.
+ * a guardian claims one, the failed-attempt limit, void and replacement, disputes
+ * (unlinking a claim), batch counts, the CSV and printed cards, and who may manage which school.
  * Codes are blank: they carry only the school, never a student's name.
  * No database or browser APIs in here; the database is passed in as a store.
  */
@@ -187,7 +187,7 @@ export async function claimChild(
 // Admin: void, replacement, counts
 // ---------------------------------------------------------------------------
 
-/** Only a code nobody has used can be voided or replaced; a claimed code stays with its child. */
+/** Only a code nobody has used can be voided or replaced here; a claimed code is handled as a dispute (below). */
 export function claimCodeActions(status: CGClaimStatus): { canVoid: boolean; canReplace: boolean } {
   return { canVoid: status === "unused", canReplace: status === "unused" };
 }
@@ -251,6 +251,112 @@ export function canManageSchool(scope: CGAdminScope | null, schoolSlug: string |
 /** What this admin may see: every row for a FanPact admin, only their own school's rows for a school admin. */
 export function withinScope<T extends { schoolSlug: string | null }>(scope: CGAdminScope | null, rows: T[]): T[] {
   return rows.filter((row) => canManageSchool(scope, row.schoolSlug));
+}
+
+// ---------------------------------------------------------------------------
+// Admin: disputes. A claimed code is unlinked, then a replacement is issued
+// for the rightful family. Every step is logged with who did it and why.
+// ---------------------------------------------------------------------------
+
+/** What the guardian of an unlinked child reads on the dashboard. */
+export const CG_RECHECK_MESSAGE = "Your school asked us to recheck this link - contact your school office.";
+
+export const CG_UNLINK_REASON_MIN = 3;
+export const CG_UNLINK_REASON_MAX = 500;
+
+/** The reason as it is logged, or null when none was really given. */
+export function unlinkReason(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const reason = value.trim().replace(/\s+/g, " ");
+  return reason.length >= CG_UNLINK_REASON_MIN && reason.length <= CG_UNLINK_REASON_MAX ? reason : null;
+}
+
+export type CGDisputeCodeRow = CGClaimCodeRow & { unlinked: boolean; replacedBy: string | null };
+
+/** A claimed code can be unlinked; an unlinked code gets one replacement. */
+export function claimDisputeActions(row: Pick<CGDisputeCodeRow, "status" | "unlinked" | "replacedBy">): {
+  canUnlink: boolean;
+  canIssueReplacement: boolean;
+} {
+  return {
+    canUnlink: row.status === "claimed",
+    canIssueReplacement: row.status === "void" && row.unlinked && !row.replacedBy,
+  };
+}
+
+export type CGDisputeActorRole = "fanpact_admin" | "school_admin";
+export type CGDisputeActor = { userId: string; email: string; role: CGDisputeActorRole };
+export type CGDisputeLogEntry = {
+  at: string;
+  action: "unlink" | "replacement";
+  by: string;
+  role: CGDisputeActorRole;
+  reason: string;
+  replacementCode: string | null;
+};
+
+export type CGDisputeStore = {
+  /**
+   * All or nothing: the claimed code stops working, its child moves to pending
+   * for a recheck, and the log entry is written. False when the code is not claimed.
+   * Orders already placed are never touched: what is held for the child stays held.
+   */
+  unlink(input: { code: string; reason: string; actor: CGDisputeActor }): Promise<boolean>;
+  /** Adds one new unused code to the same batch and school; returns it. */
+  addCode(like: CGClaimCodeRow): Promise<string>;
+  /** Notes the replacement on the unlinked code and logs it, once. False when it was not unlinked or already replaced. */
+  recordReplacement(input: { code: string; replacement: string; actor: CGDisputeActor }): Promise<boolean>;
+  /** Sets an unused code to void. */
+  voidCode(code: string, replacedBy: string | null): Promise<boolean>;
+};
+
+/** Who is acting, if they may: a FanPact admin, or a school admin of that code's school, with a confirmed email. */
+function disputeActor(
+  scope: CGAdminScope | null,
+  who: { userId: string; email: string | null },
+  schoolSlug: string,
+): CGDisputeActor | null {
+  if (!scope || !who.email || !canManageSchool(scope, schoolSlug)) return null;
+  return { userId: who.userId, email: who.email, role: scope.all ? "fanpact_admin" : "school_admin" };
+}
+
+export type CGUnlinkResult = { ok: true } | { ok: false; reason: "forbidden" | "reason" | "not_claimed" };
+
+/** "Unlink this claim": needs a reason; the child moves to pending and earns nothing new until resolved. */
+export async function unlinkClaim(
+  store: CGDisputeStore,
+  scope: CGAdminScope | null,
+  who: { userId: string; email: string | null },
+  row: CGDisputeCodeRow,
+  reason: unknown,
+): Promise<CGUnlinkResult> {
+  const actor = disputeActor(scope, who, row.schoolSlug);
+  if (!actor) return { ok: false, reason: "forbidden" };
+  const why = unlinkReason(reason);
+  if (!why) return { ok: false, reason: "reason" };
+  if (!claimDisputeActions(row).canUnlink) return { ok: false, reason: "not_claimed" };
+  return (await store.unlink({ code: row.code, reason: why, actor })) ? { ok: true } : { ok: false, reason: "not_claimed" };
+}
+
+export type CGDisputeReplaceResult = { ok: true; code: string } | { ok: false; reason: "forbidden" | "not_unlinked" };
+
+/** "Issue a replacement code" for the rightful family: one new code, same school and batch, after an unlink. */
+export async function issueDisputeReplacement(
+  store: CGDisputeStore,
+  scope: CGAdminScope | null,
+  who: { userId: string; email: string | null },
+  row: CGDisputeCodeRow,
+): Promise<CGDisputeReplaceResult> {
+  const actor = disputeActor(scope, who, row.schoolSlug);
+  if (!actor) return { ok: false, reason: "forbidden" };
+  if (!claimDisputeActions(row).canIssueReplacement) return { ok: false, reason: "not_unlinked" };
+  const code = await store.addCode(row);
+  if (!(await store.recordReplacement({ code: row.code, replacement: code, actor }))) {
+    // Someone else issued one in the meantime: the extra code must not stay live.
+    await store.voidCode(code, null);
+    return { ok: false, reason: "not_unlinked" };
+  }
+  return { ok: true, code };
 }
 
 // ---------------------------------------------------------------------------
