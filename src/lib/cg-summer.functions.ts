@@ -8,11 +8,15 @@ import {
   guardianSetSummerAuto,
   guardianSummerNoThanks,
   guardianSummerSwitch,
+  leaguesOffNotices,
+  markLeaguesOffNoticesSeen,
+  moveLeagueChoices,
   saveLeagueSeason,
   saveStoreSettings,
   schoolMoves,
   summerSwitchCounts,
   type CGChildHistory,
+  type CGLeaguesOffNotice,
   type CGSummerActionResult,
 } from "./cg-summer.server";
 import { centralDate, isCalendarDate, type CGSchoolMoveCount, type CGStoreSettings } from "./cg-summer";
@@ -71,14 +75,38 @@ export const cgAdminStoreSettings = createServerFn({ method: "GET" })
     return { ok: true, settings, year: counts.year, switches: counts.leagues };
   });
 
+export type CGSaveSettingsResult =
+  | { ok: true; moved: { designations: number; children: number } | null }
+  | { ok: false };
+
 const dateInput = z.string().refine(isCalendarDate, "Enter a date.");
 
 export const cgSaveStoreSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ leaguesEnabled: z.boolean(), summerReminderDate: dateInput }).parse(d))
-  .handler(async ({ data, context }): Promise<{ ok: boolean }> => {
+  .handler(async ({ data, context }): Promise<CGSaveSettingsResult> => {
     if (!(await isFanPactAdmin(context))) return { ok: false };
     await saveStoreSettings(context.userId, data);
+    if (data.leaguesEnabled) return { ok: true, moved: null };
+    // Off: league choices move to the defaults. Saving "off" again finishes a run that was cut short.
+    try {
+      return { ok: true, moved: await moveLeagueChoices() };
+    } catch (cause) {
+      console.error("[cg] moving league choices failed", cause instanceof Error ? cause.message : cause);
+      throw new Error("Leagues are switched off, but we couldn't move every family's league choice. Please save again.");
+    }
+  });
+
+/** The signed-in family's unseen "summer leagues are no longer on this storefront" notices. */
+export const cgLeaguesOffNotices = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }): Promise<CGLeaguesOffNotice[]> => leaguesOffNotices(context.userId));
+
+export const cgMarkLeaguesOffNoticesSeen = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ ids: z.array(z.string().regex(/^[cd]:[0-9a-f-]{36}$/)).min(1).max(100) }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: true }> => {
+    await markLeaguesOffNoticesSeen(context.userId, data.ids);
     return { ok: true };
   });
 

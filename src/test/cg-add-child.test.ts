@@ -49,6 +49,7 @@ function memoryStore(emails: Record<string, string | null>) {
         searchConsent: false,
         supportCode: `CODE${saved.length + 1}`,
         payoutGuardian: true,
+        codeSchoolSlug: null,
         ...CG_NO_SUMMER,
         verifiedVia: status === "verified" ? "roster" : null,
       };

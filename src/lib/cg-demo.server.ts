@@ -64,6 +64,10 @@ async function run(kind: CGDemoKind, userIds: string[], mode: "count" | "remove"
     table = OWNER[kind].table;
     column = OWNER[kind].column;
   }
+  if (kind === "designations" && mode === "remove") {
+    const log = await supabaseAdmin.from("cg_designation_changes").delete().in("user_id", userIds);
+    if (log.error) throw new Error(`remove ${kind} failed: ${log.error.message}`);
+  }
   const query =
     mode === "count"
       ? supabaseAdmin.from(table).select("*", { count: "exact", head: true }).in(column, values)

@@ -101,6 +101,7 @@ export async function applyChildChange(
       new_value: e.newValue,
       source: e.source,
       actor_user_id: e.actorUserId ?? "",
+      note: e.note ?? "",
     })),
   });
   if (error || data !== true) throw new Error(`saving the child failed: ${error?.message ?? "no such child"}`);

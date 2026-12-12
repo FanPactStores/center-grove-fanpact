@@ -138,7 +138,7 @@ export const cgMeQuery = queryOptions({
     const joinedIds = joined.data.map((r) => r.child_id);
     const childRows = supabase
       .from("cg_children")
-      .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year");
+      .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, code_school_slug, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year");
     const [children, designation, students] = await Promise.all([
       // Admins can read every child; the dashboard only ever shows the guardian's own.
       (joinedIds.length > 0
@@ -171,6 +171,7 @@ export const cgMeQuery = queryOptions({
         supportCode: r.support_code,
         payoutGuardian: r.guardian_user_id === user.id,
         verifiedVia: r.status === "verified" ? (r.verified_via as CGVerifiedVia | null) : null,
+        codeSchoolSlug: r.code_school_slug,
         recheck: r.status === "pending" && r.recheck_requested_at !== null,
         summerLeagueSlug: r.summer_league_slug,
         summerTeamSlug: r.summer_team_slug,

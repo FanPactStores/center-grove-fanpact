@@ -22,7 +22,9 @@ export type Database = {
           field: string
           id: string
           new_value: string | null
+          note: string | null
           old_value: string | null
+          seen_at: string | null
           source: string
         }
         ComputedFields: never
@@ -33,7 +35,9 @@ export type Database = {
           field: string
           id?: string
           new_value?: string | null
+          note?: string | null
           old_value?: string | null
+          seen_at?: string | null
           source: string
         }
         Update: {
@@ -43,7 +47,9 @@ export type Database = {
           field?: string
           id?: string
           new_value?: string | null
+          note?: string | null
           old_value?: string | null
+          seen_at?: string | null
           source?: string
         }
         Relationships: [
@@ -89,6 +95,7 @@ export type Database = {
       cg_children: {
         Row: {
           activities: string[]
+          code_school_slug: string | null
           created_at: string
           first_name: string
           first_norm: string | null
@@ -121,6 +128,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           activities?: string[]
+          code_school_slug?: string | null
           created_at?: string
           first_name: string
           first_norm?: never
@@ -152,6 +160,7 @@ export type Database = {
         }
         Update: {
           activities?: string[]
+          code_school_slug?: string | null
           created_at?: string
           first_name?: string
           first_norm?: never
@@ -352,6 +361,49 @@ export type Database = {
           reason?: string
           replacement_code?: string | null
           school_slug?: string
+        }
+        Relationships: []
+      }
+      cg_designation_changes: {
+        Row: {
+          actor_user_id: string | null
+          changed_at: string
+          id: string
+          new_target: string | null
+          new_type: string
+          note: string | null
+          old_target: string | null
+          old_type: string
+          seen_at: string | null
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          changed_at?: string
+          id?: string
+          new_target?: string | null
+          new_type: string
+          note?: string | null
+          old_target?: string | null
+          old_type: string
+          seen_at?: string | null
+          source: string
+          user_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          changed_at?: string
+          id?: string
+          new_target?: string | null
+          new_type?: string
+          note?: string | null
+          old_target?: string | null
+          old_type?: string
+          seen_at?: string | null
+          source?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1207,6 +1259,15 @@ export type Database = {
         }[]
       }
       cg_is_demo_email: { Args: { _email: string }; Returns: boolean }
+      cg_leagues_off_move_designation: {
+        Args: {
+          _note: string
+          _old_target: string
+          _old_type: string
+          _user: string
+        }
+        Returns: boolean
+      }
       cg_my_admin_schools: {
         Args: Record<PropertyKey, never>
         Returns: string[]

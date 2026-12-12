@@ -134,6 +134,13 @@
       "when": 1797095799332,
       "tag": "0018_cg_summer_leagues_and_child_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797097183030,
+      "tag": "0019_cg_leagues_off_moves_and_code_school",
+      "breakpoints": true
     }
   ]
 }

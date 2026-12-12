@@ -17,7 +17,7 @@ import { CGDriveOrders } from "@/components/fanpact/CGDriveOrders";
 import { CGChildSchoolForm } from "@/components/fanpact/CGChildSchoolForm";
 import { CGChildConsent, CGChildSharing, CGStudentPicker } from "@/components/fanpact/CGStudents";
 import { CGChildGuardians } from "@/components/fanpact/CGGuardians";
-import { CGChildSummer } from "@/components/fanpact/CGSummer";
+import { CGChildSummer, CGLeaguesOffNotice } from "@/components/fanpact/CGSummer";
 import { useCGSettings } from "@/lib/cg-settings";
 import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import { cgConfirmChildSchool } from "@/lib/cg-account.functions";
@@ -170,6 +170,7 @@ function AccountPage() {
           </div>
         ) : (
           <div className="space-y-3">
+            <CGLeaguesOffNotice childId={null} />
             {designationSaved ? <CGNotice tone="success">Your designation is updated.</CGNotice> : null}
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
               <div className="min-w-0">
@@ -353,6 +354,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
       ) : null}
       {message ? <CGNotice tone="success">{message}</CGNotice> : null}
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
+      {child.payoutGuardian ? <CGLeaguesOffNotice childId={child.id} /> : null}
       {!editing ? <CGChildSummer child={child} catalog={catalog} /> : null}
       {/* The personal link is for verified children; consent can be given while a child is still pending. */}
       {child.status === "verified" ? <CGChildSharing child={child} /> : null}

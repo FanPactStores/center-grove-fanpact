@@ -292,6 +292,8 @@ export type CGChangeEntry = {
   source: CGChangeSource;
   /** The account that made the change; null for an automatic one. */
   actorUserId: string | null;
+  /** Why, for an automatic change with a reason ("leagues turned off"). */
+  note?: string;
 };
 
 /** One entry per thing that changed between two states of a child: school, grade, and where the 20% goes. */
@@ -300,11 +302,12 @@ export function childChangeEntries(
   after: CGChildShare,
   source: CGChangeSource,
   actorUserId: string | null,
+  note?: string,
 ): CGChangeEntry[] {
   const actor = source === "automatic" ? null : actorUserId;
   const entries: CGChangeEntry[] = [];
   const add = (field: CGChangeField, oldValue: string | null, newValue: string | null) => {
-    if (oldValue !== newValue) entries.push({ field, oldValue, newValue, source, actorUserId: actor });
+    if (oldValue !== newValue) entries.push({ field, oldValue, newValue, source, actorUserId: actor, ...(note ? { note } : {}) });
   };
   add("school", before.schoolSlug, after.schoolSlug);
   add("grade", before.grade, after.grade);
@@ -339,6 +342,12 @@ export const CG_CHANGE_SOURCE_LABEL: Record<CGChangeSource, string> = {
   automatic: "Automatic",
   admin: "Admin",
 };
+
+/** Who or what made a logged change, with its reason: "Automatic - leagues turned off". */
+export function changeSourceLabel(source: string, note: string | null | undefined): string {
+  const label = CG_CHANGE_SOURCE_LABEL[source as CGChangeSource] ?? source;
+  return note ? `${label} - ${note}` : label;
+}
 
 export type CGLoggedChange = {
   childId: string;
@@ -389,18 +398,95 @@ export function schoolMoveCounts(changes: CGLoggedChange[], schoolSlugs: readonl
 // ---------------------------------------------------------------------------
 
 /**
- * A child linked with a family code has the school from the code: it is shown
- * read-only, not asked for, until the next "Confirm your child's school and
- * grade" (when a child may have moved up to another school).
+ * A child linked with a family code starts at the school the code was for. It
+ * is shown as "from your family code" while the child is still at that school.
+ * The payout guardian can change it any time, like any other school.
  */
-export function schoolFromCode(
-  child: { verifiedVia: string | null; schoolSlug: string | null },
-  confirmationDue: boolean,
-): boolean {
-  return child.verifiedVia === "claim_code" && !!child.schoolSlug && !confirmationDue;
+export function schoolFromCode(child: {
+  verifiedVia: string | null;
+  schoolSlug: string | null;
+  codeSchoolSlug: string | null;
+}): boolean {
+  return child.verifiedVia === "claim_code" && !!child.schoolSlug && child.schoolSlug === child.codeSchoolSlug;
 }
 
 export const schoolFromCodeLabel = (schoolName: string) => `${schoolName} - from your family code`;
+
+// ---------------------------------------------------------------------------
+// Summer leagues switched off: choices that point to a league move to the default
+// ---------------------------------------------------------------------------
+
+/** The reason logged with each move: "automatic - leagues turned off". */
+export const CG_LEAGUES_OFF_NOTE = "leagues turned off";
+
+/** The one-time dashboard notice. */
+export const leaguesOffNotice = (newChoice: string) =>
+  `Summer leagues are no longer on this storefront, so we've moved your choice to ${newChoice}. You can change it any time.`;
+
+/** Does a family's saved designation point to a league or a league team? */
+export function designationPointsToLeague(
+  choice: { type: string; targetId: string | null },
+  leagueSlugs: readonly string[],
+): boolean {
+  if (!choice.targetId) return false;
+  if (choice.type === "program") return leagueSlugs.includes(choice.targetId);
+  if (choice.type !== "team") return false;
+  const i = choice.targetId.indexOf("/");
+  return i > 0 && leagueSlugs.includes(choice.targetId.slice(0, i));
+}
+
+const GENERAL_FUND_SLUG = "general";
+
+/**
+ * What switching leagues off does to one child, if anything.
+ * - The 20% points to a league today: it moves to the school's General Fund (`moved`, which the family is told about).
+ * - A league is only remembered (a finished switch, or "every summer"): it is forgotten; the 20% already follows the school choice.
+ */
+export function leaguesOffChildChange(child: CGChildShare, today: string): { patch: CGChildSharePatch; moved: boolean } | null {
+  if (!child.summerLeagueSlug && !child.summerUntil && !child.summerAuto) return null;
+  const clear: CGChildSharePatch = { summerLeagueSlug: null, summerTeamSlug: null, summerUntil: null, summerAuto: false };
+  const pointing = !!child.summerLeagueSlug && !!child.summerUntil && today <= child.summerUntil;
+  return pointing ? { moved: true, patch: { ...clear, shareActivitySlug: GENERAL_FUND_SLUG } } : { moved: false, patch: clear };
+}
+
+export type CGLeaguesOffStore = {
+  /** Every family's saved designation. */
+  designations(): Promise<Array<{ userId: string; type: string; targetId: string | null }>>;
+  /** Moves one designation to the default (the foundation) and logs it; false when the family changed it meanwhile. */
+  moveDesignation(userId: string, old: { type: string; targetId: string }, note: string): Promise<boolean>;
+  /** Children with a summer league recorded. */
+  children(): Promise<Array<CGChildShare & { id: string }>>;
+  apply(childId: string, patch: CGChildSharePatch, log: CGChangeEntry[]): Promise<void>;
+};
+
+/**
+ * Run when "Summer youth leagues on this storefront" is switched off. Safe to
+ * run again: a second run finds nothing left to move. Orders are never touched.
+ */
+export async function runLeaguesOff(
+  store: CGLeaguesOffStore,
+  today: string,
+  leagueSlugs: readonly string[],
+): Promise<{ designations: number; children: number }> {
+  let designations = 0;
+  let children = 0;
+  for (const d of await store.designations()) {
+    if (!d.targetId || !designationPointsToLeague(d, leagueSlugs)) continue;
+    if (await store.moveDesignation(d.userId, { type: d.type, targetId: d.targetId }, CG_LEAGUES_OFF_NOTE)) designations += 1;
+  }
+  for (const child of await store.children()) {
+    const change = leaguesOffChildChange(child, today);
+    if (!change) continue;
+    const after = { ...child, ...change.patch };
+    await store.apply(
+      child.id,
+      change.patch,
+      childChangeEntries(child, after, "automatic", null, change.moved ? CG_LEAGUES_OFF_NOTE : undefined),
+    );
+    if (change.moved) children += 1;
+  }
+  return { designations, children };
+}
 
 // ---------------------------------------------------------------------------
 // The daily run

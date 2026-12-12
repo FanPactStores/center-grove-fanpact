@@ -12,7 +12,6 @@ import {
 } from "./cg-account-shared";
 import {
   CG_GENERAL_SLUG,
-  needsSchoolConfirmation,
   validateSchoolChoice,
   type CGProgramRow,
   type CGSchoolChoice,
@@ -24,7 +23,6 @@ import {
   childChangeEntries,
   endSummerSwitch,
   parseLeagueShareKey,
-  schoolFromCode,
   summerSwitch,
   type CGChildSharePatch,
 } from "./cg-summer";
@@ -43,6 +41,7 @@ type ChildRow = {
   support_code: string;
   guardian_user_id: string;
   verified_via: string | null;
+  code_school_slug: string | null;
   recheck_requested_at: string | null;
   summer_league_slug: string | null;
   summer_team_slug: string | null;
@@ -52,7 +51,7 @@ type ChildRow = {
 };
 
 export const CHILD_COLS =
-  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year";
+  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via, code_school_slug, recheck_requested_at, summer_league_slug, summer_team_slug, summer_until, summer_auto, summer_answered_year";
 
 /** `viewerId` is the account the child is being shown to. */
 export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
@@ -70,6 +69,7 @@ export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
     supportCode: row.support_code,
     payoutGuardian: row.guardian_user_id === viewerId,
     verifiedVia: row.status === "verified" ? (row.verified_via as CGVerifiedVia | null) : null,
+    codeSchoolSlug: row.code_school_slug,
     recheck: row.status === "pending" && row.recheck_requested_at !== null,
     summerLeagueSlug: row.summer_league_slug,
     summerTeamSlug: row.summer_team_slug,
@@ -195,7 +195,7 @@ export async function loadProgramRows(): Promise<{ programs: CGProgramRow[]; tea
 
 export type SetSchoolResult =
   | { ok: true; child: CGChildDTO }
-  | { ok: false; reason: "not_found" | "school" | "grade" | "activity" | "school_locked" | "leagues_off" | "league" | "team" };
+  | { ok: false; reason: "not_found" | "school" | "grade" | "activity" | "leagues_off" | "league" | "team" };
 
 /**
  * Saves a child's school, grade, activities and where the 20% goes (a school
@@ -215,13 +215,7 @@ export async function setChildSchool(
     .maybeSingle();
   if (error) throw new Error("We couldn't update the school right now. Please try again.");
   if (!row) return { ok: false, reason: "not_found" };
-  const child = toChild(row, userId);
   const before = shareRowToState(row);
-
-  // The school from a family code is not asked for again until the next August confirmation.
-  if (schoolFromCode(child, needsSchoolConfirmation(child, Date.now())) && choice.schoolSlug !== child.schoolSlug) {
-    return { ok: false, reason: "school_locked" };
-  }
 
   // A league option keeps the school choice as it was, to switch back to.
   const league = parseLeagueShareKey(choice.shareActivitySlug);

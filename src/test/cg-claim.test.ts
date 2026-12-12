@@ -97,6 +97,7 @@ function memory(options: { emails?: Record<string, string | null>; codes?: Array
         searchConsent: false,
         supportCode: `SUP${children.length + 1}`,
         payoutGuardian: true,
+        codeSchoolSlug: input.schoolSlug,
         ...CG_NO_SUMMER,
         verifiedVia: "claim_code",
         via: "claim_code",
@@ -356,6 +357,7 @@ describe("Center Grove: 'I don't have a code' still uses the private roster", ()
         searchConsent: false,
         supportCode: "SUP",
         payoutGuardian: true,
+        codeSchoolSlug: null,
         ...CG_NO_SUMMER,
         verifiedVia: status === "verified" ? "roster" : null,
       };

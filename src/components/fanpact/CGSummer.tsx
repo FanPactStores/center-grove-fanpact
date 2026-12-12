@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { catalogLeagues, childShareLabel, programTeams, type CGCatalog } from "@/lib/cg-account-queries";
 import type { CGChildDTO } from "@/lib/cg-account-shared";
+import { useCGSession } from "@/lib/cg-auth";
 import { useCGSettings } from "@/lib/cg-settings";
 import {
   CG_SUMMER_AUTO_LABEL,
@@ -16,7 +17,13 @@ import {
   summerReminderDue,
   summerReminderTitle,
 } from "@/lib/cg-summer";
-import { cgSetSummerAuto, cgSummerNoThanks, cgSummerSwitch } from "@/lib/cg-summer.functions";
+import {
+  cgLeaguesOffNotices,
+  cgMarkLeaguesOffNoticesSeen,
+  cgSetSummerAuto,
+  cgSummerNoThanks,
+  cgSummerSwitch,
+} from "@/lib/cg-summer.functions";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
 import { cgSelectClass } from "./CGChildSchoolForm";
 
@@ -174,5 +181,44 @@ export function CGChildSummer({ child, catalog }: { child: CGChildDTO; catalog: 
         </CGNotice>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The one-time notice after summer leagues were switched off and a choice was
+ * moved: the family's own designation (`childId` null) or one child's 20%.
+ * Shown once: it is marked as seen as soon as it is on screen, and stays for this visit.
+ */
+export function CGLeaguesOffNotice({ childId }: { childId: string | null }) {
+  const { session } = useCGSession();
+  const userId = session?.user.id ?? null;
+  const load = useServerFn(cgLeaguesOffNotices);
+  const markSeen = useServerFn(cgMarkLeaguesOffNoticesSeen);
+  const { data } = useQuery({
+    queryKey: ["cg", "leagues-off-notices", userId],
+    enabled: userId !== null,
+    queryFn: () => load(),
+    // Read once per visit: the notice must not vanish while the family is reading it.
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  });
+  const notice = data?.find((n) => n.childId === childId);
+  const marked = useRef<string | null>(null);
+  const key = notice?.ids.join(",") ?? null;
+  useEffect(() => {
+    if (!notice || !key || marked.current === key) return;
+    marked.current = key;
+    // If this fails, the notice simply shows again on the next visit.
+    markSeen({ data: { ids: notice.ids } }).catch(() => {
+      marked.current = null;
+    });
+  }, [notice, key, markSeen]);
+  if (!notice) return null;
+  return (
+    <CGNotice>
+      <span data-testid="cg-leagues-off-notice">{notice.text}</span>
+    </CGNotice>
   );
 }

@@ -13,7 +13,6 @@ import {
   CG_STUDENT_ONLY_SLUG,
   gradeLabel,
   gradesForLevel,
-  needsSchoolConfirmation,
 } from "@/lib/cg-schools";
 import { catalogLeagues } from "@/lib/cg-account-queries";
 import { useCGSettings } from "@/lib/cg-settings";
@@ -37,7 +36,6 @@ const REASON: Record<string, string> = {
   school: "Choose one of the Center Grove schools.",
   grade: "Choose a grade that school teaches.",
   activity: "That activity isn't available at this school. Please pick another.",
-  school_locked: "This school comes from your family code. Ask your school office if it has changed.",
   leagues_off: "Summer youth leagues aren't available right now. Please pick another option.",
   league: "That league isn't available. Please pick another option.",
   team: "That team isn't available. Please pick another option.",
@@ -46,7 +44,8 @@ const REASON: Record<string, string> = {
 /**
  * A child's school (required), grade, activities (display only) and
  * "Direct [first name]'s 20% to". Saving also confirms school and grade.
- * A school that came from a family code is shown read-only, not asked for.
+ * A school that came from a family code is shown as "from your family code",
+ * with "Change school" next to it: the payout guardian can change it any time.
  */
 export function CGChildSchoolForm({
   catalog,
@@ -69,8 +68,9 @@ export function CGChildSchoolForm({
   const [activities, setActivities] = useState<string[]>(child.activities);
   const { settings, show, today } = useCGSettings();
   const [share, setShare] = useState(() => currentShareOption(child, today, settings));
-  // From a family code: shown, not asked for, until the next August confirmation.
-  const [locked] = useState(() => schoolFromCode(child, needsSchoolConfirmation(child, Date.now())));
+  // From a family code: shown, not asked for, until the guardian chooses "Change school".
+  const [changing, setChanging] = useState(false);
+  const locked = !changing && schoolFromCode(child) && schoolSlug === child.codeSchoolSlug;
   const leagues = show.shareOptions ? catalogLeagues(catalog).filter((l) => settings.leagues.some((x) => x.slug === l.slug)) : [];
   const shareLeague = parseLeagueShareKey(share);
   const shareSeason = shareLeague ? settings.leagues.find((l) => l.slug === shareLeague.leagueSlug) : undefined;
@@ -121,9 +121,18 @@ export function CGChildSchoolForm({
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-school`}>School</Label>
           {locked && school ? (
-            <p id={`${id}-school`} className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm" data-testid="cg-school-from-code">
-              {schoolFromCodeLabel(school.name)}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p
+                id={`${id}-school`}
+                className="min-w-0 flex-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm"
+                data-testid="cg-school-from-code"
+              >
+                {schoolFromCodeLabel(school.name)}
+              </p>
+              <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => setChanging(true)}>
+                Change school
+              </Button>
+            </div>
           ) : (
           <select id={`${id}-school`} value={schoolSlug} onChange={(e) => pickSchool(e.target.value)} className={cgSelectClass} required>
             <option value="" disabled>

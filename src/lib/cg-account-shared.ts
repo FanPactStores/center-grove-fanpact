@@ -30,6 +30,8 @@ export type CGChildDTO = {
   payoutGuardian: boolean;
   /** How the child was verified; null while pending or rejected. */
   verifiedVia: CGVerifiedVia | null;
+  /** The school the child's family code was for; null when the child was not linked with a code. */
+  codeSchoolSlug: string | null;
   /** True while the school has asked for this link to be rechecked (the family code was unlinked). */
   recheck?: boolean;
   /** A summer switch (rules in cg-summer.ts): the league, the team if known, and its last day. */

@@ -73,7 +73,12 @@ function SettingsPage() {
     onError: (e) => setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again."),
     onSuccess: (result) => {
       if (!result.ok) return setError("This page is for FanPact admins only.");
-      setNote("Saved.");
+      const moved = result.moved;
+      setNote(
+        moved && moved.designations + moved.children > 0
+          ? `Saved. Moved ${moved.designations} family designation${moved.designations === 1 ? "" : "s"} to the Center Grove Education Foundation and ${moved.children} child${moved.children === 1 ? "" : "ren"}'s 20% to the school General Fund. Each family sees a notice on its dashboard.`
+          : "Saved.",
+      );
       void refresh();
     },
   });
@@ -106,7 +111,7 @@ function SettingsPage() {
             <span className="block text-muted-foreground">
               {on
                 ? "On: the Summer Youth Leagues page, the home card, the Leagues link, league choices and the summer reminder are shown."
-                : "Off: everything about summer leagues is hidden. Existing orders and data are kept."}
+                : "Off: everything about summer leagues is hidden, and family choices that pointed to a league were moved to the Center Grove Education Foundation (a child's 20% to the school General Fund). Orders already placed keep their recorded designee."}
             </span>
           </span>
         </label>

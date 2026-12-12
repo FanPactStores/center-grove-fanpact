@@ -69,3 +69,7 @@
 - [x] Change log: full history per child for FanPact admins, school move counts for school admins, league switch counts for FanPact admins.
 - [ ] Summer reminder by email: waiting on the owner setting up an email domain.
 
+# Center Grove leagues off and code school
+
+- [x] School from a family code can be changed by the payout guardian any time from the dashboard; logged as usual.
+- [x] Switching summer leagues off moves league designations to the foundation and children's 20% to the school General Fund, logged "automatic - leagues turned off", with a one-time dashboard notice.

@@ -46,4 +46,4 @@
 - May a child earn: `cgChildCanEarn`.
 - School-scoped admin functions check `loadAdminScope` and filter with `canManageSchool` / `withinScope`. Why: a school admin sees only their school.
 - `cg_children.guardian_user_id` = payout guardian; others in `cg_child_guardians`; rules `src/lib/cg-guardians.ts` (tested); ownership via `isGuardianOf`.
-- Summer leagues: rules in `src/lib/cg-summer.ts` (tested); league elements show only via `useCGSettings().show`; a child's 20% on a date is `activeSummerLeague`; daily job `/api/public/jobs/cg-summer`.
+- Summer leagues: rules in `src/lib/cg-summer.ts` (tested); league elements show only via `useCGSettings().show`; a child's 20% on a date is `activeSummerLeague`; daily job `/api/public/jobs/cg-summer`; switching off runs `runLeaguesOff`.

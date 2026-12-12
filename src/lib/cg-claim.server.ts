@@ -111,6 +111,7 @@ export const cgClaimStore: CGClaimStore = {
       verified_at: now,
       guardian_attested_at: now,
       school_slug: input.schoolSlug,
+      code_school_slug: input.schoolSlug,
       grade: input.grade,
       school_confirmed_at: now,
     };
@@ -140,6 +141,7 @@ export const cgClaimStore: CGClaimStore = {
           verified_at: now,
           guardian_attested_at: now,
           school_confirmed_at: now,
+          code_school_slug: input.schoolSlug,
           activities: [],
         },
       );

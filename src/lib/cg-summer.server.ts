@@ -5,9 +5,13 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { CHILD_COLS, toChild } from "./cg-account.server";
 import type { CGChildDTO } from "./cg-account-shared";
 import { CG_STORE_ID, applyChildChange, loadStoreSettings, shareRowToState } from "./cg-child-change.server";
+import { CGEF_NAME } from "./cg-account-shared";
 import {
-  CG_CHANGE_SOURCE_LABEL,
+  CG_LEAGUES_OFF_NOTE,
   centralDate,
+  changeSourceLabel,
+  leaguesOffNotice,
+  runLeaguesOff,
   changeValueLabel,
   childChangeEntries,
   dateYear,
@@ -17,7 +21,6 @@ import {
   summerNoThanks,
   summerSwitch,
   type CGChangeField,
-  type CGChangeSource,
   type CGChildSharePatch,
   type CGLoggedChange,
   type CGSchoolMoveCount,
@@ -150,18 +153,154 @@ export async function saveLeagueSeason(input: { slug: string; seasonStart: strin
   return data.length > 0;
 }
 
+/**
+ * "Summer youth leagues on this storefront" was switched off: every family
+ * designation and every child's 20% that points to a league moves to the
+ * default, logged as "automatic - leagues turned off". Orders are not touched.
+ */
+export async function moveLeagueChoices(): Promise<{ designations: number; children: number }> {
+  const leagues = await supabaseAdmin.from("cg_programs").select("slug").eq("kind", "league");
+  if (leagues.error) throw new Error(`loading leagues failed: ${leagues.error.message}`);
+  return runLeaguesOff(
+    {
+      designations: async () => {
+        const { data, error } = await supabaseAdmin
+          .from("cg_designations")
+          .select("user_id, type, target_id")
+          .in("type", ["program", "team"])
+          .limit(20000);
+        if (error) throw new Error(`loading designations failed: ${error.message}`);
+        return data.map((r) => ({ userId: r.user_id, type: r.type, targetId: r.target_id }));
+      },
+      moveDesignation: async (userId, old, note) => {
+        const { data, error } = await supabaseAdmin.rpc("cg_leagues_off_move_designation", {
+          _user: userId,
+          _old_type: old.type,
+          _old_target: old.targetId,
+          _note: note,
+        });
+        if (error) throw new Error(`moving a designation failed: ${error.message}`);
+        return data === true;
+      },
+      children: async () => {
+        const { data, error } = await supabaseAdmin
+          .from("cg_children")
+          .select(SHARE_COLS)
+          .or("summer_league_slug.not.is.null,summer_until.not.is.null,summer_auto.eq.true")
+          .limit(20000);
+        if (error) throw new Error(`loading children failed: ${error.message}`);
+        return data.map((r) => ({ id: r.id, ...shareRowToState(r) }));
+      },
+      apply: (childId, patch, log) => applyChildChange(childId, patch, log),
+    },
+    centralDate(Date.now()),
+    leagues.data.map((l) => l.slug),
+  );
+}
+
+export type CGLeaguesOffNotice = {
+  /** The log entries this notice stands for; sent back to mark it as seen. */
+  ids: string[];
+  /** The child whose 20% moved; null when the family's own designation moved. */
+  childId: string | null;
+  text: string;
+};
+
+const DESIGNATION_ID = "d:";
+const CHILD_ID = "c:";
+
+/** The moves this account has not been told about yet: its own designation, and children it is the payout guardian of. */
+export async function leaguesOffNotices(userId: string): Promise<CGLeaguesOffNotice[]> {
+  const [own, kids] = await Promise.all([
+    supabaseAdmin
+      .from("cg_designation_changes")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("note", CG_LEAGUES_OFF_NOTE)
+      .is("seen_at", null)
+      .limit(50),
+    supabaseAdmin
+      .from("cg_child_changes")
+      .select("id, child_id, new_value, cg_children!inner(guardian_user_id)")
+      .eq("cg_children.guardian_user_id", userId)
+      .eq("field", "share")
+      .eq("note", CG_LEAGUES_OFF_NOTE)
+      .is("seen_at", null)
+      .order("changed_at", { ascending: false })
+      .limit(50),
+  ]);
+  if (own.error || kids.error) throw new Error("We couldn't load your notices. Please try again.");
+  const notices: CGLeaguesOffNotice[] = [];
+  if (own.data.length > 0) {
+    notices.push({ ids: own.data.map((r) => `${DESIGNATION_ID}${r.id}`), childId: null, text: leaguesOffNotice(CGEF_NAME) });
+  }
+  if (kids.data.length > 0) {
+    const [programs, teams] = await Promise.all([
+      supabaseAdmin.from("cg_programs").select("slug, name, short_name"),
+      supabaseAdmin.from("cg_teams").select("program_slug, slug, name").limit(2000),
+    ]);
+    if (programs.error || teams.error) throw new Error("We couldn't load your notices. Please try again.");
+    const names = {
+      programs: programs.data.map((p) => ({ slug: p.slug, name: p.name, shortName: p.short_name })),
+      teams: teams.data.map((t) => ({ programSlug: t.program_slug, slug: t.slug, name: t.name })),
+    };
+    for (const row of kids.data) {
+      const id = `${CHILD_ID}${row.id}`;
+      // Newest first: an older move of the same child joins the newest notice.
+      const existing = notices.find((n) => n.childId === row.child_id);
+      if (existing) {
+        existing.ids.push(id);
+        continue;
+      }
+      const choice =
+        !row.new_value || row.new_value === "none" ? CGEF_NAME : changeValueLabel("share", row.new_value, names);
+      notices.push({ ids: [id], childId: row.child_id, text: leaguesOffNotice(choice) });
+    }
+  }
+  return notices;
+}
+
+/** The notices were shown: they are not shown again. Only this account's own entries can be marked. */
+export async function markLeaguesOffNoticesSeen(userId: string, ids: string[]): Promise<void> {
+  const now = new Date().toISOString();
+  const own = ids.filter((i) => i.startsWith(DESIGNATION_ID)).map((i) => i.slice(DESIGNATION_ID.length));
+  const kids = ids.filter((i) => i.startsWith(CHILD_ID)).map((i) => i.slice(CHILD_ID.length));
+  if (own.length > 0) {
+    const { error } = await supabaseAdmin
+      .from("cg_designation_changes")
+      .update({ seen_at: now })
+      .in("id", own)
+      .eq("user_id", userId)
+      .is("seen_at", null);
+    if (error) throw new Error("We couldn't save that right now. Please try again.");
+  }
+  if (kids.length > 0) {
+    const mine = await supabaseAdmin.from("cg_children").select("id").eq("guardian_user_id", userId);
+    if (mine.error) throw new Error("We couldn't save that right now. Please try again.");
+    if (mine.data.length === 0) return;
+    const { error } = await supabaseAdmin
+      .from("cg_child_changes")
+      .update({ seen_at: now })
+      .in("id", kids)
+      .in("child_id", mine.data.map((c) => c.id))
+      .is("seen_at", null);
+    if (error) throw new Error("We couldn't save that right now. Please try again.");
+  }
+}
+
 type ChangeRow = {
   child_id: string;
   field: string;
   old_value: string | null;
   new_value: string | null;
   source: string;
+  note: string | null;
   changed_at: string;
   cg_children: { first_name: string; last_name: string; guardian_email: string; is_demo: boolean | null } | null;
 };
 
 const CHANGE_COLS =
-  "child_id, field, old_value, new_value, source, changed_at, cg_children(first_name, last_name, guardian_email, is_demo)";
+  "child_id, field, old_value, new_value, source, note, changed_at, cg_children(first_name, last_name, guardian_email, is_demo)";
 
 const toLogged = (r: ChangeRow): CGLoggedChange => ({
   childId: r.child_id,
@@ -245,7 +384,7 @@ export async function childHistories(search: string): Promise<CGChildHistory[]> 
       what: FIELD_LABEL[r.field] ?? r.field,
       from: changeValueLabel(field, r.old_value, names),
       to: changeValueLabel(field, r.new_value, names),
-      source: CG_CHANGE_SOURCE_LABEL[r.source as CGChangeSource] ?? r.source,
+      source: changeSourceLabel(r.source, r.note),
       changedAt: r.changed_at,
     });
     byChild.set(r.child_id, entry);
