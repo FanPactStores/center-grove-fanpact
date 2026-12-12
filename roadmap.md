@@ -47,3 +47,13 @@
 
 - [x] Thank-you panel on the first choice and at the end of registration; "Now supporting ... - Undo" notice on later changes; green bar highlight; old list pop-up removed.
 - [x] Pantry Drive contribution counter (server-computed, threshold, demo switch) on the home panel and the drive page; admin settings on Pantry Drive dates.
+
+# Center Grove family codes and guardians
+
+- [x] Family codes: batches per school, CSV, printable cards and letters with QR codes, look-up, void, replacement, counts.
+- [x] School admins assigned by email; approvals and codes filtered to their school.
+- [x] "Add your child" starts with the family code; claim link keeps the code through sign-in and registration; 5 failed tries per 15 minutes; parent/guardian checkbox.
+- [x] "I don't have a code" keeps the roster match; "Add to private roster" admin screen.
+- [x] Second guardian invite link, payout guardian and handover; verified-how recorded for audit.
+- [x] Demo codes (10 per school) on Demo tools; reset un-claims them.
+- [ ] Guardian invite sent as an email from FanPact: waiting on the owner setting up an email domain (today it opens the guardian's own email app).

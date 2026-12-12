@@ -23,7 +23,7 @@
 - Pantry Drive checkout and purchase snapshots are created only by authenticated server functions; Stripe verification must match the owner, order, session and amount before marking paid. Why: browser success URLs and cart prices are untrusted.
 - Pantry Drive order and item writes and Stripe price caching stay server-only; expose explicit order fields through owner-scoped reads, never payout account details. Why: families must not alter payment state or inspect private payout identifiers.
 - A paid drive order's subtotal, fee, tax and total come from Stripe's line items via `driveReceiptFromStripe` (tested; fee line = `card-fee:` price key); never recompute them. Why: show exactly what Stripe charged.
-- The drive calendar lives in `cg_drives` (server-only; read via public `cgDriveStatus`, demo phase written only by the admin-checked `cgSetDriveDemoPhase`). Phase, countdown and strip wording are pure functions in `src/lib/cg-drive-phase.ts` (tested); components read them through `useCGDrive`, starting from the server clock. Why: a failed read must look like "closed".
+- The drive calendar lives in `cg_drives` (server-only; read via `cgDriveStatus`, demo phase via admin-checked `cgSetDriveDemoPhase`). Phase and strip wording are pure functions in `src/lib/cg-drive-phase.ts` (tested), read through `useCGDrive`. Why: a failed read must look like "closed".
 - Center Grove differences on shared everyday pieces go through a CG component chosen by an explicit store check (e.g. `CGContributionBadge` in `ProductCard`). Why: other stores keep their exact markup.
 - `CGStoreHeader` is `display: contents` below `md` so only its top row (`cg-header-top`) is sticky on phones; keep the phone menu in that row.
 - What a family may do in each drive phase (edit the list, order, the lock message) is the pure function `driveOrdering` in `src/lib/cg-drive-phase.ts`, covered by `src/test/cg-drive-phase.test.ts`; screens read it as `useCGDrive().ordering` and `createDriveCheckout` calls it on the server before anything is created. Why: screen and server must agree.
@@ -31,15 +31,18 @@
 - The demo-account rule is `isDemoEmail` / `CG_DEMO_EMAIL_PREFIX` in `src/lib/cg-demo.ts`, mirrored by the SQL function `cg_is_demo_email` and the generated `is_demo` columns on `cg_children`, `cg_drive_orders` and `cg_lookup_roster`; change them together. Every report, contribution total or payout query must filter `is_demo = false`. Why: demo activity must never count as real money.
 - "Reset demo data" is `resetDemoData(store)` in `src/lib/cg-demo.ts` (tested; real store in `cg-demo.server.ts`); only `demoAccountIds` decides whose rows go; never logins or roster rows.
 - Schools and leagues share `cg_programs` (`kind`) and `cg_teams` (activities carry a `category`). `src/data/center-grove-schools.ts` is the public copy (the seed migration was generated from it; change both together). One template each (`center-grove.schools.$school.index.tsx`, `.$activity.tsx`); `center-grove.$schoolCode.tsx` redirects short links. Why: the tables are for signed-in families only; no page file per school.
-- School rules (grades, school choice, August confirmation, `driveDesigneeSnapshot` / `driveSchoolShare`, `remittanceReport` / `remittanceCsv`) are the pure functions in `src/lib/cg-schools.ts`, covered by `src/test/cg-schools.test.ts`; checkout and the remittance page only call them. Why: one tested source for where contributions go.
+- School rules (grades, school choice, August confirmation, designee snapshot, remittance) are the pure functions in `src/lib/cg-schools.ts` (tested); checkout and remittance only call them.
 - A child's school fields are written only by `setChildSchool` / `confirmChildSchool`; `cg_children.program_slug` / `team_slug` and `cg_team_changes` are retired. Roster school and grade reach a child only on a verified match. Why: a pending child must learn nothing from another family's roster entry.
-- Remittance reads orders with the admin client only after an admin check, filtering `is_demo = false` in the query and in `remittanceReport`.
+- Remittance reads orders only after an admin check, filtering `is_demo = false` in the query and in `remittanceReport`.
 - A route with child routes renders `<Outlet />` or is an `.index.tsx` file.
 - One CG designation: Designate calls `useCGDesignation().set`, never `useDesignation("center-grove").set`; rules live in `src/lib/cg-designation.ts` (tested). Why: bar and orders agree.
 - A school's General activity keeps slug `general`; name it via `cgActivityDisplayName` and show browser-saved designations via `cgCurrentDesignation`. Why: renames must reach old data.
-- CG home essentials tiles: `CGEverydayEssentialsGrid` + tested `essentialsTileCells` (`src/lib/cg-essentials.ts`). Why: the shared grid serves other stores.
+- CG home essentials tiles: `CGEverydayEssentialsGrid` + tested `essentialsTileCells`.
 - CGEF: no designation = type `alliance`; chosen = program `cgef` (kind `foundation`). Rules: `driveDesigneeSnapshot`, `driveShares`, `cgefRemittance` (tested).
 - Supporting a student: rules in `src/lib/cg-students.ts` (tested); its tables are server-only; a supporter's browser gets only `CGStudentDTO`, never a last name or activity. Non-own child: `resolveChildTarget` / `supportedSnapshotChild`.
 - `/center-grove/s/$code` is permanent; `cgFindStudent` requires sign-in.
 - Designation thank-you: `src/lib/cg-thanks.ts` (tested), shown by `CGDesignationBanner`; no other pop-up after a designation.
 - Drive counter: server-only `driveCounterLine` (tested); its demo switch is the only `is_demo` exception.
+- Claim codes: rules in `src/lib/cg-claim.ts` (tested); code tables server-only; `/center-grove/claim/$code` is permanent.
+- School-scoped admin functions check `loadAdminScope` and filter with `canManageSchool` / `withinScope`. Why: a school admin sees only their school.
+- `cg_children.guardian_user_id` = payout guardian; others in `cg_child_guardians`; rules `src/lib/cg-guardians.ts` (tested); ownership via `isGuardianOf`.

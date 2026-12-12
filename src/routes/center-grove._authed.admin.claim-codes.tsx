@@ -283,15 +283,16 @@ function FindCode({ schoolName, onChanged }: { schoolName: (slug: string) => str
   const [note, setNote] = useState<{ tone: "success" | "error" | "info"; text: string } | null>(null);
 
   const search = useMutation({
-    mutationFn: (value: string) => find({ data: { code: value } }),
-    onMutate: () => {
-      setNote(null);
+    // `keepNote`: a refresh after voiding or replacing, which must not hide what just happened.
+    mutationFn: (input: { code: string; keepNote?: boolean }) => find({ data: { code: input.code } }),
+    onMutate: (input) => {
+      if (!input.keepNote) setNote(null);
       setFound(null);
     },
     onError: (e) => setNote({ tone: "error", text: message(e) }),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
       if (result.ok && result.found) setFound(result.found);
-      else setNote({ tone: "info", text: "No code like that in the schools you manage." });
+      else if (!input.keepNote) setNote({ tone: "info", text: "No code like that in the schools you manage." });
     },
   });
   const act = useMutation({
@@ -302,7 +303,7 @@ function FindCode({ schoolName, onChanged }: { schoolName: (slug: string) => str
     onSuccess: (result, input) => {
       if (!result.ok) {
         setNote({ tone: "error", text: "That code is no longer unused, so it can't be changed." });
-      } else if ("code" in result) {
+      } else if ("code" in result && typeof result.code === "string") {
         setNote({
           tone: "success",
           text: `Replacement code: ${formatClaimCode(result.code)}. ${formatClaimCode(input.code)} no longer works.`,
@@ -311,14 +312,14 @@ function FindCode({ schoolName, onChanged }: { schoolName: (slug: string) => str
         setNote({ tone: "success", text: `${formatClaimCode(input.code)} is void and no longer works.` });
       }
       onChanged();
-      search.mutate(input.code);
+      search.mutate({ code: input.code, keepNote: true });
     },
   });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!isClaimCode(code)) return setNote({ tone: "error", text: "A family code has 8 letters and numbers, like ABCD-2345." });
-    search.mutate(code);
+    search.mutate({ code });
   };
   const actions = found ? claimCodeActions(found.status) : null;
   const day = (iso: string | null) =>
