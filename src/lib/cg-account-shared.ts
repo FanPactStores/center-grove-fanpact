@@ -5,6 +5,9 @@
 
 export type CGChildStatus = "verified" | "pending" | "rejected";
 
+/** How a verified child was verified, kept for audit. */
+export type CGVerifiedVia = "claim_code" | "roster" | "approval";
+
 export type CGChildDTO = {
   id: string;
   firstName: string;
@@ -23,6 +26,10 @@ export type CGChildDTO = {
   searchConsent: boolean;
   /** The child's personal support code, used in /center-grove/s/[CODE]. */
   supportCode: string;
+  /** True when this account is the child's payout guardian; false for an additional guardian. */
+  payoutGuardian: boolean;
+  /** How the child was verified; null while pending or rejected. */
+  verifiedVia: CGVerifiedVia | null;
 };
 
 /** Where contributions go when a shopper designates nothing, and a choice of its own. */

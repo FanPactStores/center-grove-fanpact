@@ -30,8 +30,28 @@ async function childIds(userIds: string[]): Promise<string[]> {
   return (data ?? []).map((row) => row.id);
 }
 
+/** Demo family codes that were used: counted, or put back to unused with their children removed. */
+async function demoClaimCodes(mode: "count" | "remove"): Promise<number> {
+  const claimed = await supabaseAdmin.from("cg_claim_codes").select("code, child_id").eq("is_demo", true).eq("status", "claimed").limit(2000);
+  if (claimed.error) throw new Error(`${mode} claimCodes failed: ${claimed.error.message}`);
+  if (mode === "count" || claimed.data.length === 0) return claimed.data.length;
+  const children = claimed.data.map((row) => row.child_id).filter((id): id is string => id !== null);
+  if (children.length > 0) {
+    const gone = await supabaseAdmin.from("cg_children").delete().in("id", children);
+    if (gone.error) throw new Error(`remove claimCodes failed: ${gone.error.message}`);
+  }
+  const { error } = await supabaseAdmin
+    .from("cg_claim_codes")
+    .update({ status: "unused", claimed_at: null, claimed_by_user: null, child_id: null })
+    .eq("is_demo", true)
+    .eq("status", "claimed");
+  if (error) throw new Error(`remove claimCodes failed: ${error.message}`);
+  return claimed.data.length;
+}
+
 async function run(kind: CGDemoKind, userIds: string[], mode: "count" | "remove"): Promise<number> {
   if (userIds.length === 0) return 0;
+  if (kind === "claimCodes") return demoClaimCodes(mode);
   let table: "cg_team_changes" | (typeof OWNER)[keyof typeof OWNER]["table"];
   let column: string;
   let values = userIds;

@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CGAddChild } from "@/components/fanpact/CGAddChild";
 import {
@@ -17,6 +17,9 @@ import { CG_DRIVE_PATH } from "@/lib/cg-thanks";
 import { cgCatalogQuery, cgMeQuery } from "@/lib/cg-account-queries";
 import { useCGSession } from "@/lib/cg-auth";
 import { parseHouseholdHint } from "@/lib/cg-drive-list";
+import { pendingClaimCode } from "@/lib/cg-claim";
+import { readClaimCode, readGuardianInvite } from "@/lib/cg-claim-store";
+import { parseInviteToken } from "@/lib/cg-guardians";
 
 export const Route = createFileRoute("/center-grove/_authed/welcome")({
   head: () => ({
@@ -54,11 +57,28 @@ function WelcomePage() {
   const { data: catalog } = useSuspenseQuery(cgCatalogQuery);
   const { data: me } = useSuspenseQuery(cgMeQuery);
   const { set: designate } = useCGDesignation();
-  const [step, setStep] = useState<"supporting" | "children">("supporting");
   const [added, setAdded] = useState(0);
 
   // Came from "Build my list": finish on the list's household step with the same numbers.
   const { session } = useCGSession();
+  const metadata: Record<string, unknown> = session?.user.user_metadata ?? {};
+  // Arrived with a family code (claim link, then sign-in or registration): go straight to adding the child.
+  // This page never renders on the server, so the browser's storage can be read here.
+  const liveClaim = pendingClaimCode({ stored: readClaimCode(), metadata: metadata["cg_claim_code"] });
+  const [claimCode, setClaimCode] = useState(liveClaim);
+  const [step, setStep] = useState<"supporting" | "children">(liveClaim ? "children" : "supporting");
+  // The account's copy of the code can arrive a moment after the page (a different browser opened the email).
+  useEffect(() => {
+    if (liveClaim && !claimCode && added === 0) {
+      setClaimCode(liveClaim);
+      setStep("children");
+    }
+  }, [liveClaim, claimCode, added]);
+  // Arrived with a guardian invite: finish it first.
+  const invite = readGuardianInvite() ?? parseInviteToken(metadata["cg_guardian_invite"]);
+  useEffect(() => {
+    if (invite) void navigate({ to: "/center-grove/guardian-invite/$token", params: { token: invite }, replace: true });
+  }, [invite, navigate]);
   const householdHint = parseHouseholdHint(session?.user.user_metadata["cg_household"]);
   const toDashboard = () =>
     void (householdHint
@@ -97,13 +117,14 @@ function WelcomePage() {
 
   return (
     <CGPageShell
-      eyebrow="Step 3 of 3"
+      eyebrow={claimCode ? "Link your student" : "Step 3 of 3"}
       title="Add your child(ren)"
-      intro="Type your child's name exactly as their school has it. We'll check it against the school's list."
+      intro="Enter the family code from your school's letter, with your child's name and grade. Each child has their own code."
     >
       <CGCard>
         <CGAddChild
           catalog={catalog}
+          {...(claimCode ? { initialCode: claimCode } : {})}
           onChildSaved={(child) => {
             setAdded((n) => n + 1);
             if (me.designation?.type !== "child" && child.status !== "rejected") {

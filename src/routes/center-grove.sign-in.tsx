@@ -11,8 +11,18 @@ import {
   hasCGConfirmationLinkError,
   isCGEmailNotConfirmedError,
 } from "@/lib/cg-email-confirmation";
+import { parseClaimCode } from "@/lib/cg-claim";
+import { parseInviteToken } from "@/lib/cg-guardians";
 
-type SignInSearch = { confirmation?: "invalid"; next?: "pantry-drive"; adults?: number; children?: number };
+type SignInSearch = {
+  confirmation?: "invalid";
+  next?: "pantry-drive";
+  adults?: number;
+  children?: number;
+  /** A family code or guardian invite to go back to once signed in. */
+  claim?: string;
+  invite?: string;
+};
 
 const count = (raw: unknown, min: number) => {
   const n = Number(raw);
@@ -23,7 +33,11 @@ export const Route = createFileRoute("/center-grove/sign-in")({
   validateSearch: (search: Record<string, unknown>): SignInSearch => {
     const adults = count(search["adults"], 1);
     const children = count(search["children"], 0);
+    const claim = parseClaimCode(search["claim"]);
+    const invite = parseInviteToken(search["invite"]);
     return {
+      ...(claim ? { claim } : {}),
+      ...(invite ? { invite } : {}),
       ...(search["confirmation"] === "invalid" || hasCGConfirmationLinkError(search) ? { confirmation: "invalid" as const } : {}),
       // "Build my list" on the home page: sign in, then land on the household step with the numbers.
       ...(search["next"] === "pantry-drive" ? { next: "pantry-drive" as const } : {}),
@@ -56,8 +70,11 @@ function SignInPage() {
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
 
-  const { next, adults, children } = search;
+  const { next, adults, children, claim, invite } = search;
   const goOn = () => {
+    // Came from a guardian invite or a family code link: back to it, still carrying it.
+    if (invite) return navigate({ to: "/center-grove/guardian-invite/$token", params: { token: invite }, replace: true });
+    if (claim) return navigate({ to: "/center-grove/claim/$code", params: { code: claim }, replace: true });
     if (next === "pantry-drive") {
       return navigate({
         to: "/center-grove/pantry-drive",
@@ -72,7 +89,7 @@ function SignInPage() {
   useEffect(() => {
     if (ready && session) void goOn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, session, next, adults, children]);
+  }, [ready, session, next, adults, children, claim, invite]);
 
   // Auth errors in a hash are client-only; replace them with a readable sign-in state.
   useEffect(() => {
@@ -198,7 +215,12 @@ function SignInPage() {
           New here?{" "}
           <Link
             to="/center-grove/register"
-            search={{ ...(adults !== undefined ? { adults } : {}), ...(children !== undefined ? { children } : {}) }}
+            search={{
+              ...(adults !== undefined ? { adults } : {}),
+              ...(children !== undefined ? { children } : {}),
+              ...(claim ? { claim } : {}),
+              ...(invite ? { invite } : {}),
+            }}
             className="font-semibold text-foreground underline"
           >
             Create an account

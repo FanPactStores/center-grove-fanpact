@@ -7,6 +7,7 @@ import {
   tidyName,
   type CGChildDTO,
   type CGChildStatus,
+  type CGVerifiedVia,
   type RosterOutcome,
 } from "./cg-account-shared";
 import { validateSchoolChoice, type CGProgramRow, type CGSchoolChoice, type CGTeamRow } from "./cg-schools";
@@ -23,12 +24,15 @@ type ChildRow = {
   school_confirmed_at: string | null;
   search_consent: boolean;
   support_code: string;
+  guardian_user_id: string;
+  verified_via: string | null;
 };
 
 export const CHILD_COLS =
-  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code";
+  "id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via";
 
-export function toChild(row: ChildRow): CGChildDTO {
+/** `viewerId` is the account the child is being shown to. */
+export function toChild(row: ChildRow, viewerId: string): CGChildDTO {
   return {
     id: row.id,
     firstName: row.first_name,
@@ -41,6 +45,8 @@ export function toChild(row: ChildRow): CGChildDTO {
     schoolConfirmedAt: row.school_confirmed_at,
     searchConsent: row.search_consent,
     supportCode: row.support_code,
+    payoutGuardian: row.guardian_user_id === viewerId,
+    verifiedVia: row.status === "verified" ? (row.verified_via as CGVerifiedVia | null) : null,
   };
 }
 
@@ -76,17 +82,21 @@ export async function findOwnChild(
   firstName: string,
   lastName: string,
 ): Promise<CGChildDTO | null> {
-  const { data, error } = await supabaseAdmin
-    .from("cg_children")
-    .select(CHILD_COLS)
-    .eq("guardian_user_id", userId);
+  // The guardian's own children, and those they joined as an additional guardian.
+  const joined = await supabaseAdmin.from("cg_child_guardians").select("child_id").eq("user_id", userId);
+  if (joined.error) throw new Error(`loading children failed: ${joined.error.message}`);
+  const ids = joined.data.map((r) => r.child_id);
+  const query = supabaseAdmin.from("cg_children").select(CHILD_COLS);
+  const { data, error } = await (ids.length > 0
+    ? query.or(`guardian_user_id.eq.${userId},id.in.(${ids.join(",")})`)
+    : query.eq("guardian_user_id", userId));
   if (error) throw new Error(`loading children failed: ${error.message}`);
   const first = normalizeName(firstName);
   const last = normalizeName(lastName);
   const row = (data ?? []).find(
     (r) => normalizeName(r.first_name) === first && normalizeName(r.last_name) === last,
   );
-  return row ? toChild(row) : null;
+  return row ? toChild(row, userId) : null;
 }
 
 export async function insertChild(
@@ -107,6 +117,9 @@ export async function insertChild(
       first_name: tidyName(firstName),
       last_name: tidyName(lastName),
       status,
+      // The guardian ticked "I am this student's parent or legal guardian" (the server function requires it).
+      guardian_attested_at: new Date().toISOString(),
+      ...(status === "verified" ? { verified_via: "roster", verified_at: new Date().toISOString() } : {}),
       ...(fromRoster ?? {}),
     })
     .select(CHILD_COLS)
@@ -119,7 +132,7 @@ export async function insertChild(
     }
     throw new Error(`insert failed: ${error?.code ?? ""} ${error?.message ?? "no row returned"}`);
   }
-  return toChild(data);
+  return toChild(data, userId);
 }
 
 /** The roster's school and grade for this guardian's own child, when the roster has both. */
@@ -188,7 +201,7 @@ export async function setChildSchool(
     .select(CHILD_COLS)
     .single();
   if (updateError || !updated) throw new Error("We couldn't update the school right now. Please try again.");
-  return { ok: true, child: toChild(updated) };
+  return { ok: true, child: toChild(updated, userId) };
 }
 
 /** "Yes, still correct": records that the guardian confirmed school and grade. Needs both to be set. */
@@ -203,17 +216,97 @@ export async function confirmChildSchool(userId: string, childId: string): Promi
     .select(CHILD_COLS);
   if (error) throw new Error("We couldn't save that right now. Please try again.");
   const row = (data ?? [])[0];
-  return row ? toChild(row) : null;
+  return row ? toChild(row, userId) : null;
 }
 
-/** Approve or reject a pending child. The caller must already be a verified admin. */
+/** A pending child's school, so the caller can check it is one this admin manages. Null when not pending. */
+export async function pendingChildSchool(childId: string): Promise<{ schoolSlug: string | null } | null> {
+  const { data, error } = await supabaseAdmin
+    .from("cg_children")
+    .select("school_slug")
+    .eq("id", childId)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (error) throw new Error("We couldn't load that child. Please try again.");
+  return data ? { schoolSlug: data.school_slug } : null;
+}
+
+export type PendingChildRow = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  guardianEmail: string;
+  schoolSlug: string | null;
+  grade: string | null;
+  createdAt: string;
+};
+
+/** Every pending child. The caller must already be a verified admin and must filter to its own schools. */
+export async function listPendingChildren(): Promise<PendingChildRow[]> {
+  const { data, error } = await supabaseAdmin
+    .from("cg_children")
+    .select("id, first_name, last_name, guardian_email, school_slug, grade, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+  if (error) throw new Error("We couldn't load pending children right now. Please try again.");
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    firstName: r.first_name,
+    lastName: r.last_name,
+    guardianEmail: r.guardian_email,
+    schoolSlug: r.school_slug,
+    grade: r.grade,
+    createdAt: r.created_at,
+  }));
+}
+
+export type AddRosterResult = { ok: true; added: boolean } | { ok: false; reason: "school" };
+
+/**
+ * "Add to private roster": one family who emailed in. When that guardian adds
+ * the child, the usual match verifies it. Returns only whether a row was added.
+ * The caller must already be a verified FanPact admin.
+ */
+export async function addRosterEntry(input: {
+  guardianEmail: string;
+  firstName: string;
+  lastName: string;
+  schoolSlug: string;
+}): Promise<AddRosterResult> {
+  const rows = await loadProgramRows();
+  if (!rows.programs.some((p) => p.slug === input.schoolSlug && p.kind === "school")) return { ok: false, reason: "school" };
+  const email = input.guardianEmail.trim().toLowerCase();
+  const existing = await supabaseAdmin
+    .from("cg_lookup_roster")
+    .select("id")
+    .eq("email_norm", email)
+    .eq("first_norm", normalizeName(input.firstName))
+    .eq("last_norm", normalizeName(input.lastName))
+    .limit(1);
+  if (existing.error) throw new Error("We couldn't save that right now. Please try again.");
+  if (existing.data.length > 0) return { ok: true, added: false };
+  const { error } = await supabaseAdmin.from("cg_lookup_roster").insert({
+    guardian_email: email,
+    child_first_name: tidyName(input.firstName),
+    child_last_name: tidyName(input.lastName),
+    school_slug: input.schoolSlug,
+  });
+  if (error) throw new Error("We couldn't save that right now. Please try again.");
+  return { ok: true, added: true };
+}
+
+/** Approve or reject a pending child. The caller must already be a verified admin of that child's school. */
 export async function decidePendingChild(
   childId: string,
   decision: "verified" | "rejected",
 ): Promise<boolean> {
   const { data, error } = await supabaseAdmin
     .from("cg_children")
-    .update({ status: decision })
+    .update(
+      decision === "verified"
+        ? { status: decision, verified_via: "approval", verified_at: new Date().toISOString() }
+        : { status: decision },
+    )
     .eq("id", childId)
     .eq("status", "pending")
     .select("id");

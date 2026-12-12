@@ -11,7 +11,7 @@ import {
   cgButtonStyle,
 } from "@/components/fanpact/CGAccountUI";
 import { cgDecideChild, cgListPendingChildren } from "@/lib/cg-account.functions";
-import { cgCatalogQuery, cgMyAdminRoleQuery, childSchoolLabel } from "@/lib/cg-account-queries";
+import { cgCatalogQuery, cgMyAdminScopeQuery, childSchoolLabel } from "@/lib/cg-account-queries";
 
 const pendingQuery = queryOptions({
   queryKey: ["cg", "pending-children"],
@@ -32,8 +32,9 @@ export const Route = createFileRoute("/center-grove/_authed/admin/approvals")({
   }),
   // Page-level check only; the server functions check the admin role again themselves.
   beforeLoad: async ({ context }) => {
-    const isAdmin = await context.queryClient.fetchQuery(cgMyAdminRoleQuery(context.userId));
-    if (!isAdmin) throw redirect({ to: "/center-grove/account" });
+    // FanPact admins, and school admins (who see only their own school's children).
+    const scope = await context.queryClient.fetchQuery(cgMyAdminScopeQuery(context.userId));
+    if (!scope.isAdmin && scope.schools.length === 0) throw redirect({ to: "/center-grove/account" });
   },
   loader: async ({ context }) => {
     await Promise.all([
@@ -82,7 +83,7 @@ function ApprovalsPage() {
       width="max-w-3xl"
       eyebrow="Program admin"
       title="Pending children"
-      intro="These guardians typed a name that is on the roster under a different email. Approve to verify the link, or reject it."
+      intro="These guardians had no family code and typed a name that is on the roster under a different email. Approve to verify the link, or reject it. School admins see their own school's children only."
     >
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
       <CGCard>

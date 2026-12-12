@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getCGSchool } from "@/data/center-grove-schools";
 import { CGEF_NAME, normalizeName } from "./cg-account-shared";
 import { CHILD_COLS, toChild } from "./cg-account.server";
+import { isGuardianOf } from "./cg-guardians.server";
 import type { CGChildDTO } from "./cg-account-shared";
 import { CG_PAID_ORDER_STATUSES, CG_STUDENT_ONLY_SLUG, type CGSnapshotChild } from "./cg-schools";
 import {
@@ -141,7 +142,8 @@ async function savedVia(userId: string, childId: string): Promise<CGStudentVia |
 export async function resolveChildTarget(userId: string, childId: string, code: string | null): Promise<boolean> {
   const child = await loadChild(childId);
   if (!child) return false;
-  if (child.guardianUserId === userId) return child.status !== "rejected";
+  // The family's own child: the payout guardian or an additional guardian.
+  if (child.guardianUserId === userId || (await isGuardianOf(userId, childId))) return child.status !== "rejected";
   const access = studentAccess({ child, saved: await savedVia(userId, childId), code });
   if (!access.allowed) return false;
   if (access.changed) {
@@ -227,7 +229,7 @@ export async function setChildConsent(userId: string, childId: string, consent: 
     .select(CHILD_COLS);
   if (error) throw new Error("We couldn't save that just now. Please try again.");
   const row = (data ?? [])[0];
-  return row ? toChild(row) : null;
+  return row ? toChild(row, userId) : null;
 }
 
 /** A new personal link for one child; only that child's old code stops working. */
@@ -244,7 +246,7 @@ export async function regenerateSupportCode(userId: string, childId: string): Pr
     if (error?.code === "23505") continue;
     if (error) throw new Error("We couldn't make a new link just now. Please try again.");
     const row = (data ?? [])[0];
-    return row ? toChild(row) : null;
+    return row ? toChild(row, userId) : null;
   }
   throw new Error("We couldn't make a new link just now. Please try again.");
 }

@@ -113,6 +113,13 @@
       "when": 1797026212752,
       "tag": "0015_cg_drive_counter_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797090283976,
+      "tag": "0016_cg_claim_codes_and_guardians",
+      "breakpoints": true
     }
   ]
 }

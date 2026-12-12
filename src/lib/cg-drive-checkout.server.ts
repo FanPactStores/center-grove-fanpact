@@ -10,6 +10,7 @@ import type { CGDesignationType } from "./cg-account-shared";
 import { loadProgramRows } from "./cg-account.server";
 import { driveCgefShare, driveDesigneeSnapshot, driveSchoolShare, type CGDriveSnapshot, type CGSnapshotChild } from "./cg-schools";
 import { supportedSnapshotChild } from "./cg-students.server";
+import { isGuardianOf } from "./cg-guardians.server";
 import { driveTotals, CG_DRIVE_MINIMUM } from "./cg-drive-list";
 import {
   driveCartAsItems,
@@ -102,12 +103,15 @@ async function designationSnapshot(supabase: Client, userId: string): Promise<Sn
 
   let child: CGSnapshotChild | null = null;
   if (designation?.type === "child" && designation.target_id) {
-    const found = await supabase
-      .from("cg_children")
-      .select("id, first_name, last_name, status, school_slug, share_activity_slug")
-      .eq("id", designation.target_id)
-      .eq("guardian_user_id", userId)
-      .maybeSingle();
+    // The family's own child: this account is the payout guardian or an additional guardian.
+    const own = await isGuardianOf(userId, designation.target_id);
+    const found = own
+      ? await supabase
+          .from("cg_children")
+          .select("id, first_name, last_name, status, school_slug, share_activity_slug")
+          .eq("id", designation.target_id)
+          .maybeSingle()
+      : { data: null, error: null };
     if (found.error) throw new Error("We couldn't confirm your child's designation. Please try again.");
     // Not this family's own child: a student this account supports, re-checked right now.
     child = found.data ?? (await supportedSnapshotChild(userId, designation.target_id));

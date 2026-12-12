@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   decidePendingChild,
+  listPendingChildren,
+  pendingChildSchool,
   findOwnChild,
   getConfirmedEmail,
   insertChild,
@@ -13,6 +15,8 @@ import {
 } from "./cg-account.server";
 import { splitTeamKey, type CGChildDTO } from "./cg-account-shared";
 import { resolveChildTarget } from "./cg-students.server";
+import { canManageSchool, withinScope } from "./cg-claim";
+import { loadAdminScope } from "./cg-claim.server";
 import {
   checkChild,
   confirmChild,
@@ -24,6 +28,8 @@ import {
 const nameInput = z.object({
   firstName: z.string().trim().min(1).max(60),
   lastName: z.string().trim().min(1).max(60),
+  /** "I am this student's parent or legal guardian" must be ticked. */
+  guardianConfirmed: z.literal(true),
 });
 
 const addChildStore: CGAddChildStore = {
@@ -153,36 +159,13 @@ export type CGPendingChild = {
 
 export type CGPendingListResult = { ok: true; children: CGPendingChild[] } | { ok: false };
 
-/** Admin only: children waiting for a program admin to confirm the link. */
+/** Children waiting for an admin to confirm the link: a school admin sees only their own school's. */
 export const cgListPendingChildren = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<CGPendingListResult> => {
-    const { supabase, userId } = context;
-    const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
-      _user_id: userId,
-      _role: "admin",
-    });
-    // A failed check is an error, never a "not admin" answer.
-    if (roleError) throw new Error("We couldn't check your access just now. Please try again.");
-    if (isAdmin !== true) return { ok: false };
-    const { data, error } = await supabase
-      .from("cg_children")
-      .select("id, first_name, last_name, guardian_email, school_slug, grade, created_at")
-      .eq("status", "pending")
-      .order("created_at", { ascending: true });
-    if (error) throw new Error("We couldn't load pending children right now. Please try again.");
-    return {
-      ok: true,
-      children: (data ?? []).map((r) => ({
-        id: r.id,
-        firstName: r.first_name,
-        lastName: r.last_name,
-        guardianEmail: r.guardian_email,
-        schoolSlug: r.school_slug,
-        grade: r.grade,
-        createdAt: r.created_at,
-      })),
-    };
+    const scope = await loadAdminScope(context.supabase, context.userId);
+    if (!scope) return { ok: false };
+    return { ok: true, children: withinScope(scope, await listPendingChildren()) };
   });
 
 const decisionInput = z.object({
@@ -196,12 +179,11 @@ export const cgDecideChild = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => decisionInput.parse(d))
   .handler(async ({ data, context }): Promise<CGDecisionResult> => {
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleError) throw new Error("We couldn't check your access just now. Please try again.");
-    if (isAdmin !== true) return { ok: false };
+    const scope = await loadAdminScope(context.supabase, context.userId);
+    const pending = scope ? await pendingChildSchool(data.childId) : null;
+    // Only FanPact admins and the admins of that child's school may decide.
+    if (!scope || (pending && !canManageSchool(scope, pending.schoolSlug))) return { ok: false };
+    if (!pending) return { ok: true, updated: false };
     const updated = await decidePendingChild(
       data.childId,
       data.decision === "approve" ? "verified" : "rejected",

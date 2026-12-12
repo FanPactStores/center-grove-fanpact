@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      cg_child_guardians: {
+        Row: {
+          child_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          child_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_child_guardians_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "cg_children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cg_children: {
         Row: {
           activities: string[]
@@ -21,6 +51,7 @@ export type Database = {
           first_name: string
           first_norm: string | null
           grade: string | null
+          guardian_attested_at: string | null
           guardian_email: string
           guardian_user_id: string
           id: string
@@ -36,6 +67,8 @@ export type Database = {
           status: string
           support_code: string
           team_slug: string | null
+          verified_at: string | null
+          verified_via: string | null
         }
         ComputedFields: never
         Insert: {
@@ -44,6 +77,7 @@ export type Database = {
           first_name: string
           first_norm?: never
           grade?: string | null
+          guardian_attested_at?: string | null
           guardian_email?: string
           guardian_user_id: string
           id?: string
@@ -59,6 +93,8 @@ export type Database = {
           status?: string
           support_code?: string
           team_slug?: string | null
+          verified_at?: string | null
+          verified_via?: string | null
         }
         Update: {
           activities?: string[]
@@ -66,6 +102,7 @@ export type Database = {
           first_name?: string
           first_norm?: never
           grade?: string | null
+          guardian_attested_at?: string | null
           guardian_email?: string
           guardian_user_id?: string
           id?: string
@@ -81,8 +118,130 @@ export type Database = {
           status?: string
           support_code?: string
           team_slug?: string | null
+          verified_at?: string | null
+          verified_via?: string | null
         }
         Relationships: []
+      }
+      cg_claim_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cg_claim_batches: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_demo: boolean
+          label: string
+          school_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_demo?: boolean
+          label: string
+          school_slug: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_demo?: boolean
+          label?: string
+          school_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_claim_batches_school_slug_fkey"
+            columns: ["school_slug"]
+            isOneToOne: false
+            referencedRelation: "cg_programs"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      cg_claim_codes: {
+        Row: {
+          batch_id: string
+          child_id: string | null
+          claimed_at: string | null
+          claimed_by_user: string | null
+          code: string
+          created_at: string
+          is_demo: boolean
+          replaced_by: string | null
+          school_slug: string
+          status: string
+          voided_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          child_id?: string | null
+          claimed_at?: string | null
+          claimed_by_user?: string | null
+          code: string
+          created_at?: string
+          is_demo?: boolean
+          replaced_by?: string | null
+          school_slug: string
+          status?: string
+          voided_at?: string | null
+        }
+        Update: {
+          batch_id?: string
+          child_id?: string | null
+          claimed_at?: string | null
+          claimed_by_user?: string | null
+          code?: string
+          created_at?: string
+          is_demo?: boolean
+          replaced_by?: string | null
+          school_slug?: string
+          status?: string
+          voided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_claim_codes_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "cg_claim_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cg_claim_codes_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "cg_children"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cg_claim_codes_school_slug_fkey"
+            columns: ["school_slug"]
+            isOneToOne: false
+            referencedRelation: "cg_programs"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       cg_designations: {
         Row: {
@@ -529,6 +688,48 @@ export type Database = {
         }
         Relationships: []
       }
+      cg_guardian_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          child_id: string
+          created_at: string
+          email: string
+          expires_at: string
+          invited_by: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          child_id: string
+          created_at?: string
+          email?: string
+          expires_at: string
+          invited_by: string
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          child_id?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          invited_by?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_guardian_invites_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "cg_children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cg_lookup_roster: {
         Row: {
           child_first_name: string
@@ -620,6 +821,42 @@ export type Database = {
           stripe_account_id?: string | null
         }
         Relationships: []
+      }
+      cg_school_admins: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string
+          email_norm: string | null
+          id: string
+          school_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email: string
+          email_norm?: never
+          id?: string
+          school_slug: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          email_norm?: never
+          id?: string
+          school_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cg_school_admins_school_slug_fkey"
+            columns: ["school_slug"]
+            isOneToOne: false
+            referencedRelation: "cg_programs"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       cg_section_benchmarks: {
         Row: {
@@ -800,6 +1037,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cg_claim_batch_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          batch_id: string
+          n: number
+          status: string
+        }[]
+      }
       cg_essentials_photo_metadata: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -815,6 +1060,10 @@ export type Database = {
         }[]
       }
       cg_is_demo_email: { Args: { _email: string }; Returns: boolean }
+      cg_my_admin_schools: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       cg_new_support_code: { Args: Record<PropertyKey, never>; Returns: string }
       cg_replace_drive_products: { Args: { _rows: Json }; Returns: number }
       has_role: {

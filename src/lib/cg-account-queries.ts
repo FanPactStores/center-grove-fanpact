@@ -8,6 +8,7 @@ import {
   type CGChildStatus,
   type CGDesignationDTO,
   type CGDesignationType,
+  type CGVerifiedVia,
 } from "./cg-account-shared";
 import { cgAdminRoleQuery } from "./cg-admin-role";
 import type { CGPersonLike } from "./cg-designation";
@@ -98,6 +99,31 @@ export const cgMyAdminRoleQuery = (userId: string) =>
     return data === true;
   });
 
+export type CGMyAdminScope = { isAdmin: boolean; schools: string[] };
+
+/**
+ * Live "what may this account manage?" check: FanPact admin, and the schools it
+ * is a school admin of. Same freshness rules as cgMyAdminRoleQuery: per account,
+ * never cached, and a failed check is an error. Display only.
+ */
+export const cgMyAdminScopeQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["cg", "admin-scope", userId],
+    queryFn: async (): Promise<CGMyAdminScope> => {
+      const [role, schools] = await Promise.all([
+        supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+        supabase.rpc("cg_my_admin_schools"),
+      ]);
+      if (role.error || schools.error) throw new Error("We couldn't check your access just now. Please try again.");
+      return { isAdmin: role.data === true, schools: schools.data ?? [] };
+    },
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
+  });
+
 /** The signed-in guardian's own account data. */
 export const cgMeQuery = queryOptions({
   queryKey: ["cg", "me"],
@@ -105,13 +131,19 @@ export const cgMeQuery = queryOptions({
     const { data: auth } = await supabase.auth.getUser();
     const user = auth.user;
     if (!user) throw new Error("Please sign in again.");
+    // Children this account joined as an additional guardian.
+    const joined = await supabase.from("cg_child_guardians").select("child_id").eq("user_id", user.id);
+    if (joined.error) throw new Error(joined.error.message);
+    const joinedIds = joined.data.map((r) => r.child_id);
+    const childRows = supabase
+      .from("cg_children")
+      .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code, guardian_user_id, verified_via");
     const [children, designation, students] = await Promise.all([
-      supabase
-        .from("cg_children")
-        .select("id, first_name, last_name, status, school_slug, grade, activities, share_activity_slug, school_confirmed_at, search_consent, support_code")
-        // Admins can read every child; the dashboard only ever shows the guardian's own.
-        .eq("guardian_user_id", user.id)
-        .order("created_at", { ascending: true }),
+      // Admins can read every child; the dashboard only ever shows the guardian's own.
+      (joinedIds.length > 0
+        ? childRows.or(`guardian_user_id.eq.${user.id},id.in.(${joinedIds.join(",")})`)
+        : childRows.eq("guardian_user_id", user.id)
+      ).order("created_at", { ascending: true }),
       supabase.from("cg_designations").select("type, target_id").eq("user_id", user.id).maybeSingle(),
       // Optional: a failed read hides the saved students instead of breaking the account.
       cgMyStudents().catch((): CGStudentDTO[] => []),
@@ -136,6 +168,8 @@ export const cgMeQuery = queryOptions({
         schoolConfirmedAt: r.school_confirmed_at,
         searchConsent: r.search_consent,
         supportCode: r.support_code,
+        payoutGuardian: r.guardian_user_id === user.id,
+        verifiedVia: r.status === "verified" ? (r.verified_via as CGVerifiedVia | null) : null,
       })),
       students,
       designation: designation.data

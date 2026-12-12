@@ -7,6 +7,8 @@ import { CGAccountProblem, CGCard, CGNotice, CGPageShell } from "@/components/fa
 import { cgMyAdminRoleQuery } from "@/lib/cg-account-queries";
 import { CG_DEMO_EMAIL_PREFIX, CG_DEMO_KIND_LABEL, type CGDemoKind, type CGDemoSummary } from "@/lib/cg-demo";
 import { cgDemoDataSummary, cgResetDemoData } from "@/lib/cg-demo.functions";
+import { claimLink, formatClaimCode } from "@/lib/cg-claim";
+import { cgCreateDemoClaimCodes, cgDemoClaimCodes } from "@/lib/cg-claim.functions";
 
 export const Route = createFileRoute("/center-grove/_authed/admin/demo")({
   head: () => ({
@@ -34,7 +36,7 @@ function DemoAdminNotFound() {
   return <CGAccountProblem message="We couldn't find that page." />;
 }
 
-const ROWS: CGDemoKind[] = ["children", "teamChanges", "savedStudents", "designations", "driveLists", "driveOrders"];
+const ROWS: CGDemoKind[] = ["children", "claimCodes", "teamChanges", "savedStudents", "designations", "driveLists", "driveOrders"];
 const summaryKey = ["cg", "demo-summary"] as const;
 
 function Counts({ summary }: { summary: CGDemoSummary }) {
@@ -78,8 +80,20 @@ function DemoAdminPage() {
     onSettled: () => {
       setConfirming(false);
       void summary.refetch();
+      void demoCodes.refetch();
     },
   });
+
+  const loadCodes = useServerFn(cgDemoClaimCodes);
+  const makeCodes = useServerFn(cgCreateDemoClaimCodes);
+  const demoCodes = useQuery({ queryKey: ["cg", "demo-claim-codes"], queryFn: () => loadCodes(), staleTime: 0, gcTime: 0 });
+  const createCodes = useMutation({
+    mutationFn: () => makeCodes(),
+    onMutate: () => setError(null),
+    onError: (e) => setError(e instanceof Error && e.message ? e.message : "Something went wrong. Please try again."),
+    onSettled: () => void demoCodes.refetch(),
+  });
+  const codeSchools = demoCodes.data?.ok ? demoCodes.data.schools : null;
 
   const current = summary.data?.ok ? summary.data.summary : null;
 
@@ -115,9 +129,44 @@ function DemoAdminPage() {
         )}
       </CGCard>
 
+      <CGCard title="Demo family codes">
+        <p className="text-sm text-muted-foreground">
+          Ten codes per school that work for demo accounts only. A reset puts used ones back to unused.
+        </p>
+        {demoCodes.isPending ? <p className="mt-3 text-sm text-muted-foreground">Loading…</p> : null}
+        {codeSchools && codeSchools.some((s) => s.codes.length === 0) ? (
+          <Button className="mt-4" variant="outline" disabled={createCodes.isPending} onClick={() => createCodes.mutate()}>
+            {createCodes.isPending ? "Creating…" : "Create demo codes"}
+          </Button>
+        ) : null}
+        {codeSchools ? (
+          <div className="mt-4 space-y-4" data-testid="cg-demo-codes">
+            {codeSchools
+              .filter((s) => s.codes.length > 0)
+              .map((school) => (
+                <div key={school.schoolSlug}>
+                  <h3 className="text-sm font-semibold">{school.schoolName}</h3>
+                  <ul className="mt-1 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+                    {school.codes.map((c) => (
+                      <li key={c.code} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                        <a href={claimLink(c.code)} className="font-mono underline" data-testid="cg-demo-code">
+                          {formatClaimCode(c.code)}
+                        </a>
+                        <span className={c.status === "claimed" ? "font-semibold" : "text-muted-foreground"}>
+                          {c.status === "claimed" ? "Used" : "Unused"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+          </div>
+        ) : null}
+      </CGCard>
+
       <CGCard title="Reset demo data">
         <p className="text-sm text-muted-foreground">
-          Deletes the children (with their school selections), team changes, designations, saved drive lists and drive orders of demo accounts only, so the
+          Deletes the children (with their school selections), team changes, designations, saved drive lists and drive orders of demo accounts only, and puts used demo family codes back to unused, so the
           demo can be run again from the start. Demo logins and the roster are kept. Real accounts are never touched.
         </p>
         {confirming ? (

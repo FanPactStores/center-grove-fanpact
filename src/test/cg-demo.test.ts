@@ -71,8 +71,8 @@ describe("Center Grove: Reset demo data", () => {
     const { store, tables } = memoryStore();
     const result = await resetDemoData(store);
     expect(result.accounts).toBe(2);
-    expect(result.counts).toEqual({ teamChanges: 4, savedStudents: 4, children: 4, designations: 4, driveLists: 4, driveOrders: 4 });
-    expect(result.total).toBe(24);
+    expect(result.counts).toEqual({ teamChanges: 4, savedStudents: 4, children: 4, claimCodes: 4, designations: 4, driveLists: 4, driveOrders: 4 });
+    expect(result.total).toBe(28);
     for (const kind of CG_DEMO_KINDS) {
       expect(tables[kind].some((r) => r.owner.startsWith("demo-"))).toBe(false);
     }
@@ -105,7 +105,7 @@ describe("Center Grove: Reset demo data", () => {
     const result = await resetDemoData(store);
     expect(result).toEqual({
       accounts: 0,
-      counts: { teamChanges: 0, savedStudents: 0, children: 0, designations: 0, driveLists: 0, driveOrders: 0 },
+      counts: { teamChanges: 0, savedStudents: 0, children: 0, claimCodes: 0, designations: 0, driveLists: 0, driveOrders: 0 },
       total: 0,
     });
     expect(calls).toHaveLength(0);
@@ -117,6 +117,17 @@ describe("Center Grove: Reset demo data", () => {
     await resetDemoData(store);
     const order = calls.map((c) => c.kind);
     expect(order.indexOf("teamChanges")).toBeLessThan(order.indexOf("children"));
+  });
+
+  it("un-claims demo family codes after their children are removed", async () => {
+    const { store, tables, calls } = memoryStore();
+    const result = await resetDemoData(store);
+    expect(result.counts.claimCodes).toBe(4);
+    expect(tables.claimCodes.some((r) => r.owner.startsWith("demo-"))).toBe(false);
+    // Codes used by real accounts are never touched.
+    expect(tables.claimCodes.filter((r) => r.owner.startsWith("real-"))).toHaveLength(10);
+    const order = calls.map((c) => c.kind);
+    expect(order.indexOf("children")).toBeLessThan(order.indexOf("claimCodes"));
   });
 
   it("a second reset removes nothing", async () => {

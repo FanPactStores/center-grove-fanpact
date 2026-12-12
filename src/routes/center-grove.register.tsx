@@ -9,12 +9,19 @@ import { useCGSession } from "@/lib/cg-auth";
 import { tidyName } from "@/lib/cg-account-shared";
 import { parseHouseholdHint } from "@/lib/cg-drive-list";
 import { CG_EMAIL_CONFIRMATION_URL } from "@/lib/cg-email-confirmation";
+import { parseClaimCode } from "@/lib/cg-claim";
+import { parseInviteToken } from "@/lib/cg-guardians";
 
-type RegisterSearch = { adults?: number; children?: number };
+type RegisterSearch = { adults?: number; children?: number; claim?: string; invite?: string };
 
 export const Route = createFileRoute("/center-grove/register")({
   // adults/children arrive from "Build my list"; they are kept with the new account.
-  validateSearch: (search: Record<string, unknown>): RegisterSearch => parseHouseholdHint(search) ?? {},
+  // A family code or guardian invite is kept too, so it survives the confirmation email.
+  validateSearch: (search: Record<string, unknown>): RegisterSearch => {
+    const claim = parseClaimCode(search["claim"]);
+    const invite = parseInviteToken(search["invite"]);
+    return { ...(parseHouseholdHint(search) ?? {}), ...(claim ? { claim } : {}), ...(invite ? { invite } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Create an account — Center Grove × FanPact" },
@@ -31,10 +38,11 @@ export const Route = createFileRoute("/center-grove/register")({
 function RegisterPage() {
   const navigate = useNavigate();
   const { ready, session } = useCGSession();
-  const hint = Route.useSearch();
+  const { claim, invite, ...hint } = Route.useSearch();
   const hasHint = hint.adults !== undefined || hint.children !== undefined;
+  const carried = { ...(claim ? { claim } : {}), ...(invite ? { invite } : {}) };
   // Back to the list that sent them here, with the same numbers.
-  const signInSearch = hasHint ? { next: "pantry-drive" as const, ...hint } : {};
+  const signInSearch = { ...(hasHint ? { next: "pantry-drive" as const, ...hint } : {}), ...carried };
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -62,7 +70,13 @@ function RegisterPage() {
       password,
       options: {
         emailRedirectTo: CG_EMAIL_CONFIRMATION_URL,
-        data: { first_name: first, last_name: last, ...(hasHint ? { cg_household: hint } : {}) },
+        data: {
+          first_name: first,
+          last_name: last,
+          ...(hasHint ? { cg_household: hint } : {}),
+          ...(claim ? { cg_claim_code: claim } : {}),
+          ...(invite ? { cg_guardian_invite: invite } : {}),
+        },
       },
     });
     setBusy(false);

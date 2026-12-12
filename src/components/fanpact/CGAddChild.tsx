@@ -4,32 +4,51 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 import { cgCheckChild, cgConfirmChild } from "@/lib/cg-account.functions";
 import type { CGCatalog } from "@/lib/cg-account-queries";
 import { tidyName, type CGChildDTO } from "@/lib/cg-account-shared";
+import {
+  CG_CLAIM_LIMITED_MESSAGE,
+  CG_CLAIM_PROBLEM_MESSAGE,
+  CG_NO_CODE_HINT,
+  formatClaimCode,
+  isClaimCode,
+  normalizeClaimCode,
+} from "@/lib/cg-claim";
+import { cgClaimChild } from "@/lib/cg-claim.functions";
+import { clearClaimCode } from "@/lib/cg-claim-store";
+import { CG_GRADES, gradeLabel } from "@/lib/cg-schools";
 import { CGNotice, cgButtonStyle } from "./CGAccountUI";
-import { CGChildSchoolForm } from "./CGChildSchoolForm";
+import { CGChildSchoolForm, cgSelectClass } from "./CGChildSchoolForm";
 import { CGChildConsent } from "./CGStudents";
 
 const PENDING_MESSAGE =
   "Thanks! A program admin will confirm this link. Contributions are saved in the meantime.";
+export const CG_GUARDIAN_CHECKBOX = "I am this student's parent or legal guardian";
 
 type Phase =
-  | { k: "form"; note?: string }
+  | { k: "code"; note?: string }
+  | { k: "nocode"; note?: string }
   | { k: "confirm"; firstName: string; lastName: string }
   | { k: "school"; child: CGChildDTO; note: string }
   | { k: "none" };
 
 /**
- * "Add your child": the guardian types a name, the server checks the private
- * roster, and only the name the guardian typed is ever shown back.
+ * "Add your child". The main way is the family code from the school: a valid,
+ * unused code verifies the child at once and sets the school. "I don't have a
+ * code" keeps the name check against the private roster, where only the name
+ * the guardian typed is ever shown back.
  */
 export function CGAddChild({
   catalog,
+  initialCode,
   onChildSaved,
   onDone,
 }: {
   catalog: CGCatalog;
+  /** A code from a claim link, already filled in. */
+  initialCode?: string;
   /** Called as soon as a child is on the account (verified or pending). */
   onChildSaved?: (child: CGChildDTO) => void;
   /** Called once the guardian has saved this child's school. */
@@ -38,11 +57,16 @@ export function CGAddChild({
   const queryClient = useQueryClient();
   const check = useServerFn(cgCheckChild);
   const confirm = useServerFn(cgConfirmChild);
+  const claim = useServerFn(cgClaimChild);
 
+  const [code, setCode] = useState(initialCode ? formatClaimCode(initialCode) : "");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [phase, setPhase] = useState<Phase>({ k: "form" });
+  const [grade, setGrade] = useState("");
+  const [guardian, setGuardian] = useState(false);
+  const [phase, setPhase] = useState<Phase>({ k: "code" });
   const [error, setError] = useState<string | null>(null);
+  const [codeProblem, setCodeProblem] = useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["cg", "me"] });
   // The request itself failed (no answer from the server). What was typed stays in place for a retry.
@@ -61,10 +85,42 @@ export function CGAddChild({
     void refresh();
     onChildSaved?.(child);
   };
+  const clear = () => {
+    setError(null);
+    setCodeProblem(null);
+  };
+
+  const claimMutation = useMutation({
+    mutationFn: (input: { code: string; firstName: string; lastName: string; grade: string }) =>
+      claim({ data: { ...input, guardianConfirmed: true } }),
+    onMutate: clear,
+    onError: fail,
+    onSuccess: (result) => {
+      if (result.outcome === "verified") {
+        // The code is used up: forget it here and on the account.
+        clearClaimCode();
+        void supabase.auth.updateUser({ data: { cg_claim_code: null } });
+        setCode("");
+        saved(result.child, `${result.child.firstName} ${result.child.lastName} is verified and linked to your account.`);
+      } else if (result.outcome === "exists") {
+        saved(result.child, `${result.child.firstName} ${result.child.lastName} is already verified on your account. Your code was not used.`);
+      } else if (result.outcome === "invalid") {
+        setCodeProblem(
+          `${CG_CLAIM_PROBLEM_MESSAGE[result.reason]}${
+            result.attemptsLeft > 0 ? "" : " That was your last try for the next 15 minutes."
+          }`,
+        );
+      } else if (result.outcome === "limited") setCodeProblem(CG_CLAIM_LIMITED_MESSAGE);
+      else if (result.outcome === "grade") {
+        setError("The school this code is for doesn't teach that grade. Check the grade and try again. Your code was not used.");
+      } else if (result.outcome === "error") setError(result.message);
+      else setError("Please confirm your email address first, then try again.");
+    },
+  });
 
   const checkMutation = useMutation({
-    mutationFn: (input: { firstName: string; lastName: string }) => check({ data: input }),
-    onMutate: () => setError(null),
+    mutationFn: (input: { firstName: string; lastName: string }) => check({ data: { ...input, guardianConfirmed: true } }),
+    onMutate: clear,
     onError: fail,
     onSuccess: (result, input) => {
       if (result.outcome === "match") setPhase({ k: "confirm", ...input });
@@ -78,8 +134,8 @@ export function CGAddChild({
   });
 
   const confirmMutation = useMutation({
-    mutationFn: (input: { firstName: string; lastName: string }) => confirm({ data: input }),
-    onMutate: () => setError(null),
+    mutationFn: (input: { firstName: string; lastName: string }) => confirm({ data: { ...input, guardianConfirmed: true } }),
+    onMutate: clear,
     onError: fail,
     onSuccess: (result) => {
       if (result.outcome === "saved") {
@@ -95,57 +151,157 @@ export function CGAddChild({
     },
   });
 
-  const reset = (note?: string) => {
+  const reset = (next: Phase = { k: "code" }) => {
     setFirstName("");
     setLastName("");
-    setError(null);
-    setPhase(note ? { k: "form", note } : { k: "form" });
+    setGrade("");
+    setGuardian(false);
+    clear();
+    setPhase(next);
+  };
+  const noCode = () => {
+    clear();
+    setPhase({ k: "nocode" });
   };
 
-  const submit = (e: FormEvent) => {
+  const name = () => ({ firstName: tidyName(firstName), lastName: tidyName(lastName) });
+
+  const submitCode = (e: FormEvent) => {
     e.preventDefault();
-    const input = { firstName: tidyName(firstName), lastName: tidyName(lastName) };
-    if (!input.firstName || !input.lastName) {
-      setError("Enter your child's first and last name.");
+    clear();
+    const input = name();
+    if (!isClaimCode(code)) {
+      setCodeProblem("A family code has 8 letters and numbers, like ABCD-2345. Check it against your school's letter.");
       return;
     }
+    if (!input.firstName || !input.lastName) return setError("Enter your child's first and last name.");
+    if (!grade) return setError("Choose your child's grade.");
+    if (!guardian) return setError(`Please tick "${CG_GUARDIAN_CHECKBOX}".`);
+    claimMutation.mutate({ code: normalizeClaimCode(code), ...input, grade });
+  };
+
+  const submitName = (e: FormEvent) => {
+    e.preventDefault();
+    clear();
+    const input = name();
+    if (!input.firstName || !input.lastName) return setError("Enter your child's first and last name.");
+    if (!guardian) return setError(`Please tick "${CG_GUARDIAN_CHECKBOX}".`);
     checkMutation.mutate(input);
   };
 
+  const nameFields = (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-1.5">
+        <Label htmlFor="cg-child-first">Child's first name</Label>
+        <Input
+          id="cg-child-first"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          maxLength={60}
+          autoComplete="off"
+          required
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="cg-child-last">Child's last name</Label>
+        <Input
+          id="cg-child-last"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          maxLength={60}
+          autoComplete="off"
+          required
+        />
+      </div>
+    </div>
+  );
+  const guardianBox = (
+    <label className="flex min-h-9 cursor-pointer items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-1" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} required />
+      <span>{CG_GUARDIAN_CHECKBOX}</span>
+    </label>
+  );
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-testid="cg-add-child">
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
 
-      {phase.k === "form" && (
-        <form onSubmit={submit} className="space-y-4">
+      {phase.k === "code" && (
+        <form onSubmit={submitCode} className="space-y-4" noValidate>
           {phase.note ? <CGNotice>{phase.note}</CGNotice> : null}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="cg-child-first">Child's first name</Label>
-              <Input
-                id="cg-child-first"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                maxLength={60}
-                autoComplete="off"
-                required
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="cg-child-last">Child's last name</Label>
-              <Input
-                id="cg-child-last"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                maxLength={60}
-                autoComplete="off"
-                required
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="cg-claim-code">Enter the family code from your school</Label>
+            <Input
+              id="cg-claim-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              maxLength={20}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="XXXX-XXXX"
+              className="font-mono tracking-widest uppercase"
+              aria-describedby="cg-claim-code-help"
+            />
+            <p id="cg-claim-code-help" className="text-xs text-muted-foreground">
+              It's on the letter or card from your school office. One code per child.
+            </p>
           </div>
-          <Button type="submit" disabled={checkMutation.isPending} style={cgButtonStyle}>
-            {checkMutation.isPending ? "Checking…" : "Find my child"}
-          </Button>
+          {codeProblem ? (
+            <CGNotice tone="error">
+              <p>{codeProblem}</p>
+              <p className="mt-1">{CG_NO_CODE_HINT}</p>
+            </CGNotice>
+          ) : null}
+          {nameFields}
+          <div className="space-y-1.5">
+            <Label htmlFor="cg-child-grade">Grade</Label>
+            <select id="cg-child-grade" value={grade} onChange={(e) => setGrade(e.target.value)} className={cgSelectClass}>
+              <option value="">Choose a grade</option>
+              {CG_GRADES.map((g) => (
+                <option key={g} value={g}>
+                  {gradeLabel(g)}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">Your code sets the school.</p>
+          </div>
+          {guardianBox}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={claimMutation.isPending} style={cgButtonStyle}>
+              {claimMutation.isPending ? "Checking…" : "Link my child"}
+            </Button>
+            <Button type="button" variant="link" className="px-0" onClick={noCode}>
+              I don't have a code
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {phase.k === "nocode" && (
+        <form onSubmit={submitName} className="space-y-4" noValidate>
+          {phase.note ? <CGNotice>{phase.note}</CGNotice> : null}
+          <p className="text-sm text-muted-foreground">
+            No code? Type your child's name exactly as the school has it and we'll check it against the school's list.
+          </p>
+          {nameFields}
+          {guardianBox}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={checkMutation.isPending} style={cgButtonStyle}>
+              {checkMutation.isPending ? "Checking…" : "Find my child"}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              className="px-0"
+              onClick={() => {
+                clear();
+                setPhase({ k: "code" });
+              }}
+            >
+              I have a family code
+            </Button>
+          </div>
         </form>
       )}
 
@@ -167,7 +323,7 @@ export function CGAddChild({
             <Button
               variant="outline"
               disabled={confirmMutation.isPending}
-              onClick={() => reset("No problem — nothing was added.")}
+              onClick={() => reset({ k: "nocode", note: "No problem — nothing was added." })}
             >
               No
             </Button>
@@ -184,7 +340,7 @@ export function CGAddChild({
             </a>{" "}
             with your child's name and school.
           </CGNotice>
-          <Button variant="outline" onClick={() => reset()}>
+          <Button variant="outline" onClick={() => reset({ k: "nocode" })}>
             Try another name
           </Button>
         </div>
@@ -193,17 +349,35 @@ export function CGAddChild({
       {phase.k === "school" && (
         <div className="space-y-4">
           <CGNotice tone={phase.child.status === "verified" ? "success" : "info"}>{phase.note}</CGNotice>
-          <CGChildConsent child={phase.child} />
-          <p className="text-sm font-semibold">Which school does {phase.child.firstName} attend?</p>
-          <CGChildSchoolForm
-            catalog={catalog}
-            child={phase.child}
-            onSaved={() => {
-              void refresh();
-              reset();
-              onDone?.();
-            }}
-          />
+          {phase.child.payoutGuardian ? (
+            <>
+              <CGChildConsent child={phase.child} />
+              <p className="text-sm font-semibold">
+                {phase.child.schoolSlug
+                  ? `Check ${phase.child.firstName}'s school and choose where the school share goes:`
+                  : `Which school does ${phase.child.firstName} attend?`}
+              </p>
+              <CGChildSchoolForm
+                catalog={catalog}
+                child={phase.child}
+                onSaved={() => {
+                  void refresh();
+                  reset();
+                  onDone?.();
+                }}
+              />
+            </>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                reset();
+                onDone?.();
+              }}
+            >
+              Done
+            </Button>
+          )}
         </div>
       )}
     </div>

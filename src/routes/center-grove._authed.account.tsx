@@ -16,12 +16,13 @@ import { CGDesignationForm } from "@/components/fanpact/CGDesignationForm";
 import { CGDriveOrders } from "@/components/fanpact/CGDriveOrders";
 import { CGChildSchoolForm } from "@/components/fanpact/CGChildSchoolForm";
 import { CGChildConsent, CGChildSharing, CGStudentPicker } from "@/components/fanpact/CGStudents";
+import { CGChildGuardians } from "@/components/fanpact/CGGuardians";
 import { useCGDesignation } from "@/lib/cg-designation-hooks";
 import { cgConfirmChildSchool } from "@/lib/cg-account.functions";
 import {
   cgCatalogQuery,
   cgMeQuery,
-  cgMyAdminRoleQuery,
+  cgMyAdminScopeQuery,
   CGEF_NAME,
   childSchoolLabel,
   childShareLabel,
@@ -74,7 +75,9 @@ function AccountPage() {
   const { data: catalog } = useSuspenseQuery(cgCatalogQuery);
   const { data: me } = useSuspenseQuery(cgMeQuery);
   // Checked live on every visit and sign-in, never taken from an earlier answer.
-  const { data: isAdmin } = useQuery(cgMyAdminRoleQuery(me.userId));
+  const { data: adminScope } = useQuery(cgMyAdminScopeQuery(me.userId));
+  const isAdmin = adminScope?.isAdmin;
+  const isSchoolAdmin = adminScope !== undefined && !adminScope.isAdmin && adminScope.schools.length > 0;
   const [editingDesignation, setEditingDesignation] = useState(false);
   const [designationSaved, setDesignationSaved] = useState(false);
   const [addingChild, setAddingChild] = useState(false);
@@ -97,10 +100,26 @@ function AccountPage() {
         <Link to="/center-grove/pantry-drive" className="mr-auto text-sm font-semibold underline">
           My Pantry Drive list
         </Link>
+        {isSchoolAdmin ? (
+          <>
+            <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">
+              Review pending children
+            </Link>
+            <Link to="/center-grove/admin/claim-codes" className="text-sm font-semibold underline">
+              Family codes
+            </Link>
+          </>
+        ) : null}
         {isAdmin === true ? (
           <>
             <Link to="/center-grove/admin/approvals" className="text-sm font-semibold underline">
               Review pending children
+            </Link>
+            <Link to="/center-grove/admin/claim-codes" className="text-sm font-semibold underline">
+              Family codes
+            </Link>
+            <Link to="/center-grove/admin/roster" className="text-sm font-semibold underline">
+              Private roster
             </Link>
             <Link to="/center-grove/admin/drive-products" className="text-sm font-semibold underline">
               Pantry Drive products
@@ -268,7 +287,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
             </div>
           ) : null}
         </div>
-        {!editing && child.status !== "rejected" ? (
+        {!editing && child.status !== "rejected" && child.payoutGuardian ? (
           <Button
             variant="outline"
             size="sm"
@@ -292,7 +311,7 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
           This link wasn't approved. Email info@fanpact.net if you think that's a mistake.
         </p>
       ) : null}
-      {due && !editing ? (
+      {due && !editing && child.payoutGuardian ? (
         <CGNotice>
           <div className="space-y-2" data-testid="cg-school-reminder">
             <p className="font-semibold">{CG_SCHOOL_REMINDER}</p>
@@ -318,7 +337,8 @@ function ChildRow({ child, catalog }: { child: CGChildDTO; catalog: CGCatalog })
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
       {/* The personal link is for verified children; consent can be given while a child is still pending. */}
       {child.status === "verified" ? <CGChildSharing child={child} /> : null}
-      {child.status === "pending" ? <CGChildConsent child={child} /> : null}
+      {child.status === "verified" ? <CGChildGuardians child={child} /> : null}
+      {child.status === "pending" && child.payoutGuardian ? <CGChildConsent child={child} /> : null}
       {editing ? (
         <CGChildSchoolForm
           catalog={catalog}

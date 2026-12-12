@@ -47,6 +47,8 @@ function memoryStore(emails: Record<string, string | null>) {
         schoolConfirmedAt: null,
         searchConsent: false,
         supportCode: `CODE${saved.length + 1}`,
+        payoutGuardian: true,
+        verifiedVia: status === "verified" ? "roster" : null,
       };
       saved.push(child);
       return child;

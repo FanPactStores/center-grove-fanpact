@@ -356,12 +356,12 @@ export function CGChildSharing({ child }: { child: CGChildDTO }) {
 
   return (
     <div className="space-y-4 rounded-md border border-border p-3" data-testid="cg-child-sharing">
-      <CGChildConsent child={child} />
+      {child.payoutGuardian ? <CGChildConsent child={child} /> : null}
       <div className="space-y-2">
         <Label htmlFor={`cg-share-${child.id}`}>Share with family</Label>
         <p className="text-xs text-muted-foreground">
           {child.firstName}'s personal link. Anyone who opens it supports {child.firstName} when they shop, whether or
-          not the box above is ticked.
+          not {child.firstName} can be found by name.
         </p>
         <Input id={`cg-share-${child.id}`} readOnly value={link} onFocus={(e) => e.target.select()} className="font-mono text-xs" />
         <div className="flex flex-wrap gap-2">
@@ -379,6 +379,7 @@ export function CGChildSharing({ child }: { child: CGChildDTO }) {
             type="button"
             variant="ghost"
             size="sm"
+            className={child.payoutGuardian ? "" : "hidden"}
             disabled={newLink.isPending}
             onClick={() => {
               if (
@@ -396,7 +397,7 @@ export function CGChildSharing({ child }: { child: CGChildDTO }) {
         </div>
       </div>
       {error ? <CGNotice tone="error">{error}</CGNotice> : null}
-      <div className="text-sm" data-testid="cg-child-supporters">
+      <div className={child.payoutGuardian ? "text-sm" : "hidden"} data-testid="cg-child-supporters">
         <p className="font-semibold">
           Supporters: {summary?.count ?? 0}
           <span className="font-normal text-muted-foreground"> · {usd(summary?.total ?? 0)} contributed</span>
