@@ -32,14 +32,14 @@
 - "Reset demo data" is `resetDemoData(store)` in `src/lib/cg-demo.ts` (tested; real store in `cg-demo.server.ts`); only `demoAccountIds` decides whose rows go; never logins or roster rows.
 - Schools and leagues share `cg_programs` (`kind`) and `cg_teams` (activities carry a `category`). `src/data/center-grove-schools.ts` is the public copy (the seed migration was generated from it; change both together). One template each (`center-grove.schools.$school.index.tsx`, `.$activity.tsx`); `center-grove.$schoolCode.tsx` redirects short links. Why: the tables are for signed-in families only; no page file per school.
 - School rules (grades, school choice, August confirmation, designee snapshot, remittance) are the pure functions in `src/lib/cg-schools.ts` (tested); checkout and remittance only call them.
-- A child's school fields are written only by `setChildSchool` / `confirmChildSchool`; `cg_children.program_slug` / `team_slug` and `cg_team_changes` are retired. Roster school and grade reach a child only on a verified match. Why: a pending child must learn nothing from another family's roster entry.
+- A child's school fields are written only by `setChildSchool` / `confirmChildSchool` (or a claim code); `program_slug` / `team_slug` / `cg_team_changes` are retired. Roster school and grade reach a child only on a verified match.
 - Remittance reads orders only after an admin check, filtering `is_demo = false` in the query and in `remittanceReport`.
 - A route with child routes renders `<Outlet />` or is an `.index.tsx` file.
 - One CG designation: Designate calls `useCGDesignation().set`, never `useDesignation("center-grove").set`; rules live in `src/lib/cg-designation.ts` (tested). Why: bar and orders agree.
 - A school's General activity keeps slug `general`; name it via `cgActivityDisplayName` and show browser-saved designations via `cgCurrentDesignation`. Why: renames must reach old data.
 - CG home essentials tiles: `CGEverydayEssentialsGrid` + tested `essentialsTileCells`.
 - CGEF: no designation = type `alliance`; chosen = program `cgef` (kind `foundation`). Rules: `driveDesigneeSnapshot`, `driveShares`, `cgefRemittance` (tested).
-- Supporting a student: rules in `src/lib/cg-students.ts` (tested); its tables are server-only; a supporter's browser gets only `CGStudentDTO`, never a last name or activity. Non-own child: `resolveChildTarget` / `supportedSnapshotChild`.
+- Supporting a student: rules in `src/lib/cg-students.ts` (tested); tables server-only; a supporter's browser gets only `CGStudentDTO`. Non-own child: `resolveChildTarget` / `supportedSnapshotChild`.
 - `/center-grove/s/$code` is permanent; `cgFindStudent` requires sign-in.
 - Designation thank-you: `src/lib/cg-thanks.ts` (tested), shown by `CGDesignationBanner`; no other pop-up after a designation.
 - Drive counter: server-only `driveCounterLine` (tested); its demo switch is the only `is_demo` exception.
