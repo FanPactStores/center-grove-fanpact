@@ -5,8 +5,8 @@
 - Signed-in Center Grove pages sit under the pathless gate `src/routes/center-grove._authed.tsx` (`ssr: false`, redirects to `/center-grove/sign-in`), not `src/routes/_authenticated/`. Why: they must render inside the Center Grove storefront layout.
 - Auth state for Center Grove comes from `src/lib/cg-auth.ts` (one subscriber, wired in `CGStoreHeader`); do not add an auth listener to `__root.tsx`. Why: the root layout is shared by every store.
 - `cg_lookup_roster` is never read outside `src/lib/cg-account.server.ts`, and server functions return only the match outcome, never roster rows. Why: roster names must not reach a browser.
-- Child rows (`cg_children`, `cg_team_changes`) are written only by server functions in `src/lib/cg-account.functions.ts`; the browser reads them through RLS. Why: status (verified/pending/rejected) must not be client-settable.
-- Roster matching rules live in `matchRoster` (`src/lib/cg-account-shared.ts`) and are covered by `src/test/cg-roster-match.test.ts`; run `bunx vitest run` after changing them.
+- Child rows (`cg_children`) are written only by server functions; the browser reads them through RLS. Why: status (verified/pending/rejected) must not be client-settable.
+- Roster matching: `matchRoster` (`src/lib/cg-account-shared.ts`, tested in `cg-roster-match.test.ts`).
 - New tables get broad default privileges for `anon` and `authenticated`: every migration that creates a table must `REVOKE ALL ... FROM anon, authenticated` and then grant only what its policies need. Why: column-level grants (e.g. hiding `stripe_account_id`) are otherwise ineffective.
 - In a route file, `errorComponent` and `notFoundComponent` are separate named functions referenced nowhere else. Why: code splitting fails otherwise.
 - The add-a-child steps (`checkChild`, `confirmChild`) live in `src/lib/cg-add-child.ts` and take the database as a store argument; step failures return `{ outcome: "error", step }` instead of throwing. Covered by `src/test/cg-add-child.test.ts`. Why: failures nameable, flow testable.
@@ -32,8 +32,8 @@
 - "Reset demo data" is `resetDemoData(store)` in `src/lib/cg-demo.ts` (tested; real store in `cg-demo.server.ts`); only `demoAccountIds` decides whose rows go; never logins or roster rows.
 - Schools and leagues share `cg_programs` (`kind`) and `cg_teams` (activities carry a `category`). `src/data/center-grove-schools.ts` is the public copy (the seed migration was generated from it; change both together). One template each (`center-grove.schools.$school.index.tsx`, `.$activity.tsx`); `center-grove.$schoolCode.tsx` redirects short links. Why: the tables are for signed-in families only; no page file per school.
 - School rules (grades, school choice, August confirmation, designee snapshot, remittance) are the pure functions in `src/lib/cg-schools.ts` (tested); checkout and remittance only call them.
-- A child's school, grade and 20% target change only through `applyChildChange` (`cg-child-change.server.ts`: update plus `childChangeEntries` log rows, all or nothing), called by `setChildSchool`, a claim code or the summer functions; `program_slug` / `team_slug` / `cg_team_changes` are retired. Roster school and grade reach a child only on a verified match. Why: every change must be logged with its source.
-- Remittance reads orders only after an admin check, filtering `is_demo = false` in the query and in `remittanceReport`.
+- A child's school, grade and 20% target change only through `applyChildChange` (`cg-child-change.server.ts`), with `childChangeEntries` log rows. Why: every change is logged with its source.
+- Remittance: admin check first; filter `is_demo = false` in the query and in `remittanceReport`.
 - A route with child routes renders `<Outlet />` or is an `.index.tsx` file.
 - One CG designation: Designate calls `useCGDesignation().set`, never `useDesignation("center-grove").set`; rules live in `src/lib/cg-designation.ts` (tested). Why: bar and orders agree.
 - A school's General activity keeps slug `general`; name it via `cgActivityDisplayName` and show browser-saved designations via `cgCurrentDesignation`. Why: renames must reach old data.
@@ -46,4 +46,4 @@
 - Child may be designated or earn: `cgChildCanEarn`.
 - School-scoped admin functions check `loadAdminScope` and filter with `canManageSchool` / `withinScope`. Why: a school admin sees only their school.
 - `cg_children.guardian_user_id` = payout guardian; others in `cg_child_guardians`; rules `src/lib/cg-guardians.ts` (tested); ownership via `isGuardianOf`.
-- Summer leagues: rules in `src/lib/cg-summer.ts` (tested). League elements show only via `useCGSettings().show`; settings are server-only (`loadStoreSettings`). Where a child's 20% goes on a date is `activeSummerLeague`, never the stored columns alone. Daily job: `/api/public/jobs/cg-summer`.
+- Summer leagues: rules in `src/lib/cg-summer.ts` (tested); league elements show only via `useCGSettings().show`; a child's 20% on a date is `activeSummerLeague`; daily job `/api/public/jobs/cg-summer`.
