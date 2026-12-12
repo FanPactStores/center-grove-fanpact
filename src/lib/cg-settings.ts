@@ -26,5 +26,11 @@ export function useCGSettings() {
   const { data } = useSuspenseQuery(cgSettingsQuery);
   const [today, setToday] = useState(data.today);
   useEffect(() => setToday(centralDate(Date.now())), []);
-  return { settings: data.settings, show: leagueElements(data.settings), today: today || centralDate(Date.now()) };
+  return {
+    settings: data.settings,
+    show: leagueElements(data.settings),
+    today: today || centralDate(Date.now()),
+    /** True only when the settings were really read and say leagues are off (a failed read hides leagues but moves nothing). */
+    leaguesOff: data.today !== "" && data.settings.leaguesEnabled === false,
+  };
 }

@@ -6,10 +6,12 @@ import { CHILD_COLS, toChild } from "./cg-account.server";
 import type { CGChildDTO } from "./cg-account-shared";
 import { CG_STORE_ID, applyChildChange, loadStoreSettings, shareRowToState } from "./cg-child-change.server";
 import { CGEF_NAME } from "./cg-account-shared";
+import { isDemoEmail } from "./cg-demo";
 import {
   CG_LEAGUES_OFF_NOTE,
   centralDate,
   changeSourceLabel,
+  designationValueLabel,
   leaguesOffNotice,
   runLeaguesOff,
   changeValueLabel,
@@ -390,4 +392,57 @@ export async function childHistories(search: string): Promise<CGChildHistory[]> 
     byChild.set(r.child_id, entry);
   }
   return [...byChild.values()];
+}
+
+export type CGFamilyHistory = {
+  userId: string;
+  email: string;
+  isDemo: boolean;
+  entries: Array<{ what: string; from: string; to: string; source: string; changedAt: string }>;
+};
+
+/**
+ * FanPact admins only: logged moves of a family's designation, newest first,
+ * grouped per family. `search` matches the account's email. A designated student is never named.
+ */
+export async function designationHistories(search: string): Promise<CGFamilyHistory[]> {
+  const [changes, programs, teams] = await Promise.all([
+    supabaseAdmin
+      .from("cg_designation_changes")
+      .select("user_id, old_type, old_target, new_type, new_target, source, note, changed_at")
+      .order("changed_at", { ascending: false })
+      .limit(500),
+    supabaseAdmin.from("cg_programs").select("slug, name, short_name, kind"),
+    supabaseAdmin.from("cg_teams").select("program_slug, slug, name").limit(2000),
+  ]);
+  if (changes.error || programs.error || teams.error) throw new Error("We couldn't load the change log. Please try again.");
+  const names = {
+    programs: programs.data.map((p) => ({ slug: p.slug, name: p.name, shortName: p.short_name, kind: p.kind })),
+    teams: teams.data.map((t) => ({ programSlug: t.program_slug, slug: t.slug, name: t.name })),
+  };
+  const byFamily = new Map<string, CGFamilyHistory>();
+  for (const r of changes.data) {
+    const entry = byFamily.get(r.user_id) ?? { userId: r.user_id, email: "", isDemo: true, entries: [] };
+    entry.entries.push({
+      what: "Designation",
+      from: designationValueLabel(r.old_type, r.old_target, names),
+      to: designationValueLabel(r.new_type, r.new_target, names),
+      source: changeSourceLabel(r.source, r.note),
+      changedAt: r.changed_at,
+    });
+    byFamily.set(r.user_id, entry);
+  }
+  // The account's email, for the 100 most recently changed families.
+  const families = [...byFamily.values()].slice(0, 100);
+  await Promise.all(
+    families.map(async (family) => {
+      const { data, error } = await supabaseAdmin.auth.admin.getUserById(family.userId);
+      const email = error ? null : (data.user?.email ?? null);
+      family.email = email ?? "Account removed";
+      // Unknown counts as demo, like everywhere else.
+      family.isDemo = email === null || isDemoEmail(email);
+    }),
+  );
+  const term = search.trim().toLowerCase();
+  return term ? families.filter((f) => f.email.toLowerCase().includes(term)) : families;
 }

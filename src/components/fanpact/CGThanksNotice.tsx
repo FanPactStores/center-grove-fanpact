@@ -95,6 +95,33 @@ export function CGThanksNotice({
   );
 }
 
+/** A small plain notice in the same place: a message and Dismiss. Leaves after about 10 seconds unless hovered or focused. */
+export function CGInfoNotice({ text, onClose }: { text: string; onClose: () => void }) {
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held) return;
+    const timer = setTimeout(onClose, CG_THANKS_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [held, onClose]);
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[100] flex justify-center px-3">
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="cg-info-notice"
+        onMouseEnter={() => setHeld(true)}
+        onFocus={() => setHeld(true)}
+        className="pointer-events-auto grid w-full max-w-xl grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-xl border border-border bg-[var(--surface)] py-2.5 pl-4 pr-2 text-sm text-foreground shadow-2xl"
+      >
+        <span className="min-w-0 py-1.5 font-medium">{text}</span>
+        <button type="button" aria-label="Dismiss" className="rounded-md p-2 text-muted-foreground hover:bg-black/5" onClick={onClose}>
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * On a school, activity or league page: once the visitor supports someone shown
  * on that page, the way back to shopping stays at the bottom of the screen.

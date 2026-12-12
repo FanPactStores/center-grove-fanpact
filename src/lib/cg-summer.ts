@@ -4,7 +4,7 @@
  * automatic switch back, and the change log. Client-safe rules shared by the
  * browser, the server and the tests. No database or browser APIs in here.
  */
-import { CGEF_SLUG } from "./cg-account-shared";
+import { CGEF_NAME, CGEF_SLUG } from "./cg-account-shared";
 
 // ---------------------------------------------------------------------------
 // Storefront settings
@@ -316,7 +316,7 @@ export function childChangeEntries(
 }
 
 export type CGChangeNames = {
-  programs: Array<{ slug: string; name: string; shortName: string }>;
+  programs: Array<{ slug: string; name: string; shortName: string; kind?: string }>;
   teams: Array<{ programSlug: string; slug: string; name: string }>;
 };
 
@@ -335,6 +335,38 @@ export function changeValueLabel(field: CGChangeField, value: string | null, nam
   if (league) return team ? `${team.name} · ${program.shortName}` : program.name;
   if (teamSlug === "general") return `${program.shortName} General Fund`;
   return `${program.shortName} · ${team?.name ?? teamSlug}`;
+}
+
+/**
+ * A family's logged designation in words: "Center Grove Education Foundation",
+ * "CGHS General Fund", "CGHS · Band", "Center Grove Youth Baseball (CGYB)", "Majors · CGYB".
+ * A designated student is never named here.
+ */
+export function designationValueLabel(type: string, target: string | null, names: CGChangeNames): string {
+  if (type === "child") return "A student";
+  if (type === "alliance" || !target || target === CGEF_SLUG) return CGEF_NAME;
+  if (type === "program") {
+    const program = names.programs.find((p) => p.slug === target);
+    if (!program) return target;
+    return program.kind === "school" ? `${program.shortName} General Fund` : program.name;
+  }
+  const i = target.indexOf("/");
+  const program = names.programs.find((p) => p.slug === target.slice(0, Math.max(0, i)));
+  if (!program) return target;
+  if (program.kind === "school") return changeValueLabel("share", target, names);
+  const team = names.teams.find((t) => t.programSlug === program.slug && t.slug === target.slice(i + 1));
+  return `${team?.name ?? target.slice(i + 1)} · ${program.shortName}`;
+}
+
+export type CGChangeLogFilter = "all" | "families" | "children";
+export const CG_CHANGE_LOG_FILTERS: Array<{ value: CGChangeLogFilter; label: string }> = [
+  { value: "all", label: "All" },
+  { value: "families", label: "Families" },
+  { value: "children", label: "Children" },
+];
+/** The Change log filter from the address bar; anything unknown shows everything. */
+export function changeLogFilter(value: unknown): CGChangeLogFilter {
+  return value === "families" || value === "children" ? value : "all";
 }
 
 export const CG_CHANGE_SOURCE_LABEL: Record<CGChangeSource, string> = {
@@ -423,6 +455,10 @@ export const CG_LEAGUES_OFF_NOTE = "leagues turned off";
 export const leaguesOffNotice = (newChoice: string) =>
   `Summer leagues are no longer on this storefront, so we've moved your choice to ${newChoice}. You can change it any time.`;
 
+/** The small notice for a signed-out visitor whose browser held a league choice. */
+export const CG_LEAGUES_OFF_BROWSER_NOTICE =
+  "Summer leagues are no longer on this storefront, so we've switched your choice to the Center Grove Education Foundation.";
+
 /** Does a family's saved designation point to a league or a league team? */
 export function designationPointsToLeague(
   choice: { type: string; targetId: string | null },
@@ -439,14 +475,16 @@ const GENERAL_FUND_SLUG = "general";
 
 /**
  * What switching leagues off does to one child, if anything.
- * - The 20% points to a league today: it moves to the school's General Fund (`moved`, which the family is told about).
+ * - The 20% points to a league today: it returns to the school choice saved before the switch (for example Band),
+ *   or to the school's General Fund when no school choice is saved (`moved`, which the family is told about).
  * - A league is only remembered (a finished switch, or "every summer"): it is forgotten; the 20% already follows the school choice.
  */
 export function leaguesOffChildChange(child: CGChildShare, today: string): { patch: CGChildSharePatch; moved: boolean } | null {
   if (!child.summerLeagueSlug && !child.summerUntil && !child.summerAuto) return null;
   const clear: CGChildSharePatch = { summerLeagueSlug: null, summerTeamSlug: null, summerUntil: null, summerAuto: false };
   const pointing = !!child.summerLeagueSlug && !!child.summerUntil && today <= child.summerUntil;
-  return pointing ? { moved: true, patch: { ...clear, shareActivitySlug: GENERAL_FUND_SLUG } } : { moved: false, patch: clear };
+  if (!pointing) return { moved: false, patch: clear };
+  return { moved: true, patch: child.shareActivitySlug ? clear : { ...clear, shareActivitySlug: GENERAL_FUND_SLUG } };
 }
 
 export type CGLeaguesOffStore = {

@@ -29,7 +29,9 @@ export const CG_DRIVE_PATH = "/center-grove/pantry-drive";
 
 export type CGThanksEvent =
   | { kind: "panel"; designation: Designation; returnTo?: string }
-  | { kind: "notice"; designation: Designation; previous: Designation };
+  | { kind: "notice"; designation: Designation; previous: Designation }
+  /** A plain message with nothing to undo (for example a league choice replaced while leagues are off). */
+  | { kind: "info"; text: string };
 
 /** Someone the shopper may be supporting, with only what this shopper is allowed to see. */
 export type CGThanksPerson = {

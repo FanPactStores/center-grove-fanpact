@@ -153,7 +153,7 @@ describe("Designate on a school, activity or league page", () => {
     await designate(school, { celebrate: true });
     await designate(activity, { celebrate: true });
     expect(state.shown.map((e) => e.kind)).toEqual(["panel", "panel", "panel"]);
-    expect(state.shown.map((e) => e.designation.code)).toEqual([activity.code, school.code, activity.code]);
+    expect(state.shown.map((e) => (e.kind === "info" ? null : e.designation.code))).toEqual([activity.code, school.code, activity.code]);
   });
 
   it("shows the panel again when the page's designee is already the choice", async () => {

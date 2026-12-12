@@ -13,16 +13,19 @@ import {
   cgDesignationFromChoice,
   cgSupportCodeOf,
   isCGChildDesignation,
+  isCGLeagueDesignation,
   reconcileCGDesignation,
 } from "@/lib/cg-designation";
 import { useCGDesignation, useSaveCGAccountChoice } from "@/lib/cg-designation-hooks";
+import { useCGSettings } from "@/lib/cg-settings";
+import { CG_LEAGUES_OFF_BROWSER_NOTICE } from "@/lib/cg-summer";
 import { CG_THANKS_FLASH_MS } from "@/lib/cg-thanks";
 import { announceCGThanks, clearCGThanks, rememberShoppingPage, useCGThanksPending } from "@/lib/cg-thanks-store";
 import { clearDesignation, setDesignation, useDesignation, type Designation } from "@/lib/designation";
 import { cgButtonStyle } from "./CGAccountUI";
 import { CGDesignationModal } from "./CGDesignationModal";
 import { StarterModal } from "./StarterModal";
-import { CGThanksNotice } from "./CGThanksNotice";
+import { CGInfoNotice, CGThanksNotice } from "./CGThanksNotice";
 import { CGThanksPanel } from "./CGThanksPanel";
 
 /** Which login this browser's designation was last settled with. */
@@ -56,6 +59,7 @@ function useCGDesignationSync() {
   const meQuery = useQuery({ ...cgMeQuery, enabled: userId !== null });
   const { designation, isCustom } = useDesignation("center-grove");
   const saveAccount = useSaveCGAccountChoice();
+  const { leaguesOff } = useCGSettings();
   const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
@@ -66,6 +70,13 @@ function useCGDesignationSync() {
   useEffect(() => {
     if (!ready) return;
     const current: Designation = { kind, name, code, ...(subtitle ? { subtitle } : {}) };
+    // Summer leagues are off: a league choice left in this browser becomes the foundation.
+    // A signed-out visitor is told; a signed-in family has the notice on its dashboard.
+    if (leaguesOff && isCustom && isCGLeagueDesignation(current)) {
+      clearDesignation("center-grove");
+      if (!userId) announceCGThanks({ kind: "info", text: CG_LEAGUES_OFF_BROWSER_NOTICE });
+      return;
+    }
     if (!userId) {
       writeSynced(null);
       setAsk(null);
@@ -80,7 +91,9 @@ function useCGDesignationSync() {
     const browserChoice =
       raw?.type === "child" && isCGChildDesignation(current) && !me.children.some((c) => c.id === raw.targetId) ? null : raw;
     const supportCode = cgSupportCodeOf(current);
-    const account = cgDesignationFromChoice(me.designation, mePeople(me));
+    const saved = cgDesignationFromChoice(me.designation, mePeople(me));
+    // An account choice still on a league while leagues are off also reads as the foundation.
+    const account = leaguesOff && isCGLeagueDesignation(saved) ? CG_GENERAL_DESIGNATION : saved;
     const decision = reconcileCGDesignation({
       browser: browserChoice,
       account: me.designation,
@@ -118,7 +131,7 @@ function useCGDesignationSync() {
     } else if (account.code !== code || account.name !== name || account.subtitle !== subtitle) {
       setDesignation("center-grove", account);
     }
-  }, [ready, userId, me, fetching, isCustom, code, name, subtitle, kind, saveAccount, queryClient]);
+  }, [ready, userId, me, fetching, isCustom, code, name, subtitle, kind, saveAccount, queryClient, leaguesOff]);
 
   const useBrowser = async () => {
     if (!ask || !userId) return;
@@ -171,7 +184,7 @@ export function CGDesignationBanner() {
   useEffect(() => rememberShoppingPage(href), [href]);
 
   // A later change: a small notice, and the bar lights up to show where the choice lives.
-  const noticeId = pending?.kind === "notice" ? pending.id : null;
+  const noticeId = pending?.kind === "notice" || pending?.kind === "info" ? pending.id : null;
   useEffect(() => {
     if (noticeId !== null) highlight();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -249,6 +262,7 @@ export function CGDesignationBanner() {
           }}
         />
       ) : null}
+      {pending?.kind === "info" && !ask ? <CGInfoNotice key={pending.id} text={pending.text} onClose={closeNotice} /> : null}
       <StarterModal open={starterOpen} storeId="center-grove" onClose={() => setStarterOpen(false)} />
       {ask ? (
         <div

@@ -19,6 +19,7 @@ import {
   type CGDesignationDTO,
 } from "./cg-account-shared";
 import type { Designation } from "./designation";
+import { designationPointsToLeague } from "./cg-summer";
 
 const GENERAL_SLUG = "general";
 const CHILD_CODE_PREFIX = "CGCA-CHILD:";
@@ -192,7 +193,17 @@ export function cgDesignationFromChoice(choice: CGDesignationDTO | null, childre
   return org && team ? cgTeamDesignation(org, team) : CG_GENERAL_DESIGNATION;
 }
 
-/** Only current, authorized data may supply a display name; browser names are never a fallback. */
+/** Does this browser designation point to a summer league or a league team? */
+export function isCGLeagueDesignation(d: Designation): boolean {
+  if (d.kind === "general") return false;
+  const choice = cgChoiceFromDesignation(d);
+  return choice !== null && designationPointsToLeague(choice, CG_ORGS.map((o) => o.slug));
+}
+
+/**
+ * Only current, authorized data may supply a display name; browser names are never a fallback.
+ * While summer leagues are switched off (`leaguesOff`), a league or league team reads as the foundation.
+ */
 export function cgCurrentDesignation(
   d: Designation,
   people: CGPersonLike[] = [],
@@ -200,10 +211,12 @@ export function cgCurrentDesignation(
     programs: Array<{ slug: string; name: string; shortName: string; kind: "school" | "league" }>;
     teams: Array<{ programSlug: string; slug: string; name: string; ageGroup: string }>;
   },
+  options: { leaguesOff?: boolean } = {},
 ): Designation {
   if (d.kind === "general") return CG_GENERAL_DESIGNATION;
   const choice = cgChoiceFromDesignation(d);
   if (!choice) return CG_GENERAL_DESIGNATION;
+  if (options.leaguesOff === true && isCGLeagueDesignation(d)) return CG_GENERAL_DESIGNATION;
   if (choice.type === "child") {
     const person = people.find((p) => p.id === choice.targetId && cgChildCanEarn(p));
     if (!person) return CG_GENERAL_DESIGNATION;

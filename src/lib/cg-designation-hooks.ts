@@ -6,6 +6,7 @@ import { cgSaveDesignation } from "./cg-account.functions";
 import { cgCatalogQuery, cgMeQuery, mePeople, type CGMe } from "./cg-account-queries";
 import type { CGDesignationDTO } from "./cg-account-shared";
 import { useCGSession } from "./cg-auth";
+import { useCGSettings } from "./cg-settings";
 import { CG_GENERAL_DESIGNATION, cgChoiceFromDesignation, cgCurrentDesignation, cgSupportCodeOf } from "./cg-designation";
 import { cgResolveSupportCode } from "./cg-students.functions";
 import { designateWithThanks, isFirstChoice, type CGThanksOptions } from "./cg-thanks";
@@ -65,7 +66,8 @@ export function useCGDesignation() {
     },
   });
   if (userId === null && linkedStudent.data) people.push({ ...linkedStudent.data, status: "verified" });
-  const designation = cgCurrentDesignation(stored, people, userId !== null ? catalog.data : undefined);
+  const { leaguesOff } = useCGSettings();
+  const designation = cgCurrentDesignation(stored, people, userId !== null ? catalog.data : undefined, { leaguesOff });
   const queryClient = useQueryClient();
   const saveAccount = useSaveCGAccountChoice();
   const [pending, setPending] = useState(false);

@@ -5,6 +5,7 @@ import { loadStoreSettings } from "./cg-child-change.server";
 import { loadAdminScope } from "./cg-claim.server";
 import {
   childHistories,
+  designationHistories,
   guardianSetSummerAuto,
   guardianSummerNoThanks,
   guardianSummerSwitch,
@@ -16,6 +17,7 @@ import {
   schoolMoves,
   summerSwitchCounts,
   type CGChildHistory,
+  type CGFamilyHistory,
   type CGLeaguesOffNotice,
   type CGSummerActionResult,
 } from "./cg-summer.server";
@@ -122,7 +124,7 @@ export const cgSaveLeagueSeason = createServerFn({ method: "POST" })
   });
 
 export type CGChangeLogResult =
-  | { ok: true; role: "fanpact_admin"; children: CGChildHistory[]; moves: CGSchoolMoveCount[] }
+  | { ok: true; role: "fanpact_admin"; children: CGChildHistory[]; families: CGFamilyHistory[]; moves: CGSchoolMoveCount[] }
   /** A school admin gets counts for their own school only: never a name, nothing about leagues. */
   | { ok: true; role: "school_admin"; moves: CGSchoolMoveCount[] }
   | { ok: false };
@@ -136,6 +138,10 @@ export const cgChangeLog = createServerFn({ method: "POST" })
     if (!scope.all) return { ok: true, role: "school_admin", moves: await schoolMoves(scope.schools) };
     const { data: schools, error } = await context.supabase.from("cg_programs").select("slug").eq("kind", "school").order("name");
     if (error) throw new Error("We couldn't load the schools. Please try again.");
-    const [children, moves] = await Promise.all([childHistories(data.search), schoolMoves(schools.map((s) => s.slug))]);
-    return { ok: true, role: "fanpact_admin", children, moves };
+    const [children, families, moves] = await Promise.all([
+      childHistories(data.search),
+      designationHistories(data.search),
+      schoolMoves(schools.map((s) => s.slug)),
+    ]);
+    return { ok: true, role: "fanpact_admin", children, families, moves };
   });

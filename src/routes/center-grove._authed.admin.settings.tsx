@@ -76,7 +76,7 @@ function SettingsPage() {
       const moved = result.moved;
       setNote(
         moved && moved.designations + moved.children > 0
-          ? `Saved. Moved ${moved.designations} family designation${moved.designations === 1 ? "" : "s"} to the Center Grove Education Foundation and ${moved.children} child${moved.children === 1 ? "" : "ren"}'s 20% to the school General Fund. Each family sees a notice on its dashboard.`
+          ? `Saved. Moved ${moved.designations} family designation${moved.designations === 1 ? "" : "s"} to the Center Grove Education Foundation and ${moved.children} child${moved.children === 1 ? "" : "ren"}'s 20% back to the school choice. Each family sees a notice on its dashboard.`
           : "Saved.",
       );
       void refresh();
@@ -111,7 +111,7 @@ function SettingsPage() {
             <span className="block text-muted-foreground">
               {on
                 ? "On: the Summer Youth Leagues page, the home card, the Leagues link, league choices and the summer reminder are shown."
-                : "Off: everything about summer leagues is hidden, and family choices that pointed to a league were moved to the Center Grove Education Foundation (a child's 20% to the school General Fund). Orders already placed keep their recorded designee."}
+                : "Off: everything about summer leagues is hidden, and family choices that pointed to a league were moved to the Center Grove Education Foundation (a child's 20% back to the child's school choice). Orders already placed keep their recorded designee."}
             </span>
           </span>
         </label>

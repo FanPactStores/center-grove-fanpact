@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { driveDesigneeSnapshot, driveShares, type CGProgramRow, type CGSnapshotChild, type CGTeamRow } from "../lib/cg-schools";
 import { adminScope, withinScope } from "../lib/cg-claim";
+import { CG_ORGS } from "../data/center-grove-orgs";
+import { CG_SCHOOLS } from "../data/center-grove-schools";
 import {
+  CG_GENERAL_DESIGNATION,
+  cgCurrentDesignation,
+  cgLeagueDesignation,
+  cgSchoolDesignation,
+  cgTeamDesignation,
+  isCGLeagueDesignation,
+} from "../lib/cg-designation";
+import {
+  CG_LEAGUES_OFF_BROWSER_NOTICE,
   CG_LEAGUES_OFF_NOTE,
   CG_NO_SUMMER,
   CG_SETTINGS_UNKNOWN,
@@ -10,7 +21,9 @@ import {
   centralDate,
   cgNavItems,
   cgShareChoiceLabel,
+  changeLogFilter,
   changeSourceLabel,
+  designationValueLabel,
   designationPointsToLeague,
   leaguesOffChildChange,
   leaguesOffNotice,
@@ -124,12 +137,19 @@ describe("summer leagues switched off: league choices move to the default", () =
     expect(designationPointsToLeague({ type: "child", targetId: "cgyb-baseball" }, LEAGUES)).toBe(false);
     expect(designationPointsToLeague({ type: "alliance", targetId: null }, LEAGUES)).toBe(false);
   });
-  it("a child's 20% on a league moves to the school's General Fund", () => {
+  it("a child on a summer switch returns to the school choice saved before the switch", () => {
     const change = leaguesOffChildChange(SUMMER, "2027-06-10");
-    expect(change?.moved).toBe(true);
+    expect(change).toEqual({ moved: true, patch: { summerLeagueSlug: null, summerTeamSlug: null, summerUntil: null, summerAuto: false } });
     const after = { ...SUMMER, ...change?.patch };
-    expect(after).toMatchObject({ shareActivitySlug: "general", summerLeagueSlug: null, summerTeamSlug: null, summerUntil: null, summerAuto: false });
-    expect(orderOn(after, "2027-06-10", OFF).school?.activitySlug).toBe("general");
+    expect(after.shareActivitySlug).toBe("band");
+    expect(orderOn(after, "2027-06-10", OFF).school?.activitySlug).toBe("band");
+  });
+  it("only a child with no saved school choice goes to the General Fund", () => {
+    const none: CGChildShare = { ...SUMMER, shareActivitySlug: "" };
+    const change = leaguesOffChildChange(none, "2027-06-10");
+    expect(change?.moved).toBe(true);
+    expect(change?.patch.shareActivitySlug).toBe("general");
+    expect(orderOn({ ...none, ...change?.patch }, "2027-06-10", OFF).school?.activitySlug).toBe("general");
   });
   it("a league only remembered for next summer is forgotten without moving the school choice", () => {
     const remembered: CGChildShare = { ...SUMMER, summerUntil: null };
@@ -176,12 +196,12 @@ describe("summer leagues switched off: league choices move to the default", () =
       { userId: "u1", old: "program:cgyb-baseball", note: "leagues turned off" },
       { userId: "u2", old: "team:scsa-soccer/u10", note: "leagues turned off" },
     ]);
-    // The child's share -> the school's General Fund, logged as "automatic - leagues turned off".
+    // The child's share -> the school choice saved before the switch, logged as "automatic - leagues turned off".
     expect(childLog).toEqual([
       {
         childId: "alex",
         log: [{
-          field: "share", oldValue: "league:cgyb-baseball/majors", newValue: "cghs/general",
+          field: "share", oldValue: "league:cgyb-baseball/majors", newValue: "cghs/band",
           source: "automatic", actorUserId: null, note: "leagues turned off",
         }],
       },
@@ -194,8 +214,11 @@ describe("summer leagues switched off: league choices move to the default", () =
     expect(leaguesOffNotice("Center Grove Education Foundation")).toBe(
       "Summer leagues are no longer on this storefront, so we've moved your choice to Center Grove Education Foundation. You can change it any time.",
     );
-    expect(leaguesOffNotice("CGHS General Fund")).toBe(
-      "Summer leagues are no longer on this storefront, so we've moved your choice to CGHS General Fund. You can change it any time.",
+    expect(leaguesOffNotice("CGHS · Band")).toBe(
+      "Summer leagues are no longer on this storefront, so we've moved your choice to CGHS · Band. You can change it any time.",
+    );
+    expect(CG_LEAGUES_OFF_BROWSER_NOTICE).toBe(
+      "Summer leagues are no longer on this storefront, so we've switched your choice to the Center Grove Education Foundation.",
     );
   });
   it("an order already placed keeps its recorded designee; only later orders follow the move", () => {
@@ -205,7 +228,51 @@ describe("summer leagues switched off: league choices move to the default", () =
     expect(placed.childShareName).toBe("Majors · CGYB");
     expect(placed.childLeague?.programSlug).toBe("cgyb-baseball");
     expect(later.childLeague).toBeNull();
-    expect(later.school?.activitySlug).toBe("general");
+    expect(later.school?.activitySlug).toBe("band");
+  });
+  it("an order for a league designation placed while leagues are off goes to the foundation", () => {
+    const order = (type: string, target_id: string, settings: CGStoreSettings) =>
+      driveDesigneeSnapshot({ designation: { type, target_id }, child: null, programs: PROGRAMS, teams: TEAMS, summer: { today: "2027-06-10", settings } });
+    expect(order("program", "cgyb-baseball", ON).designeeName).toBe("Center Grove Youth Baseball (CGYB)");
+    expect(order("program", "cgyb-baseball", OFF)).toMatchObject({ designation: "alliance", designeeName: "Center Grove Education Foundation", cgef: "undesignated" });
+    expect(order("team", "cgyb-baseball/majors", OFF)).toMatchObject({ designation: "alliance", leagueTeam: null });
+    expect(order("team", "cghs/band", OFF).designeeName).toBe("CGHS · Band");
+  });
+  it("a signed-out browser's league choice reads as the foundation while leagues are off", () => {
+    const league = cgLeagueDesignation(CG_ORGS[0]!);
+    const team = cgTeamDesignation(CG_ORGS[0]!, CG_ORGS[0]!.teams[0]!);
+    const school = cgSchoolDesignation(CG_SCHOOLS[0]!);
+    expect(isCGLeagueDesignation(league)).toBe(true);
+    expect(isCGLeagueDesignation(team)).toBe(true);
+    expect(isCGLeagueDesignation(school)).toBe(false);
+    expect(isCGLeagueDesignation(CG_GENERAL_DESIGNATION)).toBe(false);
+    expect(cgCurrentDesignation(league, [], undefined, { leaguesOff: true })).toEqual(CG_GENERAL_DESIGNATION);
+    expect(cgCurrentDesignation(team, [], undefined, { leaguesOff: true })).toEqual(CG_GENERAL_DESIGNATION);
+    expect(cgCurrentDesignation(league, [], undefined, { leaguesOff: false })).toEqual(league);
+    expect(cgCurrentDesignation(school, [], undefined, { leaguesOff: true })).toEqual(school);
+  });
+  it("words a family's designation move for the Change log, and reads its filter", () => {
+    const names = {
+      programs: [
+        { slug: "cghs", name: "Center Grove High School", shortName: "CGHS", kind: "school" },
+        { slug: "cgyb-baseball", name: "Center Grove Youth Baseball (CGYB)", shortName: "CGYB", kind: "league" },
+      ],
+      teams: [
+        { programSlug: "cghs", slug: "band", name: "Band" },
+        { programSlug: "cgyb-baseball", slug: "majors", name: "Majors" },
+      ],
+    };
+    expect(designationValueLabel("program", "cgyb-baseball", names)).toBe("Center Grove Youth Baseball (CGYB)");
+    expect(designationValueLabel("team", "cgyb-baseball/majors", names)).toBe("Majors · CGYB");
+    expect(designationValueLabel("alliance", null, names)).toBe("Center Grove Education Foundation");
+    expect(designationValueLabel("program", "cghs", names)).toBe("CGHS General Fund");
+    expect(designationValueLabel("team", "cghs/band", names)).toBe("CGHS · Band");
+    // A designated student is never named in the log.
+    expect(designationValueLabel("child", "6841f62d-d8aa-47b7-8fc6-48b92d5b7670", names)).toBe("A student");
+    expect(changeLogFilter("families")).toBe("families");
+    expect(changeLogFilter("children")).toBe("children");
+    expect(changeLogFilter(undefined)).toBe("all");
+    expect(changeLogFilter("everything")).toBe("all");
   });
 });
 

@@ -6,7 +6,7 @@
  */
 import { CGEF_NAME, CGEF_SLUG, splitTeamKey, studentLabel, type CGDesignationType, cgChildCanEarn } from "./cg-account-shared";
 import { cgActivityDisplayName, cgGeneralFundName } from "../data/center-grove-schools";
-import { activeSummerLeague, type CGStoreSettings } from "./cg-summer";
+import { activeSummerLeague, designationPointsToLeague, leagueElements, type CGStoreSettings } from "./cg-summer";
 
 export const CG_GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
 export type CGGrade = (typeof CG_GRADES)[number];
@@ -221,6 +221,17 @@ export function driveDesigneeSnapshot(input: {
   };
   const { designation, child, programs, teams } = input;
   if (!designation || !designation.target_id) return fallback;
+  // Summer leagues switched off: a choice still pointing to a league or league team counts as the foundation.
+  if (
+    input.summer &&
+    !leagueElements(input.summer.settings).designationOption &&
+    designationPointsToLeague(
+      { type: designation.type, targetId: designation.target_id },
+      programs.filter((p) => p.kind === "league").map((p) => p.slug),
+    )
+  ) {
+    return fallback;
+  }
 
   if (designation.type === "program") {
     const program = programs.find((p) => p.slug === designation.target_id);

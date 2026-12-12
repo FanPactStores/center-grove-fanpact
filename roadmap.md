@@ -73,3 +73,4 @@
 
 - [x] School from a family code can be changed by the payout guardian any time from the dashboard; logged as usual.
 - [x] Switching summer leagues off moves league designations to the foundation and children's 20% to the school General Fund, logged "automatic - leagues turned off", with a one-time dashboard notice.
+- [x] Leagues off: a child returns to the saved school choice (General Fund only when none); signed-out league choices become the foundation with a small notice; designation moves in the Change log with "Families" / "Children".
